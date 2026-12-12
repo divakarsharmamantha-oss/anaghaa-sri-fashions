@@ -1,45 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#65091e">
-<meta name="description" content="Anaghaa Sri Fashions — Bring Out the Beauty on You. Cotton dresses, rayon sets, sarees, nighties and home textiles.">
+<meta name="description" content="Anaghaa Sri Fashions — Bring Out the Beauty on You. Explore dresses and saree collections.">
 <title>Anaghaa Sri Fashions | Bring Out the Beauty on You</title>
 <style>
-:root{--wine:#65091e;--wine2:#390713;--gold:#c9942e;--cream:#fff7e9;--pink:#f7e0d6;--ink:#382322}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;line-height:1.5}
-a{color:inherit}.top{background:var(--wine);color:#fff4df;padding:9px 4%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
-header{display:flex;align-items:center;gap:18px;padding:18px 5%;background:#fffaf1;flex-wrap:wrap}
-.logo{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#780a25 58%,#4a0616 60%);border:4px double #e8b83f;display:grid;place-items:center;color:#f8d46e;font: bold 30px Georgia,serif;box-shadow:0 2px 8px #7c3c2b33}
-.brand h1{font: bold clamp(27px,4vw,43px) Georgia,serif;color:var(--wine);margin:0}.tag{font:italic 19px Georgia,serif;color:#a66b16;margin:2px 0}
-nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}nav a{text-decoration:none;font-weight:bold;color:var(--wine);font-size:14px}
-.hero{background:linear-gradient(110deg,#f8dfce,#fff4e3 55%,#efc7b3);padding:58px 7%;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
-.hero h2{font: bold clamp(35px,5vw,62px)/1.05 Georgia,serif;color:var(--wine);margin:10px 0}.hero p{font-size:18px;max-width:520px}.eyebrow{text-transform:uppercase;letter-spacing:3px;color:#99651b;font-weight:bold;font-size:13px}
-.hero-art{border:2px solid #d7a34a;border-radius:48% 48% 18px 18px;background:linear-gradient(145deg,#eabca5,#fff0d8);min-height:250px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--wine);font:italic 30px Georgia,serif}
-.btn{display:inline-block;background:var(--wine);color:#fff;text-decoration:none;padding:12px 19px;border-radius:30px;font-weight:bold;margin:6px 6px 0 0}.btn.alt{background:transparent;color:var(--wine);border:1px solid var(--gold)}
-section{padding:42px 5%;max-width:1250px;margin:auto}.heading{text-align:center;margin:0 0 24px;color:var(--wine);font: bold clamp(26px,3vw,36px) Georgia,serif}.sub{text-align:center;color:#765d54;margin-top:-16px;margin-bottom:24px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fffdf8;border:1px solid #ead4ae;border-radius:14px;overflow:hidden;text-align:center;padding:20px;box-shadow:0 5px 15px #5a10200a}.symbol{font-size:34px}.card h3{color:var(--wine);font: bold 22px Georgia,serif;margin:8px 0}.card p{color:#6e5a51;margin:0}
-.benefits{background:#f8ead7;display:flex;justify-content:space-around;gap:18px;flex-wrap:wrap;padding:24px 5%;color:var(--wine);font-weight:bold;text-align:center}
-.about{background:#f4dfcc;max-width:none}.about-inner{max-width:950px;margin:auto;text-align:center}.about h2{font: bold 32px Georgia,serif;color:var(--wine)}
-.contact{background:var(--wine2);color:#fff3dd;max-width:none;text-align:center}.contact h2{color:#f3d07a;font: bold 34px Georgia,serif}.numbers{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.contact .btn{background:#0aaf50;border:2px solid white}.foot{background:#fff8ec;color:#6b342d;text-align:center;padding:15px;font-size:13px;border-top:4px solid var(--gold)}
-@media(max-width:700px){header{justify-content:center;text-align:center}.brand{flex:1;min-width:210px}nav{margin:0;justify-content:center;width:100%}.hero{grid-template-columns:1fr;text-align:center;padding:40px 6%}.hero p{margin:12px auto}.hero-art{min-height:170px}.grid{grid-template-columns:repeat(2,1fr)}.top{justify-content:center;text-align:center}}
-@media(max-width:430px){.grid{grid-template-columns:1fr}.logo{width:78px;height:78px;font-size:26px}}
-</style></head>
+:root{--wine:#65091e;--wine2:#390713;--gold:#c9942e;--cream:#fff8ed;--ink:#382322;--muted:#745e55}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;line-height:1.55}
+a{color:inherit}.topbar{background:var(--wine2);color:#fff4df;text-align:center;padding:9px 12px;font-size:13px}
+header{background:#fffdf8;display:flex;align-items:center;gap:15px;padding:14px 5%;border-bottom:1px solid #ead7b8;position:sticky;top:0;z-index:10}
+.logo{width:65px;height:65px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--wine);border:3px double #e7bd5b;color:#f8d77d;font: bold 24px Georgia}
+.brand h1{margin:0;color:var(--wine);font: bold clamp(21px,3vw,32px) Georgia}.tag{margin:0;color:#a66b16;font:italic 15px Georgia}
+nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--wine);font-size:14px;font-weight:bold}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#f3d5c3,#fff2df 58%,#e8c4a4);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px}
+.eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:bold;color:#99651b}.hero h2{font: bold clamp(39px,6vw,66px)/1.04 Georgia;color:var(--wine);margin:12px 0}.hero p{font-size:18px;max-width:520px;color:#59423c}
+.hero-art{min-height:270px;border:2px solid var(--gold);border-radius:48% 48% 18px 18px;background:radial-gradient(circle at 50% 35%,#fff7e9,#e8bba1);display:grid;place-items:center;text-align:center;padding:25px;color:var(--wine);font:italic 29px Georgia}
+.btn{display:inline-block;background:var(--wine);color:white;text-decoration:none;padding:12px 20px;border-radius:30px;font-weight:bold;margin:5px 7px 0 0}.btn.light{background:transparent;color:var(--wine);border:1px solid var(--gold)}
+.perks{display:flex;justify-content:center;gap:25px;flex-wrap:wrap;padding:19px;background:#f6e7d3;color:var(--wine);font-weight:bold;text-align:center;font-size:14px}
+section{padding:48px 5%;max-width:1280px;margin:auto}.section-title{text-align:center;color:var(--wine);font: bold clamp(28px,4vw,38px) Georgia;margin:0 0 8px}.intro{text-align:center;color:var(--muted);margin:0 auto 28px;max-width:720px}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.category{background:white;border:1px solid #ead6b4;border-radius:14px;padding:22px;text-align:center;box-shadow:0 5px 16px #3907130b}.category .emoji{font-size:30px}.category h3{margin:8px 0;color:var(--wine);font: bold 21px Georgia}.category p{margin:0;color:var(--muted);font-size:14px}
+.gallery-wrap{background:#fffdf8;border-top:1px solid #eedfc8;border-bottom:1px solid #eedfc8}.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.product{margin:0;background:#fff;border:1px solid #ead9bd;border-radius:12px;overflow:hidden;box-shadow:0 5px 14px #3907130c}.product img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#f3e8d9}.product figcaption{text-align:center;padding:10px;color:var(--wine);font-weight:bold;font-size:14px}.gallery-note{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.about{background:#f5e3d1;max-width:none}.about-inner{max-width:900px;text-align:center;margin:auto}.about h2{font: bold 32px Georgia;color:var(--wine)}
+.contact{background:var(--wine2);color:#fff2df;max-width:none;text-align:center}.contact h2{color:#f2d17e;font: bold 34px Georgia}.contact p{margin:8px}.contact .btn{background:#0a9f50;border:1px solid #d5f4df}
+footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size:13px;border-top:4px solid var(--gold)}
+@media(max-width:800px){header{flex-wrap:wrap;justify-content:center;text-align:center}nav{width:100%;margin:0;justify-content:center;gap:13px}.hero{grid-template-columns:1fr;text-align:center;padding:45px 6%}.hero p{margin:12px auto}.hero-art{min-height:190px}.gallery{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.logo{width:55px;height:55px;font-size:20px}.brand h1{font-size:22px}.tag{font-size:13px}}
+</style>
+</head>
 <body>
-<div class="top"><span>📍 Visakhapatnam</span><span>☎ +91 93986 65126 &nbsp; | &nbsp; +91 90596 25932 &nbsp; | &nbsp; WhatsApp Us</span></div>
-<header><div class="logo" aria-label="ASF logo">ASF</div><div class="brand"><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div><nav><a href="#home">Home</a><a href="#collections">Collections</a><a href="#about">About Us</a><a href="#contact">Contact</a></nav></header>
+<div class="topbar">📍 Pendurthi, Visakhapatnam &nbsp; | &nbsp; WhatsApp: +91 93986 65126 · +91 90596 25932</div>
+<header>
+<div class="logo" aria-label="Anaghaa Sri Fashions logo">ASF</div>
+<div class="brand"><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div>
+<nav aria-label="Main navigation"><a href="#home">Home</a><a href="#collections">Collections</a><a href="#synthetic">Synthetic Sarees</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
 <main>
-<div class="hero" id="home"><div><div class="eyebrow">Style for every day</div><h2>Trendy Styles<br>For Every You</h2><p>Comfortable, elegant and affordable styles to bring out the beauty in you.</p><a class="btn" href="#collections">Explore Collections ›</a><a class="btn alt" href="#contact">Contact Us</a></div><div class="hero-art">Your Style<br>Our Passion ♡<br><span style="font-size:15px">Anaghaa Sri Fashions</span></div></div>
-<div class="benefits"><span>◇ Trendy Collections</span><span>♧ Comfortable Fabrics</span><span>♡ Styles for Every Occasion</span><span>☏ Easy WhatsApp Enquiries</span></div>
-<section id="collections"><h2 class="heading">Our Collections</h2><p class="sub">Message us for available designs, sizes and current prices.</p><div class="grid">
-<div class="card"><div class="symbol">🌸</div><h3>Cotton Dresses</h3><p>Medium, Large, XL and XXL; side-cut and umbrella styles.</p></div>
-<div class="card"><div class="symbol">✨</div><h3>Rayon Sets</h3><p>Three-piece sets, straight cuts, side cuts and more.</p></div>
-<div class="card"><div class="symbol">🌺</div><h3>Sarees</h3><p>Cotton, Sunflower, Chitrangi and selected designs.</p></div>
-<div class="card"><div class="symbol">🌙</div><h3>Nighties</h3><p>Comfortable nightwear in selected sizes.</p></div>
-<div class="card"><div class="symbol">🪡</div><h3>Blouse Pieces</h3><p>Cotton blouse pieces to complement your wardrobe.</p></div>
-<div class="card"><div class="symbol">🏡</div><h3>Bedsheets</h3><p>Cotton bedsheets in selected sizes and patterns.</p></div>
-</div><p class="sub" style="margin:22px 0 0">Product availability may vary. Please enquire before ordering.</p></section>
-<div class="about"><section class="about-inner" id="about"><h2>About Anaghaa Sri Fashions</h2><p>We bring together comfortable everyday clothing and lovely home textiles, with a focus on quality, style and friendly service.</p><p><strong>Bring Out the Beauty on You.</strong></p></section></div>
-<section class="contact" id="contact"><h2>Get in Touch</h2><p>For enquiries, orders or new collections, message us on WhatsApp.</p><div class="numbers"><a class="btn" href="https://wa.me/919398665126?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20please%20share%20your%20latest%20collection." target="_blank" rel="noopener">WhatsApp +91 93986 65126</a><a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20please%20share%20your%20latest%20collection." target="_blank" rel="noopener">WhatsApp +91 90596 25932</a></div><p>Visakhapatnam</p></section>
-</main><footer class="foot">© 2026 Anaghaa Sri Fashions · Bring Out the Beauty on You</footer>
+<section class="hero" id="home">
+<div><div class="eyebrow">Fashion • Comfort • Everyday elegance</div><h2>Find Your<br>Beautiful Style</h2><p>Discover lovely sarees and comfortable dress collections at Anaghaa Sri Fashions. Browse our designs and message us for availability and prices.</p><a class="btn" href="#synthetic">View Saree Collection</a><a class="btn light" href="#contact">Contact Us</a></div>
+<div class="hero-art">Your Style<br>Our Passion ♡<br><span style="font-size:15px">ANAGHAA SRI FASHIONS</span></div>
+</section>
+<div class="perks"><span>✦ Selected Collections</span><span>✦ Designs for Every Occasion</span><span>✦ Friendly WhatsApp Enquiries</span></div>
+<section id="collections">
+<h2 class="section-title">Our Collections</h2><p class="intro">Explore our clothing collections. Contact us for current designs, sizes, stock and prices.</p>
+<div class="category-grid">
+<article class="category"><div class="emoji">🌸</div><h3>Cotton Dresses</h3><p>Medium, Large, XL and XXL styles.</p></article>
+<article class="category"><div class="emoji">✨</div><h3>Rayon Dresses</h3><p>Selected straight-cut and side-cut models.</p></article>
+<article class="category"><div class="emoji">🌺</div><h3>Sarees</h3><p>Synthetic, cotton, digital prints, fancy and tissue collections.</p></article>
+<article class="category"><div class="emoji">🌙</div><h3>Nighties</h3><p>Comfortable styles in selected sizes.</p></article>
+<article class="category"><div class="emoji">🪡</div><h3>Blouse Pieces</h3><p>Blouse pieces to complement your sarees.</p></article>
+<article class="category"><div class="emoji">🏡</div><h3>Home Textiles</h3><p>Bedsheets and selected home textile designs.</p></article>
+</div>
+</section>
+<div class="gallery-wrap"><section id="synthetic">
+<h2 class="section-title">Synthetic Sarees</h2><p class="intro">Explore the latest Synthetic Saree designs from our collection. Each design is available subject to stock.</p>
+<div class="gallery">
+<figure class="product"><img src="images/1000133413.webp" alt="Synthetic Saree Design 01" loading="lazy"><figcaption>Synthetic Saree · Design 01</figcaption></figure><figure class="product"><img src="images/1000133412.webp" alt="Synthetic Saree Design 02" loading="lazy"><figcaption>Synthetic Saree · Design 02</figcaption></figure><figure class="product"><img src="images/1000133410.webp" alt="Synthetic Saree Design 03" loading="lazy"><figcaption>Synthetic Saree · Design 03</figcaption></figure><figure class="product"><img src="images/1000133409.webp" alt="Synthetic Saree Design 04" loading="lazy"><figcaption>Synthetic Saree · Design 04</figcaption></figure><figure class="product"><img src="images/1000133408.webp" alt="Synthetic Saree Design 05" loading="lazy"><figcaption>Synthetic Saree · Design 05</figcaption></figure><figure class="product"><img src="images/1000133407.webp" alt="Synthetic Saree Design 06" loading="lazy"><figcaption>Synthetic Saree · Design 06</figcaption></figure><figure class="product"><img src="images/1000133406.jpg" alt="Synthetic Saree Design 07" loading="lazy"><figcaption>Synthetic Saree · Design 07</figcaption></figure><figure class="product"><img src="images/1000133405.webp" alt="Synthetic Saree Design 08" loading="lazy"><figcaption>Synthetic Saree · Design 08</figcaption></figure><figure class="product"><img src="images/1000133404.webp" alt="Synthetic Saree Design 09" loading="lazy"><figcaption>Synthetic Saree · Design 09</figcaption></figure><figure class="product"><img src="images/1000133403.webp" alt="Synthetic Saree Design 10" loading="lazy"><figcaption>Synthetic Saree · Design 10</figcaption></figure><figure class="product"><img src="images/1000133402.webp" alt="Synthetic Saree Design 11" loading="lazy"><figcaption>Synthetic Saree · Design 11</figcaption></figure><figure class="product"><img src="images/1000133401.webp" alt="Synthetic Saree Design 12" loading="lazy"><figcaption>Synthetic Saree · Design 12</figcaption></figure><figure class="product"><img src="images/1000133400.webp" alt="Synthetic Saree Design 13" loading="lazy"><figcaption>Synthetic Saree · Design 13</figcaption></figure><figure class="product"><img src="images/1000133399.webp" alt="Synthetic Saree Design 14" loading="lazy"><figcaption>Synthetic Saree · Design 14</figcaption></figure><figure class="product"><img src="images/1000133397.webp" alt="Synthetic Saree Design 15" loading="lazy"><figcaption>Synthetic Saree · Design 15</figcaption></figure><figure class="product"><img src="images/1000133396.webp" alt="Synthetic Saree Design 16" loading="lazy"><figcaption>Synthetic Saree · Design 16</figcaption></figure><figure class="product"><img src="images/1000133395.webp" alt="Synthetic Saree Design 17" loading="lazy"><figcaption>Synthetic Saree · Design 17</figcaption></figure><figure class="product"><img src="images/1000133394.webp" alt="Synthetic Saree Design 18" loading="lazy"><figcaption>Synthetic Saree · Design 18</figcaption></figure><figure class="product"><img src="images/1000133398.webp" alt="Synthetic Saree Design 19" loading="lazy"><figcaption>Synthetic Saree · Design 19</figcaption></figure><figure class="product"><img src="images/1000133416.webp" alt="Synthetic Saree Design 20" loading="lazy"><figcaption>Synthetic Saree · Design 20</figcaption></figure>
+</div><p class="gallery-note">For price, availability and ordering, please contact us on WhatsApp.</p>
+</section></div>
+<div class="about"><section class="about-inner" id="about"><h2>About Anaghaa Sri Fashions</h2><p>At Anaghaa Sri Fashions, we bring together selected fashion and everyday comfort. Browse our collections and get in touch to enquire about the latest designs.</p><p><strong>Bring Out the Beauty on You.</strong></p></section></div>
+<section class="contact" id="contact"><h2>We’d Love to Hear From You</h2><p>For enquiries, orders and latest collection updates, message us on WhatsApp.</p>
+<a class="btn" href="https://wa.me/919398665126?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire%20about%20your%20collection." target="_blank" rel="noopener">WhatsApp +91 93986 65126</a>
+<a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire%20about%20your%20collection." target="_blank" rel="noopener">WhatsApp +91 90596 25932</a>
+<p style="margin-top:20px">Pendurthi, Visakhapatnam</p></section>
+</main>
+<footer>© 2026 Anaghaa Sri Fashions · Bring Out the Beauty on You</footer>
 </body></html>
