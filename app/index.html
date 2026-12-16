@@ -89,7 +89,7 @@ const tabButtons=document.querySelectorAll(".bottom-tabs button");
 tabButtons.forEach(btn=>btn.addEventListener("click",()=>{
 const tab=btn.dataset.tab;
 tabButtons.forEach(b=>b.classList.toggle("active",b===btn));
-if(tab==="home"){wishlistOnly=false;document.getElementById("allDesigns").classList.add("active");document.getElementById("showWishlist").classList.remove("active");renderProducts();document.getElementById("home").scrollIntoView({behavior:"smooth"});}
+if(tab==="home"){wishlistOnly=false;currentPage=1;document.getElementById("allDesigns").classList.add("active");document.getElementById("showWishlist").classList.remove("active");renderProducts();window.scrollTo({top:0,behavior:"smooth"});}
 if(tab==="designs"){wishlistOnly=false;currentPage=1;document.getElementById("allDesigns").classList.add("active");document.getElementById("showWishlist").classList.remove("active");renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"});}
 if(tab==="wishlist"){wishlistOnly=true;currentPage=1;document.getElementById("showWishlist").classList.add("active");document.getElementById("allDesigns").classList.remove("active");renderProducts();document.getElementById("products").scrollIntoView({behavior:"smooth"});}
 if(tab==="cart")document.getElementById("cart").scrollIntoView({behavior:"smooth"});
