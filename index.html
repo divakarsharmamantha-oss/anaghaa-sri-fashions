@@ -13,7 +13,7 @@ a{color:inherit}.topbar{background:var(--wine2);color:#fff4df;text-align:center;
 header{background:#fffdf8;display:flex;align-items:center;gap:15px;padding:14px 5%;border-bottom:1px solid #ead7b8;position:sticky;top:0;z-index:10}
 .logo{width:72px;height:72px;flex:none;object-fit:contain;border-radius:50%;display:block;background:transparent;border:0}
 .brand h1{margin:0;color:var(--wine);font: bold clamp(21px,3vw,32px) Georgia}.tag{margin:0;color:#a66b16;font:italic 15px Georgia}
-nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--wine);font-size:14px;font-weight:bold}
+nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav a,nav button{text-decoration:none;color:var(--wine);font-size:14px;font-weight:bold;border:0;background:transparent;padding:9px 11px;border-radius:22px;cursor:pointer;font-family:Arial,sans-serif}nav a:hover,nav button:hover,nav button.active{background:var(--wine);color:#fff}
 .hero{padding:65px 7%;background:linear-gradient(120deg,#f3d5c3,#fff2df 58%,#e8c4a4);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px}
 .eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:bold;color:#99651b}.hero h2{font: bold clamp(39px,6vw,66px)/1.04 Georgia;color:var(--wine);margin:12px 0}.hero p{font-size:18px;max-width:520px;color:#59423c}
 .hero-art{min-height:270px;border:2px solid var(--gold);border-radius:48% 48% 18px 18px;background:radial-gradient(circle at 50% 35%,#fff7e9,#e8bba1);display:grid;place-items:center;text-align:center;padding:25px;color:var(--wine);font:italic 29px Georgia}
@@ -26,7 +26,7 @@ section{padding:48px 5%;max-width:1280px;margin:auto}.section-title{text-align:c
 .contact{background:var(--wine2);color:#fff2df;max-width:none;text-align:center}.contact h2{color:#f2d17e;font: bold 34px Georgia}.contact p{margin:8px}.contact .btn{background:#0a9f50;border:1px solid #d5f4df}
 footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size:13px;border-top:4px solid var(--gold)}
 @media(max-width:800px){header{flex-wrap:wrap;justify-content:center;text-align:center}nav{width:100%;margin:0;justify-content:center;gap:13px}.hero{grid-template-columns:1fr;text-align:center;padding:45px 6%}.hero p{margin:12px auto}.hero-art{min-height:190px}.gallery{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.logo{width:55px;height:55px;font-size:20px}.brand h1{font-size:22px}.tag{font-size:13px}}
+[hidden]{display:none!important}@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.logo{width:55px;height:55px;font-size:20px}.brand h1{font-size:22px}.tag{font-size:13px}}
 </style>
 </head>
 <body>
@@ -34,7 +34,7 @@ footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size
 <header>
 <img class="logo" src="images/1000046828(3).webp" alt="Anaghaa Sri Fashions logo">
 <div class="brand"><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div>
-<nav aria-label="Main navigation"><a href="#home">Home</a><a href="#collections">Collections</a><a href="#images">Images</a><a href="#about">About</a><a href="#shipping">Shipping</a><a href="#contact">Contact</a><a href="app/">Shop &amp; Order</a></nav>
+<nav aria-label="Main navigation"><button type="button" data-tab="home" class="active">Home</button><button type="button" data-tab="collections">Collections</button><button type="button" data-tab="images">Images</button><button type="button" data-tab="about">About Us</button><button type="button" data-tab="shipping">Shipping</button><button type="button" data-tab="contact">Contact Us</button><a href="app/" class="shop-link">Shop &amp; Order</a></nav>
 </header>
 <main>
 <section class="hero" id="home">
@@ -190,7 +190,7 @@ footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size
 <script>
 (function(){
 const figures=Array.from(document.querySelectorAll("#images .gallery .product, #images > .product"));
-const PAGE_SIZE=12,prices={};
+const PAGE_SIZE=200,prices={};
 Object.assign(prices,Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,700])));
 Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
 for(let n=38;n<=46;n++)prices[n]=450;
@@ -201,6 +201,10 @@ let cart=[],wishlist=[],page=1,showSaved=false;
 try{wishlist=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(!Array.isArray(wishlist))wishlist=[];}catch(e){wishlist=[];}
 const save=()=>{try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}};
 const products=figures.map((el,i)=>{const img=el.querySelector("img"),caption=el.querySelector("figcaption");const title=caption?caption.textContent.trim():"Design "+String(i+1).padStart(3,"0");el.dataset.webIndex=String(i+1);const actions=document.createElement("div");actions.className="product-actions";const add=document.createElement("button");add.textContent="Add to Cart";const wish=document.createElement("button");wish.className="wish-web";wish.textContent="♡";wish.title="Save to wishlist";actions.append(add,wish);el.append(actions);add.addEventListener("click",()=>{const old=cart.find(x=>x.id===i+1);if(old)old.qty++;else cart.push({id:i+1,title,img:img?img.getAttribute("src"):"",price:prices[i+1]||0,qty:1});renderCart();});wish.addEventListener("click",()=>{if(wishlist.includes(i+1))wishlist=wishlist.filter(x=>x!==i+1);else wishlist.push(i+1);save();renderProducts();});return {el,title,img:img?img.getAttribute("src"):"",id:i+1};});
+const tabPanels={home:[document.querySelector(".hero"),document.querySelector(".perks")],collections:[document.getElementById("collections")],images:[document.querySelector(".gallery-wrap")],about:[document.querySelector(".about")],shipping:[document.getElementById("shipping")],contact:[document.querySelector(".contact")]};
+function activateTab(name){Object.entries(tabPanels).forEach(([key,nodes])=>nodes.forEach(node=>{if(node)node.hidden=key!==name;}));document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("nav [data-tab]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.tab)));
+activateTab("home");
 function renderProducts(){const shown=products.filter(p=>!showSaved||wishlist.includes(p.id));const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);products.forEach(p=>p.el.style.display="none");shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(p=>{p.el.style.display="";const b=p.el.querySelector(".wish-web");b.textContent=wishlist.includes(p.id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(p.id));b.title=wishlist.includes(p.id)?"Remove from wishlist":"Save to wishlist";});document.getElementById("webWishCount").textContent=wishlist.length;const nav=document.getElementById("webPages");nav.innerHTML="";if(pages>1){const prev=document.createElement("button");prev.textContent="← Previous";prev.disabled=page===1;prev.onclick=()=>{page--;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const info=document.createElement("b");info.textContent="Page "+page+" of "+pages;const next=document.createElement("button");next.textContent="Next →";next.disabled=page===pages;next.onclick=()=>{page++;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};nav.append(prev,info,next);}}
 function renderCart(){const box=document.getElementById("webCartItems"),count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("webCartCount").textContent=count;document.getElementById("webCartItemsCount").textContent=count;document.getElementById("webCartSubtotal").textContent="₹"+total.toLocaleString("en-IN");if(!cart.length){box.textContent="Your cart is empty. Add designs to get started.";return;}box.innerHTML=cart.map((x,i)=>'<div class="web-cart-row"><img src="'+x.img+'" alt=""><div><b>'+x.title+'</b><div>₹'+x.price+' × '+x.qty+' = ₹'+(x.price*x.qty)+'</div><button data-op="minus" data-i="'+i+'">−</button> '+x.qty+' <button data-op="plus" data-i="'+i+'">+</button></div><button class="delete" data-op="remove" data-i="'+i+'">Remove</button></div>').join("");box.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.i),op=b.dataset.op;if(op==="plus")cart[i].qty++;else if(op==="minus"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);}else cart.splice(i,1);renderCart();}));}
 document.getElementById("webAll").onclick=()=>{showSaved=false;page=1;document.getElementById("webAll").classList.add("active");document.getElementById("webWishlist").classList.remove("active");renderProducts();};
