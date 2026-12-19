@@ -6,7 +6,7 @@
 <header id="home"><img src="../images/1000046828(3).webp" alt="ASF logo"><div><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div></header>
 <main class="wrap"><section class="hero"><h2>Shop Your Favourite Styles</h2><p>Browse our photo collections, choose the design and quantity, and send your order directly to us. We will confirm availability and price on WhatsApp.</p><a class="btn gold" href="#products">Browse Designs</a></section>
 <div class="section-head" id="products"><div><h2>Our Photo Collections</h2><div class="muted">Browse page by page. Save favourites to your wishlist.</div></div><div class="catalog-tools"><button type="button" id="allDesigns" class="active">All Designs</button><button type="button" id="showWishlist">♡ Wishlist (<span id="wishCount">0</span>)</button></div></div>
-<div class="muted" id="count" style="margin-bottom:10px">108 designs</div><div class="grid" id="grid"></div><div class="pagination" id="pagination"></div>
+<div class="muted" id="count" style="margin-bottom:10px">128 designs (including 20 Nighties)</div><div class="grid" id="grid"></div><div class="pagination" id="pagination"></div>
 <section class="cart" id="cart"><h2>🛒 Your Shopping Cart <span id="cartcount" class="muted">(0)</span></h2><div id="cartitems" class="empty">Your cart is empty. Add designs from the collection above.</div>
 <h2 style="margin-top:22px">Delivery & Contact Details</h2><div class="fields">
 <div class="field"><label for="customer">Customer name *</label><input id="customer" autocomplete="name" placeholder="Your full name" required></div>
@@ -64,7 +64,7 @@ const shown=designs.map((file,i)=>({file,design:i+1,category:categoryFor(i+1),pr
 const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));
 if(currentPage>pages)currentPage=pages;
 const slice=shown.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
-document.getElementById("count").textContent=wishlistOnly?shown.length+" saved designs":"108 designs · Page "+currentPage+" of "+pages;
+document.getElementById("count").textContent=wishlistOnly?shown.length+" saved designs":"128 designs · Page "+currentPage+" of "+pages;
 document.getElementById("wishCount").textContent=wishlist.length;updateTabCounts();
 grid.innerHTML="";
 if(!slice.length){grid.innerHTML='<p class="empty">Your wishlist is empty. Tap ♡ on any design to save it here.</p>';}
