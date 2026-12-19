@@ -224,7 +224,9 @@ contact:document.getElementById("contact")
 };
 Object.values(tabPages).forEach(el=>{if(el)el.classList.add("tab-page");});
 function showTab(name){
-Object.entries(tabPages).forEach(([key,el])=>{if(el)el.classList.toggle("active-tab",key===name);});
+Object.entries(tabPages).forEach(([key,el])=>{if(el){el.classList.toggle("active-tab",key===name);el.hidden=key!==name;}});
+const perks=document.querySelector(".perks");
+if(perks)perks.hidden=name!=="home";
 document.querySelectorAll('nav a[data-tab]').forEach(a=>a.classList.toggle("active",a.dataset.tab===name));
 window.scrollTo({top:0,behavior:"instant"});
 }
