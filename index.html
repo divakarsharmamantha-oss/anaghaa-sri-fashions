@@ -257,4 +257,45 @@ document.getElementById("webOrder").onclick=()=>{if(!cart.length){alert("Please 
 for(let n=109;n<=128;n++)prices[n]=300;prices[126]=350;prices[127]=350;
 renderProducts();renderCart();
 })();
+</script>
+<script>
+(function(){
+  const main=document.querySelector("main");
+  if(!main)return;
+  function getPages(){
+    return {
+      home:document.getElementById("home"),
+      collections:document.getElementById("collections"),
+      images:document.querySelector(".gallery-wrap"),
+      cart:document.getElementById("cartPanel"),
+      about:document.querySelector(".about"),
+      shipping:document.getElementById("shipping"),
+      contact:document.getElementById("contact")
+    };
+  }
+  function activate(name){
+    const pages=getPages();
+    const chosen=pages[name];
+    Array.from(main.children).forEach(node=>{
+      const show=node===chosen||(name==="home"&&node.classList.contains("perks"));
+      node.hidden=!show;
+      if(show){node.style.removeProperty("display");node.style.removeProperty("display-important");}
+      else node.style.setProperty("display","none","important");
+    });
+    document.querySelectorAll("nav a[data-tab]").forEach(link=>{
+      link.classList.toggle("active",link.getAttribute("data-tab")===name);
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("nav a[data-tab]").forEach(link=>{
+    link.addEventListener("click",function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const name=this.getAttribute("data-tab");
+      activate(name);
+      history.replaceState(null,"","#"+name);
+    },true);
+  });
+  activate("home");
+})();
 </script></body></html>
