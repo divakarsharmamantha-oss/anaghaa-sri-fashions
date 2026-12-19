@@ -224,11 +224,15 @@ contact:document.getElementById("contact")
 };
 Object.values(tabPages).forEach(el=>{if(el)el.classList.add("tab-page");});
 function showTab(name){
-Object.entries(tabPages).forEach(([key,el])=>{if(el){el.classList.toggle("active-tab",key===name);el.hidden=key!==name;}});
-const perks=document.querySelector(".perks");
-if(perks)perks.hidden=name!=="home";
+const selected=tabPages[name];
+Array.from(document.querySelector("main").children).forEach(el=>{
+const visible=el===selected||(name==="home"&&el.classList.contains("perks"));
+el.hidden=!visible;
+el.style.setProperty("display",visible?"":"none","important");
+});
+Object.entries(tabPages).forEach(([key,el])=>{if(el)el.classList.toggle("active-tab",key===name);});
 document.querySelectorAll('nav a[data-tab]').forEach(a=>a.classList.toggle("active",a.dataset.tab===name));
-window.scrollTo({top:0,behavior:"instant"});
+window.scrollTo(0,0);
 }
 document.querySelectorAll('nav a[data-tab]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showTab(a.dataset.tab);history.replaceState(null,"","#"+a.dataset.tab);}));
 showTab("home");
