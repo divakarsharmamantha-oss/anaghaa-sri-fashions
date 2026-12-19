@@ -208,6 +208,10 @@ footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size
 <script>
 (function(){
 const figures=Array.from(document.querySelectorAll("#images .gallery .product, #images > .product"));
+const gallery=document.querySelector("#images .gallery");
+figures.forEach(el=>gallery.appendChild(el));
+const nightiesHeading=Array.from(document.querySelectorAll("#images > h3")).find(el=>el.textContent.includes("Nighties Collection"));
+if(nightiesHeading){const note=nightiesHeading.nextElementSibling;nightiesHeading.remove();if(note&&note.matches("p.intro"))note.remove();}
 const PAGE_SIZE=12,prices={};
 Object.assign(prices,Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,700])));
 Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
