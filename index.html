@@ -160,6 +160,28 @@ footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size
 <figure class="product"><img src="images/106_1000133409.webp" alt="Anaghaa Sri Fashions design 106" loading="lazy"><figcaption>Design 106 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/107_1000133410.jpg" alt="Anaghaa Sri Fashions design 107" loading="lazy"><figcaption>Design 107 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/108_1000133411.jpg" alt="Anaghaa Sri Fashions design 108" loading="lazy"><figcaption>Design 108 · ₹300 per piece</figcaption></figure>
+<h3 class="section-title">Nighties Collection · ₹300 each</h3>
+<p class="intro">Comfortable nightwear styles. All designs ₹300 per piece.</p>
+<figure class="product"><img src="images/nighties-01.jpg" alt="Anaghaa Sri Fashions nighties design 01" loading="lazy"><figcaption>Nighties · Design 01 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-02.jpg" alt="Anaghaa Sri Fashions nighties design 02" loading="lazy"><figcaption>Nighties · Design 02 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-03.jpg" alt="Anaghaa Sri Fashions nighties design 03" loading="lazy"><figcaption>Nighties · Design 03 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-04.jpg" alt="Anaghaa Sri Fashions nighties design 04" loading="lazy"><figcaption>Nighties · Design 04 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-05.jpg" alt="Anaghaa Sri Fashions nighties design 05" loading="lazy"><figcaption>Nighties · Design 05 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-06.jpg" alt="Anaghaa Sri Fashions nighties design 06" loading="lazy"><figcaption>Nighties · Design 06 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-07.jpg" alt="Anaghaa Sri Fashions nighties design 07" loading="lazy"><figcaption>Nighties · Design 07 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-08.jpg" alt="Anaghaa Sri Fashions nighties design 08" loading="lazy"><figcaption>Nighties · Design 08 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-09.jpg" alt="Anaghaa Sri Fashions nighties design 09" loading="lazy"><figcaption>Nighties · Design 09 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-10.jpg" alt="Anaghaa Sri Fashions nighties design 10" loading="lazy"><figcaption>Nighties · Design 10 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-11.jpg" alt="Anaghaa Sri Fashions nighties design 11" loading="lazy"><figcaption>Nighties · Design 11 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-12.jpg" alt="Anaghaa Sri Fashions nighties design 12" loading="lazy"><figcaption>Nighties · Design 12 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-13.jpg" alt="Anaghaa Sri Fashions nighties design 13" loading="lazy"><figcaption>Nighties · Design 13 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-14.jpg" alt="Anaghaa Sri Fashions nighties design 14" loading="lazy"><figcaption>Nighties · Design 14 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-15.jpg" alt="Anaghaa Sri Fashions nighties design 15" loading="lazy"><figcaption>Nighties · Design 15 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-16.jpg" alt="Anaghaa Sri Fashions nighties design 16" loading="lazy"><figcaption>Nighties · Design 16 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-17.jpg" alt="Anaghaa Sri Fashions nighties design 17" loading="lazy"><figcaption>Nighties · Design 17 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-18.jpg" alt="Anaghaa Sri Fashions nighties design 18" loading="lazy"><figcaption>Nighties · Design 18 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-19.jpg" alt="Anaghaa Sri Fashions nighties design 19" loading="lazy"><figcaption>Nighties · Design 19 · ₹300 per piece</figcaption></figure>
+<figure class="product"><img src="images/nighties-20.jpg" alt="Anaghaa Sri Fashions nighties design 20" loading="lazy"><figcaption>Nighties · Design 20 · ₹300 per piece</figcaption></figure>
 <p class="gallery-note">For price, availability and ordering, please contact us on WhatsApp.</p>
 </section></div>
 <div class="about"><section class="about-inner" id="about"><h2>About Anaghaa Sri Fashions</h2><p>At Anaghaa Sri Fashions, we bring together selected fashion and everyday comfort. Browse our collections and get in touch to enquire about the latest designs.</p><p><strong>Bring Out the Beauty on You.</strong></p></section></div>
@@ -204,6 +226,7 @@ document.getElementById("webAll").onclick=()=>{showSaved=false;page=1;document.g
 document.getElementById("webWishlist").onclick=()=>{showSaved=true;page=1;document.getElementById("webWishlist").classList.add("active");document.getElementById("webAll").classList.remove("active");renderProducts();};
 document.getElementById("webCartJump").onclick=()=>{location.hash="cartPanel";document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});};
 document.getElementById("webOrder").onclick=()=>{if(!cart.length){alert("Please add a design to your cart.");return;}const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();if(!name||!phone||!address){alert("Please enter your name, mobile number and delivery address.");return;}const lines=cart.map(x=>x.title+" × "+x.qty+" @ ₹"+x.price+" = ₹"+(x.qty*x.price));const total=cart.reduce((s,x)=>s+x.qty*x.price,0);const msg=["NEW ORDER - ANAGHAA SRI FASHIONS","",...lines,"","Product subtotal: ₹"+total,"","Customer: "+name,"Mobile: "+phone,"Delivery address: "+address,"","Please confirm availability and shipping charges."];window.open("https://wa.me/919059625932?text="+encodeURIComponent(msg.join("\n")),"_blank");};
+for(let n=109;n<=128;n++)prices[n]=300;
 renderProducts();renderCart();
 })();
 </script></body></html>
