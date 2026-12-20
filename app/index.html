@@ -97,7 +97,7 @@ function setAppTab(tab){
 const hero=document.querySelector(".hero"),shortcuts=document.querySelector(".collection-shortcuts"),productsSection=document.getElementById("products"),productCount=document.getElementById("count"),productGrid=document.getElementById("grid"),pagination=document.getElementById("pagination"),cartSection=document.getElementById("cart"),contactSection=document.querySelector(".contact");
 [hero,shortcuts,productsSection,productCount,productGrid,pagination,cartSection,contactSection].forEach(el=>el&&el.classList.add("app-tab-hidden"));
 if(tab==="home"){hero.classList.remove("app-tab-hidden");shortcuts.classList.remove("app-tab-hidden");}
-if(tab==="designs"||tab==="wishlist")productsSection.classList.remove("app-tab-hidden");
+if(tab==="designs"||tab==="wishlist"){productsSection.classList.remove("app-tab-hidden");productCount.classList.remove("app-tab-hidden");productGrid.classList.remove("app-tab-hidden");pagination.classList.remove("app-tab-hidden");}
 if(tab==="cart")cartSection.classList.remove("app-tab-hidden");
 if(tab==="contact")contactSection.classList.remove("app-tab-hidden");
 }
