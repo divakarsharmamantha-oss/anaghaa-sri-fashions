@@ -27,16 +27,13 @@ section{padding:48px 5%;max-width:1280px;margin:auto}.section-title{text-align:c
 footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size:13px;border-top:4px solid var(--gold)}
 @media(max-width:800px){header{flex-wrap:wrap;justify-content:center;text-align:center}nav{width:100%;margin:0;justify-content:flex-start;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}nav a{flex:0 0 auto}.hero{grid-template-columns:1fr;text-align:center;padding:45px 6%}.hero p{margin:12px auto}.hero-art{min-height:190px}.gallery{grid-template-columns:repeat(3,1fr)}}
 .tab-page{display:none!important}.tab-page.active-tab{display:block!important}[hidden]{display:none!important}@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.logo{width:55px;height:55px;font-size:20px}.brand h1{font-size:22px}.tag{font-size:13px}}
-.subcategory-list{margin:12px 0 0;padding-left:22px;text-align:left;line-height:1.9;color:#5a4038}.category h3{color:var(--wine)}/* Single-section navigation */
-body[data-page] main > *{display:none!important}
-body[data-page="home"] main > #home,
-body[data-page="home"] main > .perks,
-body[data-page="collections"] main > #collections,
-body[data-page="images"] main > .gallery-wrap,
-body[data-page="cart"] main > #cartPanel,
-body[data-page="about"] main > .about,
-body[data-page="shipping"] main > #shipping,
-body[data-page="contact"] main > #contact{display:block!important}
+.subcategory-list{margin:12px 0 0;padding-left:22px;text-align:left;line-height:1.9;color:#5a4038}.category h3{color:var(--wine)}/* Native hash-based navigation: works even if the shopping script has an error. */
+main> *{display:none!important}
+main> #home,main> .perks{display:block!important}
+main> #home:target,main> #collections:target,main> #shipping:target,main> #contact:target{display:block!important}
+main> .gallery-wrap:has(#images:target),main> .about:has(#about:target){display:block!important}
+main> #cartPanel:target{display:block!important}
+nav a[data-tab]{scroll-margin-top:130px}
 </style>
 </head>
 <body>
@@ -268,25 +265,6 @@ figures.forEach(el=>gallery.appendChild(el));
 const nightiesHeading=Array.from(document.querySelectorAll("#images > h3")).find(el=>el.textContent.includes("Nighties Collection"));
 if(nightiesHeading){const note=nightiesHeading.nextElementSibling;nightiesHeading.remove();if(note&&note.matches("p.intro"))note.remove();}
 const PAGE_SIZE=12,prices={};
-const tabPages={home:document.getElementById("home"),collections:document.getElementById("collections"),images:document.querySelector(".gallery-wrap"),cart:null,about:document.querySelector(".about"),shipping:document.getElementById("shipping"),contact:document.getElementById("contact")};
-function showTab(name){
-if(!tabPages[name])name="home";
-document.body.dataset.page=name;
-const main=document.querySelector("main");
-Array.from(main.children).forEach(el=>{
-const visible=(name==="home"&&(el.id==="home"||el.classList.contains("perks")))||
-(name==="collections"&&el.id==="collections")||
-(name==="images"&&el.classList.contains("gallery-wrap"))||
-(name==="cart"&&el.id==="cartPanel")||
-(name==="about"&&el.classList.contains("about"))||
-(name==="shipping"&&el.id==="shipping")||
-(name==="contact"&&el.id==="contact");
-el.hidden=!visible;
-el.style.setProperty("display",visible?"block":"none","important");
-});
-document.querySelectorAll("nav a[data-tab]").forEach(a=>a.classList.toggle("active",a.dataset.tab===name));window.scrollTo(0,0);}
-document.querySelectorAll("nav a[data-tab]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();showTab(a.dataset.tab);history.replaceState(null,"","#"+a.dataset.tab);}));
-showTab(location.hash.slice(1)||"home");
 Object.assign(prices,Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,700])));
 Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
 for(let n=38;n<=46;n++)prices[n]=450;
@@ -300,8 +278,7 @@ try{wishlist=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(!Ar
 const save=()=>{try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}};
 const products=figures.map((el,i)=>{const img=el.querySelector("img"),caption=el.querySelector("figcaption");const title=caption?caption.textContent.trim():"Design "+String(i+1).padStart(3,"0");el.dataset.webIndex=String(i+1);const priceLabel=document.createElement("div");priceLabel.className="web-price";priceLabel.style.cssText="text-align:center;color:#a66b16;font-weight:bold;padding:0 8px 10px;font-size:14px";priceLabel.textContent=prices[i+1]?"₹"+prices[i+1]+" per piece":"Price: Contact us";el.appendChild(priceLabel);const actions=document.createElement("div");actions.className="product-actions";const add=document.createElement("button");add.textContent="Add to Cart";const wish=document.createElement("button");wish.className="wish-web";wish.textContent="♡";wish.title="Save to wishlist";actions.append(add,wish);el.append(actions);add.addEventListener("click",()=>{const old=cart.find(x=>x.id===i+1);if(old)old.qty++;else cart.push({id:i+1,title,img:img?img.getAttribute("src"):"",price:prices[i+1]||0,qty:1});renderCart();});wish.addEventListener("click",()=>{if(wishlist.includes(i+1))wishlist=wishlist.filter(x=>x!==i+1);else wishlist.push(i+1);save();renderProducts();});return {el,title,img:img?img.getAttribute("src"):"",id:i+1};});
 const cartPanel=document.createElement("section");cartPanel.id="cartPanel";cartPanel.innerHTML="<h2 class=\\"section-title\\">Your Shopping Cart</h2><p class=\\"intro\\">Review your selected designs and complete your order through WhatsApp.</p>";const cartBox=document.getElementById("webCart");cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPanel);
-tabPages.cart=cartPanel;
-showTab(location.hash.slice(1)||"home");
+
 function renderProducts(){const id=p=>p.id;const shown=products.filter(p=>(!showSaved||wishlist.includes(id(p)))&&(collectionFilter==="all"||(collectionFilter==="nighties"&&id(p)>=109&&id(p)<=128)||(collectionFilter==="other"&&((id(p)>=1&&id(p)<=108)))||(collectionFilter==="newcotton"&&id(p)>=129&&id(p)<=138)||(collectionFilter==="georgette"&&id(p)>=139&&id(p)<=143)||(collectionFilter==="tops"&&id(p)>=144&&id(p)<=159)||(collectionFilter==="apple"&&id(p)>=160&&id(p)<=164)||(collectionFilter==="redchilly"&&id(p)>=165&&id(p)<=171)||(collectionFilter==="xl"&&(id(p)>=16&&id(p)<=30||id(p)>=76&&id(p)<=81))||(collectionFilter==="xxl"&&(id(p)>=1&&id(p)<=15||id(p)===37))||(collectionFilter==="medium"&&id(p)>=82&&id(p)<=88)||(collectionFilter==="large"&&id(p)>=70&&id(p)<=75)||(collectionFilter==="cotton"&&(id(p)===47||id(p)===52||id(p)>=58&&id(p)<=69))||(collectionFilter==="digitalworld"&&id(p)>=48&&id(p)<=51)||(collectionFilter==="fancy"&&id(p)>=53&&id(p)<=56)||(collectionFilter==="tissue"&&id(p)===57)||(collectionFilter==="brinda"&&id(p)>=58&&id(p)<=59)||(collectionFilter==="aranya"&&id(p)>=60&&id(p)<=62)||(collectionFilter==="seeta"&&id(p)===63)||(collectionFilter==="lina"&&id(p)===64)||(collectionFilter==="superfast"&&id(p)>=65&&id(p)<=66)||(collectionFilter==="kalyani"&&id(p)>=67&&id(p)<=69)||(collectionFilter==="sunflower"&&id(p)>=38&&id(p)<=42)||(collectionFilter==="designsaree"&&id(p)>=43&&id(p)<=46)||(collectionFilter==="silkpattu"&&id(p)>=35&&id(p)<=36)||(collectionFilter==="synthetic"&&id(p)>=89&&id(p)<=95)||(collectionFilter==="newsaree"&&id(p)>=96&&id(p)<=99)||(collectionFilter==="newcollection"&&id(p)>=100&&id(p)<=108)));const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);products.forEach(p=>{p.el.hidden=true;p.el.style.display="none";});shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(p=>{p.el.hidden=false;p.el.style.removeProperty("display");const b=p.el.querySelector(".wish-web");b.textContent=wishlist.includes(p.id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(p.id));b.title=wishlist.includes(p.id)?"Remove from wishlist":"Save to wishlist";});document.getElementById("webWishCount").textContent=wishlist.length;const nav=document.getElementById("webPages");nav.innerHTML="";if(pages>1){const first=document.createElement("button");first.textContent="First";first.disabled=page===1;first.onclick=()=>{page=1;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const prev=document.createElement("button");prev.textContent="Previous";prev.disabled=page===1;prev.onclick=()=>{page--;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const info=document.createElement("b");info.textContent="Page "+page+" of "+pages;const next=document.createElement("button");next.textContent="Next";next.disabled=page===pages;next.onclick=()=>{page++;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const last=document.createElement("button");last.textContent="Last";last.disabled=page===pages;last.onclick=()=>{page=pages;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};nav.append(first,prev,info,next,last);}}
 function renderCart(){const box=document.getElementById("webCartItems"),count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("webCartCount").textContent=count;document.getElementById("navCartCount").textContent=count;document.getElementById("webCartItemsCount").textContent=count;document.getElementById("webCartSubtotal").textContent="₹"+total.toLocaleString("en-IN");if(!cart.length){box.textContent="Your cart is empty. Add designs to get started.";return;}box.innerHTML=cart.map((x,i)=>'<div class="web-cart-row"><img src="'+x.img+'" alt=""><div><b>'+x.title+'</b><div>₹'+x.price+' × '+x.qty+' = ₹'+(x.price*x.qty)+'</div><button data-op="minus" data-i="'+i+'">−</button> '+x.qty+' <button data-op="plus" data-i="'+i+'">+</button></div><button class="delete" data-op="remove" data-i="'+i+'">Remove</button></div>').join("");box.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.i),op=b.dataset.op;if(op==="plus")cart[i].qty++;else if(op==="minus"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);}else cart.splice(i,1);renderCart();}));}
 function selectWebCollection(buttonId,filter){showSaved=false;collectionFilter=filter;page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth",block:"start"});}
