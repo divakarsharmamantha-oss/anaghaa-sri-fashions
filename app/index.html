@@ -99,6 +99,7 @@ const hero=document.querySelector(".hero"),shortcuts=document.querySelector(".co
 if(tab==="home"){hero.classList.remove("app-tab-hidden");shortcuts.classList.remove("app-tab-hidden");}
 if(tab==="designs"||tab==="wishlist"){
 [productsSection,productCount,productGrid,pagination].forEach(el=>{if(el)el.classList.remove("app-tab-hidden");});
+renderProducts();
 }
 if(tab==="cart")cartSection.classList.remove("app-tab-hidden");
 if(tab==="contact")contactSection.classList.remove("app-tab-hidden");
