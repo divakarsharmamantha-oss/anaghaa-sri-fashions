@@ -38,9 +38,12 @@ nav a[data-tab]{scroll-margin-top:130px}
 .cart-page{max-width:1100px;margin:28px auto;padding:30px 5%;background:var(--cream)}.cart-page .web-cart{margin:0 auto}.mobile-bottom-tabs{display:none}
 @media(max-width:700px){
 body{padding-bottom:82px}
-header{position:sticky;top:0;z-index:30;flex-wrap:nowrap;justify-content:flex-start;text-align:left;padding:10px 4%;gap:10px}
-header .brand{text-align:left}
-header nav{display:none!important}
+header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;justify-content:flex-start;text-align:left;padding:10px 4%;gap:8px;background:#fffdf8}
+header .brand{text-align:left;flex:1;min-width:0}
+header nav{display:flex!important;order:3;flex:0 0 100%;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;gap:8px;padding:8px 0 10px;scrollbar-width:thin}
+header nav a{flex:0 0 auto;font-size:14px;padding:9px 12px}
+.mobile-bottom-tabs{display:none!important}
+body{padding-bottom:12px}
 .mobile-bottom-tabs{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fffdf8;border-top:1px solid #e4d2b6;box-shadow:0 -4px 16px #39071318;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
 .mobile-bottom-tabs a,.mobile-bottom-tabs button{border:0;background:transparent;text-decoration:none;color:#765b52;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 11px Arial;padding:2px 0;min-width:0}
 .mobile-bottom-tabs .tab-icon{font-size:21px;line-height:1.2}.mobile-bottom-tabs small{font-size:10px;color:#a66b16}.mobile-bottom-tabs .active{color:var(--wine);font-weight:800}
@@ -77,7 +80,7 @@ header nav{display:none!important}
 </div>
 </section>
 <div class="gallery-wrap"><section id="images">
-<h2 class="section-title">Our Complete Photo Collections</h2><p class="intro">Browse all 171 designs across our dress sizes, saree varieties, Tops and Nighties. Choose a collection below, view prices, save favourites and add products to your shopping cart.</p><div class="web-cart-tools"><button id="webAll" class="active">All Designs</button><button id="webNighties">Nighties</button><button id="webOther">Other Collections</button><button id="webNewCotton">Latest Cotton Sarees</button><button id="webGeorgette">Georgette Sarees</button><button id="webTops">Tops</button><button id="webApple">Apple Digital Sarees</button><button id="webRedChilly">Red Chilly Sarees</button><button id="webXL">XL Dresses</button><button id="webXXL">XXL Dresses</button><button id="webMedium">Medium Dresses</button><button id="webLarge">Large Dresses</button><button id="webCotton">Cotton Sarees</button><button id="webDigitalWorld">Digital World Printed Sarees</button><button id="webFancy">Fancy Sarees</button><button id="webTissue">Tissue Sarees</button><button id="webBrinda">Brinda Cotton Sarees</button><button id="webAranya">Aranya Netted Cotton Sarees</button><button id="webSeeta">Seeta Cotton Sarees</button><button id="webLina">Lina Cotton Sarees</button><button id="webSuperfast">Superfast Cotton Sarees</button><button id="webKalyani">Brindha Kalyani Cotton Sarees</button><button id="webSunflower">Sunflower Design Sarees</button><button id="webDesignSaree">Design Sarees</button><button id="webSilkPattu">Silk Pattu Banarasi Sarees</button><button id="webSynthetic">Synthetic Sarees</button><button id="webNewSaree">New Saree Collection</button><button id="webNewCollection">New Collection</button><button id="webWishlist">♡ Wishlist (<span id="webWishCount">0</span>)</button><button id="webCartJump">🛒 Cart (<span id="webCartCount">0</span>)</button></div>
+<h2 class="section-title">Our Complete Photo Collections</h2><p class="intro">Browse all 171 designs across our dress sizes, saree varieties, Tops and Nighties. Choose a collection below, view prices, save favourites and add products to your shopping cart.</p><div class="web-cart-tools"><button id="webAll" class="active">All Designs</button><button id="webNighties">Nighties</button><button id="webNewCotton">Latest Cotton Sarees</button><button id="webGeorgette">Georgette Sarees</button><button id="webTops">Tops</button><button id="webApple">Apple Digital Sarees</button><button id="webRedChilly">Red Chilly Sarees</button><button id="webXL">XL Dresses</button><button id="webXXL">XXL Dresses</button><button id="webMedium">Medium Dresses</button><button id="webLarge">Large Dresses</button><button id="webCotton">Cotton Sarees</button><button id="webDigitalWorld">Digital World Printed Sarees</button><button id="webFancy">Fancy Sarees</button><button id="webTissue">Tissue Sarees</button><button id="webBrinda">Brinda Cotton Sarees</button><button id="webAranya">Aranya Netted Cotton Sarees</button><button id="webSeeta">Seeta Cotton Sarees</button><button id="webLina">Lina Cotton Sarees</button><button id="webSuperfast">Superfast Cotton Sarees</button><button id="webKalyani">Brindha Kalyani Cotton Sarees</button><button id="webSunflower">Sunflower Design Sarees</button><button id="webDesignSaree">Design Sarees</button><button id="webSilkPattu">Silk Pattu Banarasi Sarees</button><button id="webSynthetic">Synthetic Sarees</button><button id="webNewSaree">New Saree Collection</button><button id="webNewCollection">New Collection</button><button id="webWishlist">♡ Wishlist (<span id="webWishCount">0</span>)</button><button id="webCartJump">🛒 Cart (<span id="webCartCount">0</span>)</button></div>
 <div class="gallery">
 <figure class="product"><img src="images/1000133039.webp" alt="Anaghaa Sri Fashions collection design 001" loading="lazy"><figcaption>Collection Design 001</figcaption></figure>
 <figure class="product"><img src="images/1000133040.webp" alt="Anaghaa Sri Fashions collection design 002" loading="lazy"><figcaption>Collection Design 002</figcaption></figure>
@@ -308,7 +311,7 @@ if(wishlistOnly)return wishlist.includes(id);
 switch(filter){
 case "all":return true;
 case "nighties":return id>=109&&id<=128;
-case "other":return id>=1&&id<=108;
+
 case "newcotton":return id>=129&&id<=138;
 case "georgette":return id>=139&&id<=143;
 case "tops":return id>=144&&id<=159;
@@ -383,7 +386,7 @@ document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classLi
 const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");
 renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
-const bindings=[["webNighties","nighties"],["webOther","other"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webCotton","cotton"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSynthetic","synthetic"],["webNewSaree","newsaree"],["webNewCollection","newcollection"]];
+const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webCotton","cotton"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSynthetic","synthetic"],["webNewSaree","newsaree"],["webNewCollection","newcollection"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 document.getElementById("webWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));document.getElementById("webWishlist").classList.add("active");renderProducts();});
