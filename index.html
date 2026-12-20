@@ -29,7 +29,8 @@ footer{padding:17px;text-align:center;background:#fff8ec;color:#704238;font-size
 .tab-page{display:none!important}.tab-page.active-tab{display:block!important}[hidden]{display:none!important}@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.logo{width:55px;height:55px;font-size:20px}.brand h1{font-size:22px}.tag{font-size:13px}}
 .subcategory-list{margin:12px 0 0;padding-left:22px;text-align:left;line-height:1.9;color:#5a4038}.category h3{color:var(--wine)}/* Native hash-based navigation: works even if the shopping script has an error. */
 main> *{display:none!important}
-main> #home,main> .perks{display:block!important}
+body:not(:has(main> :target)) main> #home,
+body:not(:has(main> :target)) main> .perks{display:block!important}
 main> #home:target,main> #collections:target,main> #shipping:target,main> #contact:target{display:block!important}
 main> .gallery-wrap:has(#images:target),main> .about:has(#about:target){display:block!important}
 main> #cartPanel:target{display:block!important}
