@@ -260,34 +260,130 @@ nav a[data-tab]{scroll-margin-top:130px}
 <footer>© 2026 Anaghaa Sri Fashions · Bring Out the Beauty on You</footer>
 <script>
 (function(){
-const figures=Array.from(document.querySelectorAll("#images .gallery .product, #images > .product"));
-const gallery=document.querySelector("#images .gallery");
-figures.forEach(el=>gallery.appendChild(el));
-const nightiesHeading=Array.from(document.querySelectorAll("#images > h3")).find(el=>el.textContent.includes("Nighties Collection"));
-if(nightiesHeading){const note=nightiesHeading.nextElementSibling;nightiesHeading.remove();if(note&&note.matches("p.intro"))note.remove();}
-const PAGE_SIZE=12,prices={};
-Object.assign(prices,Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,700])));
+"use strict";
+const imageSection=document.getElementById("images");
+const gallery=imageSection.querySelector(".gallery");
+const products=Array.from(imageSection.querySelectorAll(".product"));
+products.forEach((card,index)=>{card.dataset.design=String(index+1);gallery.appendChild(card);});
+const PAGE_SIZE=12;
+const prices={};
+for(let n=1;n<=30;n++)prices[n]=700;
 Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
 for(let n=38;n<=46;n++)prices[n]=450;
-prices[47]=280;for(let n=48;n<=51;n++)prices[n]=500;prices[52]=280;for(let n=53;n<=56;n++)prices[n]=450;prices[57]=580;
-for(let n=58;n<=69;n++)prices[n]=500;Object.assign(prices,{70:780,71:680,72:780,73:680,74:680,75:600,76:600});
-for(let n=77;n<=81;n++)prices[n]=730;for(let n=82;n<=88;n++)prices[n]=600;for(let n=89;n<=108;n++)prices[n]=300;
-for(let n=109;n<=128;n++)prices[n]=300;prices[126]=350;prices[127]=350;
+prices[47]=280;for(let n=48;n<=51;n++)prices[n]=500;prices[52]=280;
+for(let n=53;n<=56;n++)prices[n]=450;prices[57]=580;
+for(let n=58;n<=69;n++)prices[n]=500;
+Object.assign(prices,{70:780,71:680,72:780,73:680,74:680,75:600,76:600});
+for(let n=77;n<=81;n++)prices[n]=730;
+for(let n=82;n<=88;n++)prices[n]=600;
+for(let n=89;n<=108;n++)prices[n]=300;
+for(let n=109;n<=128;n++)prices[n]=300;
+prices[126]=350;prices[127]=350;
 Object.assign(prices,{144:660,145:660,146:660,147:660,148:660,149:660,150:650,151:650,152:680,153:650,154:650,155:520,156:520,157:520,158:450,159:450,160:650,161:650,162:650,163:650,164:650,165:415,166:415,167:415,168:415,169:415,170:415,171:415});
-let cart=[],wishlist=[],page=1,showSaved=false,collectionFilter="all";
-try{wishlist=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(!Array.isArray(wishlist))wishlist=[];}catch(e){wishlist=[];}
-const save=()=>{try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}};
-const products=figures.map((el,i)=>{const img=el.querySelector("img"),caption=el.querySelector("figcaption");const title=caption?caption.textContent.trim():"Design "+String(i+1).padStart(3,"0");el.dataset.webIndex=String(i+1);const priceLabel=document.createElement("div");priceLabel.className="web-price";priceLabel.style.cssText="text-align:center;color:#a66b16;font-weight:bold;padding:0 8px 10px;font-size:14px";priceLabel.textContent=prices[i+1]?"₹"+prices[i+1]+" per piece":"Price: Contact us";el.appendChild(priceLabel);const actions=document.createElement("div");actions.className="product-actions";const add=document.createElement("button");add.textContent="Add to Cart";const wish=document.createElement("button");wish.className="wish-web";wish.textContent="♡";wish.title="Save to wishlist";actions.append(add,wish);el.append(actions);add.addEventListener("click",()=>{const old=cart.find(x=>x.id===i+1);if(old)old.qty++;else cart.push({id:i+1,title,img:img?img.getAttribute("src"):"",price:prices[i+1]||0,qty:1});renderCart();});wish.addEventListener("click",()=>{if(wishlist.includes(i+1))wishlist=wishlist.filter(x=>x!==i+1);else wishlist.push(i+1);save();renderProducts();});return {el,title,img:img?img.getAttribute("src"):"",id:i+1};});
-const cartPanel=document.createElement("section");cartPanel.id="cartPanel";cartPanel.innerHTML="<h2 class=\\"section-title\\">Your Shopping Cart</h2><p class=\\"intro\\">Review your selected designs and complete your order through WhatsApp.</p>";const cartBox=document.getElementById("webCart");cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPanel);
-
-function renderProducts(){const id=p=>p.id;const shown=products.filter(p=>(!showSaved||wishlist.includes(id(p)))&&(collectionFilter==="all"||(collectionFilter==="nighties"&&id(p)>=109&&id(p)<=128)||(collectionFilter==="other"&&((id(p)>=1&&id(p)<=108)))||(collectionFilter==="newcotton"&&id(p)>=129&&id(p)<=138)||(collectionFilter==="georgette"&&id(p)>=139&&id(p)<=143)||(collectionFilter==="tops"&&id(p)>=144&&id(p)<=159)||(collectionFilter==="apple"&&id(p)>=160&&id(p)<=164)||(collectionFilter==="redchilly"&&id(p)>=165&&id(p)<=171)||(collectionFilter==="xl"&&(id(p)>=16&&id(p)<=30||id(p)>=76&&id(p)<=81))||(collectionFilter==="xxl"&&(id(p)>=1&&id(p)<=15||id(p)===37))||(collectionFilter==="medium"&&id(p)>=82&&id(p)<=88)||(collectionFilter==="large"&&id(p)>=70&&id(p)<=75)||(collectionFilter==="cotton"&&(id(p)===47||id(p)===52||id(p)>=58&&id(p)<=69))||(collectionFilter==="digitalworld"&&id(p)>=48&&id(p)<=51)||(collectionFilter==="fancy"&&id(p)>=53&&id(p)<=56)||(collectionFilter==="tissue"&&id(p)===57)||(collectionFilter==="brinda"&&id(p)>=58&&id(p)<=59)||(collectionFilter==="aranya"&&id(p)>=60&&id(p)<=62)||(collectionFilter==="seeta"&&id(p)===63)||(collectionFilter==="lina"&&id(p)===64)||(collectionFilter==="superfast"&&id(p)>=65&&id(p)<=66)||(collectionFilter==="kalyani"&&id(p)>=67&&id(p)<=69)||(collectionFilter==="sunflower"&&id(p)>=38&&id(p)<=42)||(collectionFilter==="designsaree"&&id(p)>=43&&id(p)<=46)||(collectionFilter==="silkpattu"&&id(p)>=35&&id(p)<=36)||(collectionFilter==="synthetic"&&id(p)>=89&&id(p)<=95)||(collectionFilter==="newsaree"&&id(p)>=96&&id(p)<=99)||(collectionFilter==="newcollection"&&id(p)>=100&&id(p)<=108)));const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);products.forEach(p=>{p.el.hidden=true;p.el.style.display="none";});shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(p=>{p.el.hidden=false;p.el.style.removeProperty("display");const b=p.el.querySelector(".wish-web");b.textContent=wishlist.includes(p.id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(p.id));b.title=wishlist.includes(p.id)?"Remove from wishlist":"Save to wishlist";});document.getElementById("webWishCount").textContent=wishlist.length;const nav=document.getElementById("webPages");nav.innerHTML="";if(pages>1){const first=document.createElement("button");first.textContent="First";first.disabled=page===1;first.onclick=()=>{page=1;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const prev=document.createElement("button");prev.textContent="Previous";prev.disabled=page===1;prev.onclick=()=>{page--;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const info=document.createElement("b");info.textContent="Page "+page+" of "+pages;const next=document.createElement("button");next.textContent="Next";next.disabled=page===pages;next.onclick=()=>{page++;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};const last=document.createElement("button");last.textContent="Last";last.disabled=page===pages;last.onclick=()=>{page=pages;renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth"});};nav.append(first,prev,info,next,last);}}
-function renderCart(){const box=document.getElementById("webCartItems"),count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("webCartCount").textContent=count;document.getElementById("navCartCount").textContent=count;document.getElementById("webCartItemsCount").textContent=count;document.getElementById("webCartSubtotal").textContent="₹"+total.toLocaleString("en-IN");if(!cart.length){box.textContent="Your cart is empty. Add designs to get started.";return;}box.innerHTML=cart.map((x,i)=>'<div class="web-cart-row"><img src="'+x.img+'" alt=""><div><b>'+x.title+'</b><div>₹'+x.price+' × '+x.qty+' = ₹'+(x.price*x.qty)+'</div><button data-op="minus" data-i="'+i+'">−</button> '+x.qty+' <button data-op="plus" data-i="'+i+'">+</button></div><button class="delete" data-op="remove" data-i="'+i+'">Remove</button></div>').join("");box.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.i),op=b.dataset.op;if(op==="plus")cart[i].qty++;else if(op==="minus"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);}else cart.splice(i,1);renderCart();}));}
-function selectWebCollection(buttonId,filter){showSaved=false;collectionFilter=filter;page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");renderProducts();document.getElementById("images").scrollIntoView({behavior:"smooth",block:"start"});}
-document.getElementById("webAll").onclick=()=>{showSaved=false;collectionFilter="all";page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));document.getElementById("webAll").classList.add("active");renderProducts();};
-document.getElementById("webWishlist").onclick=()=>{showSaved=true;collectionFilter="all";page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));document.getElementById("webWishlist").classList.add("active");renderProducts();};
-document.getElementById("webNighties").onclick=()=>selectWebCollection("webNighties","nighties");document.getElementById("webOther").onclick=()=>selectWebCollection("webOther","other");document.getElementById("webNewCotton").onclick=()=>selectWebCollection("webNewCotton","newcotton");document.getElementById("webGeorgette").onclick=()=>selectWebCollection("webGeorgette","georgette");document.getElementById("webTops").onclick=()=>selectWebCollection("webTops","tops");document.getElementById("webApple").onclick=()=>selectWebCollection("webApple","apple");document.getElementById("webRedChilly").onclick=()=>selectWebCollection("webRedChilly","redchilly");document.getElementById("webXL").onclick=()=>selectWebCollection("webXL","xl");document.getElementById("webXXL").onclick=()=>selectWebCollection("webXXL","xxl");document.getElementById("webMedium").onclick=()=>selectWebCollection("webMedium","medium");document.getElementById("webLarge").onclick=()=>selectWebCollection("webLarge","large");document.getElementById("webCotton").onclick=()=>selectWebCollection("webCotton","cotton");document.getElementById("webDigitalWorld").onclick=()=>selectWebCollection("webDigitalWorld","digitalworld");document.getElementById("webFancy").onclick=()=>selectWebCollection("webFancy","fancy");document.getElementById("webTissue").onclick=()=>selectWebCollection("webTissue","tissue");document.getElementById("webBrinda").onclick=()=>selectWebCollection("webBrinda","brinda");document.getElementById("webAranya").onclick=()=>selectWebCollection("webAranya","aranya");document.getElementById("webSeeta").onclick=()=>selectWebCollection("webSeeta","seeta");document.getElementById("webLina").onclick=()=>selectWebCollection("webLina","lina");document.getElementById("webSuperfast").onclick=()=>selectWebCollection("webSuperfast","superfast");document.getElementById("webKalyani").onclick=()=>selectWebCollection("webKalyani","kalyani");document.getElementById("webSunflower").onclick=()=>selectWebCollection("webSunflower","sunflower");document.getElementById("webDesignSaree").onclick=()=>selectWebCollection("webDesignSaree","designsaree");document.getElementById("webSilkPattu").onclick=()=>selectWebCollection("webSilkPattu","silkpattu");document.getElementById("webSynthetic").onclick=()=>selectWebCollection("webSynthetic","synthetic");document.getElementById("webNewSaree").onclick=()=>selectWebCollection("webNewSaree","newsaree");document.getElementById("webNewCollection").onclick=()=>selectWebCollection("webNewCollection","newcollection");
-document.getElementById("webCartJump").onclick=()=>{location.hash="cartPanel";document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});};
-document.getElementById("webOrder").onclick=()=>{if(!cart.length){alert("Please add a design to your cart.");return;}const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();if(!name||!phone||!address){alert("Please enter your name, mobile number and delivery address.");return;}const lines=cart.map(x=>x.title+" × "+x.qty+" @ ₹"+x.price+" = ₹"+(x.qty*x.price));const total=cart.reduce((s,x)=>s+x.qty*x.price,0);const msg=["NEW ORDER - ANAGHAA SRI FASHIONS","",...lines,"","Product subtotal: ₹"+total,"","Customer: "+name,"Mobile: "+phone,"Delivery address: "+address,"","Please confirm availability and shipping charges."];window.open("https://wa.me/919059625932?text="+encodeURIComponent(msg.join("\n")),"_blank");};
+let cart=[],wishlist=[],page=1,filter="all",wishlistOnly=false;
+try{const saved=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(Array.isArray(saved))wishlist=saved.filter(Number.isInteger);}catch(e){}
+function saveWishlist(){try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}}
+const pageNav=document.getElementById("webPages");
+const wishCount=document.getElementById("webWishCount");
+const cartCount=document.getElementById("webCartCount");
+const navCartCount=document.getElementById("navCartCount");
+const cartItemsCount=document.getElementById("webCartItemsCount");
+const cartItems=document.getElementById("webCartItems");
+const cartSubtotal=document.getElementById("webCartSubtotal");
+function matches(id){
+if(wishlistOnly)return wishlist.includes(id);
+switch(filter){
+case "all":return true;
+case "nighties":return id>=109&&id<=128;
+case "other":return id>=1&&id<=108;
+case "newcotton":return id>=129&&id<=138;
+case "georgette":return id>=139&&id<=143;
+case "tops":return id>=144&&id<=159;
+case "apple":return id>=160&&id<=164;
+case "redchilly":return id>=165&&id<=171;
+case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81);
+case "xxl":return (id>=1&&id<=15)||id===37;
+case "medium":return id>=82&&id<=88;
+case "large":return id>=70&&id<=75;
+case "cotton":return id===47||id===52||(id>=58&&id<=69);
+case "digitalworld":return id>=48&&id<=51;
+case "fancy":return id>=53&&id<=56;
+case "tissue":return id===57;
+case "brinda":return id>=58&&id<=59;
+case "aranya":return id>=60&&id<=62;
+case "seeta":return id===63;
+case "lina":return id===64;
+case "superfast":return id>=65&&id<=66;
+case "kalyani":return id>=67&&id<=69;
+case "sunflower":return id>=38&&id<=42;
+case "designsaree":return id>=43&&id<=46;
+case "silkpattu":return id>=35&&id<=36;
+case "synthetic":return id>=89&&id<=95;
+case "newsaree":return id>=96&&id<=99;
+case "newcollection":return id>=100&&id<=108;
+default:return false;
+}}
+function renderProducts(){
+const shown=products.filter(card=>matches(Number(card.dataset.design)));
+const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);
+products.forEach(card=>{card.hidden=true;});
+shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(card=>{card.hidden=false;});
+pageNav.innerHTML="";
+if(pages>1){
+const make=(label,target,disabled)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.addEventListener("click",()=>{page=target;renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});return b;};
+pageNav.append(make("First",1,page===1),make("Previous",Math.max(1,page-1),page===1));
+const info=document.createElement("strong");info.textContent="Page "+page+" of "+pages;pageNav.append(info);
+pageNav.append(make("Next",Math.min(pages,page+1),page===pages),make("Last",pages,page===pages));
+}
+wishCount.textContent=wishlist.length;
+document.querySelectorAll(".wish-web").forEach(b=>{const id=Number(b.closest(".product").dataset.design);b.textContent=wishlist.includes(id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(id));});
+}
+function renderCart(){
+const count=cart.reduce((sum,item)=>sum+item.qty,0),total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+cartCount.textContent=count;navCartCount.textContent=count;cartItemsCount.textContent=count;cartSubtotal.textContent="₹"+total.toLocaleString("en-IN");
+if(!cart.length){cartItems.textContent="Your cart is empty. Add designs to get started.";return;}
+cartItems.innerHTML="";
+cart.forEach((item,index)=>{
+const row=document.createElement("div");row.className="web-cart-row";
+const img=document.createElement("img");img.src=item.image;img.alt=item.title;
+const details=document.createElement("div");const title=document.createElement("b");title.textContent=item.title;
+const line=document.createElement("div");line.textContent="₹"+item.price+" × "+item.qty+" = ₹"+(item.price*item.qty);
+const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.onclick=()=>{item.qty--;if(item.qty<1)cart.splice(index,1);renderCart();};
+const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.onclick=()=>{item.qty++;renderCart();};
+details.append(title,line,minus,document.createTextNode(" "+item.qty+" "),plus);
+const remove=document.createElement("button");remove.type="button";remove.className="delete";remove.textContent="Remove";remove.onclick=()=>{cart.splice(index,1);renderCart();};
+row.append(img,details,remove);cartItems.append(row);
+});
+}
+products.forEach((card,index)=>{
+const id=index+1,caption=card.querySelector("figcaption"),img=card.querySelector("img");
+const price=document.createElement("div");price.className="web-price";price.textContent=prices[id]?"₹"+prices[id]+" per piece":"Price: Contact us";
+const actions=document.createElement("div");actions.className="product-actions";
+const add=document.createElement("button");add.type="button";add.textContent="Add to Cart";
+add.addEventListener("click",()=>{if(!prices[id]){alert("Please contact us to confirm this design's price.");return;}const existing=cart.find(x=>x.id===id);if(existing)existing.qty++;else cart.push({id,title:caption?caption.textContent.trim():"Design "+id,image:img?img.src:"",price:prices[id],qty:1});renderCart();});
+const wish=document.createElement("button");wish.type="button";wish.className="wish-web";wish.title="Save to wishlist";wish.addEventListener("click",()=>{if(wishlist.includes(id))wishlist=wishlist.filter(x=>x!==id);else wishlist.push(id);saveWishlist();renderProducts();});
+actions.append(add,wish);card.append(price,actions);
+});
+function selectCollection(buttonId,nextFilter){
+filter=nextFilter;wishlistOnly=false;page=1;
+document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
+const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");
+renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
+}
+const bindings=[["webNighties","nighties"],["webOther","other"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webCotton","cotton"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSynthetic","synthetic"],["webNewSaree","newsaree"],["webNewCollection","newcollection"]];
+bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
+document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
+document.getElementById("webWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));document.getElementById("webWishlist").classList.add("active");renderProducts();});
+document.getElementById("webCartJump").addEventListener("click",()=>{location.hash="cartPanel";document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});});
+document.getElementById("webOrder").addEventListener("click",()=>{
+if(!cart.length){alert("Please add a design to your cart.");return;}
+const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();
+if(!name||!phone||!address){alert("Please enter your name, mobile number and delivery address.");return;}
+const lines=cart.map(x=>x.title+" × "+x.qty+" @ ₹"+x.price+" = ₹"+(x.qty*x.price));
+const total=cart.reduce((sum,x)=>sum+x.qty*x.price,0);
+const message=["NEW ORDER - ANAGHAA SRI FASHIONS","",...lines,"","Product subtotal: ₹"+total,"","Customer: "+name,"Mobile: "+phone,"Delivery address: "+address,"","Please confirm availability and shipping charges."].join("\n");
+window.open("https://wa.me/919059625932?text="+encodeURIComponent(message),"_blank");
+});
 renderProducts();renderCart();
 })();
 </script>
