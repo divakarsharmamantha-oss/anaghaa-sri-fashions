@@ -85,7 +85,7 @@ body{padding-bottom:12px}
 @media(max-width:360px){#images .collection-browser{grid-template-columns:108px minmax(0,1fr);gap:7px}}
 
 /* Show complete New Cotton Saree photos without cropping */
-#images .product[data-design="129"] img,#images .product[data-design="130"] img,#images .product[data-design="131"] img,#images .product[data-design="132"] img,#images .product[data-design="133"] img,#images .product[data-design="134"] img,#images .product[data-design="135"] img,#images .product[data-design="136"] img,#images .product[data-design="137"] img,#images .product[data-design="138"] img{height:auto;aspect-ratio:auto;object-fit:contain;background:#fffdf8}
+#images .product[data-design="129"] img,#images .product[data-design="130"] img,#images .product[data-design="131"] img,#images .product[data-design="132"] img,#images .product[data-design="133"] img,#images .product[data-design="134"] img,#images .product[data-design="135"] img,#images .product[data-design="136"] img,#images .product[data-design="137"] img,#images .product[data-design="138"] img{height:auto!important;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center;background:#fffdf8}
 </style>
 </head>
 <body>
@@ -407,7 +407,7 @@ row.append(img,details,remove);cartItems.append(row);
 });
 }
 products.forEach((card,index)=>{
-const id=index+1,caption=card.querySelector("figcaption"),img=card.querySelector("img");
+const caption=card.querySelector("figcaption"),img=card.querySelector("img");const captionDesign=caption&&caption.textContent.match(/(?:Design|design)\s*0*(\d+)/);const id=captionDesign?Number(captionDesign[1]):index+1;card.dataset.design=String(id);
 const price=document.createElement("div");price.className="web-price";const amount=priceFor(id);const cover=coverPriceFor(id);if(caption&&cover){const base=caption.textContent.trim().replace(/ · ₹[\d,]+$/,"");caption.textContent=base+" · ₹"+cover;}if(amount&&cover){const off=discountFor(id,cover,amount);price.innerHTML='<span class="cover-price">₹'+cover+'</span> <span class="discount-percent">'+off+'% OFF</span><br><strong class="final-price">₹'+amount+' per piece</strong>';}else price.textContent=amount?"₹"+amount+" per piece":"Price: Contact us";
 const actions=document.createElement("div");actions.className="product-actions";
 const add=document.createElement("button");add.type="button";add.textContent="Add to Cart";
