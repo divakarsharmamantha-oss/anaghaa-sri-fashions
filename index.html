@@ -343,7 +343,8 @@ const mobileCartCount=document.getElementById("mobileCartCount");const mobileWis
 const cartItemsCount=document.getElementById("webCartItemsCount");
 const cartItems=document.getElementById("webCartItems");
 const cartSubtotal=document.getElementById("webCartSubtotal");
-function matches(id){
+function matches(card){
+const id=Number(card.dataset.design);
 if(wishlistOnly)return wishlist.includes(id);
 switch(filter){
 case "all":return true;
@@ -377,7 +378,7 @@ case "newcollection":return id>=100&&id<=108;
 default:return false;
 }}
 function renderProducts(){
-const shown=products.filter(card=>matches(Number(card.dataset.design)));
+const shown=products.filter(card=>matches(card));
 const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);
 products.forEach(card=>{card.hidden=true;});
 shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(card=>{card.hidden=false;});
