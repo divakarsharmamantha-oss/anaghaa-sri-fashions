@@ -269,7 +269,22 @@ const nightiesHeading=Array.from(document.querySelectorAll("#images > h3")).find
 if(nightiesHeading){const note=nightiesHeading.nextElementSibling;nightiesHeading.remove();if(note&&note.matches("p.intro"))note.remove();}
 const PAGE_SIZE=12,prices={};
 const tabPages={home:document.getElementById("home"),collections:document.getElementById("collections"),images:document.querySelector(".gallery-wrap"),cart:null,about:document.querySelector(".about"),shipping:document.getElementById("shipping"),contact:document.getElementById("contact")};
-function showTab(name){if(!tabPages[name])name="home";document.body.dataset.page=name;document.querySelectorAll("nav a[data-tab]").forEach(a=>a.classList.toggle("active",a.dataset.tab===name));window.scrollTo(0,0);}
+function showTab(name){
+if(!tabPages[name])name="home";
+document.body.dataset.page=name;
+const main=document.querySelector("main");
+Array.from(main.children).forEach(el=>{
+const visible=(name==="home"&&(el.id==="home"||el.classList.contains("perks")))||
+(name==="collections"&&el.id==="collections")||
+(name==="images"&&el.classList.contains("gallery-wrap"))||
+(name==="cart"&&el.id==="cartPanel")||
+(name==="about"&&el.classList.contains("about"))||
+(name==="shipping"&&el.id==="shipping")||
+(name==="contact"&&el.id==="contact");
+el.hidden=!visible;
+el.style.setProperty("display",visible?"block":"none","important");
+});
+document.querySelectorAll("nav a[data-tab]").forEach(a=>a.classList.toggle("active",a.dataset.tab===name));window.scrollTo(0,0);}
 document.querySelectorAll("nav a[data-tab]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();showTab(a.dataset.tab);history.replaceState(null,"","#"+a.dataset.tab);}));
 showTab(location.hash.slice(1)||"home");
 Object.assign(prices,Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,700])));
