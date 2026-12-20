@@ -35,7 +35,7 @@ main> #home:target,main> #collections:target,main> #shipping:target,main> #conta
 main> .gallery-wrap:has(#images:target),main> .about:has(#about:target){display:block!important}
 main> #cartPanel:target{display:block!important}
 nav a[data-tab]{scroll-margin-top:130px}
-</style>
+.cart-page{max-width:1100px;margin:28px auto;padding:30px 5%;background:var(--cream)}.cart-page .web-cart{margin:0 auto}</style>
 </head>
 <body>
 <div class="topbar">📍 Pendurthi, Visakhapatnam &nbsp; | &nbsp; WhatsApp: +91 93986 65126 · +91 90596 25932</div>
@@ -263,6 +263,9 @@ nav a[data-tab]{scroll-margin-top:130px}
 "use strict";
 const imageSection=document.getElementById("images");
 const gallery=imageSection.querySelector(".gallery");
+const cartBox=document.getElementById("webCart");
+const cartPanel=document.createElement("section");cartPanel.id="cartPanel";cartPanel.className="cart-page";
+cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPanel);
 const products=Array.from(imageSection.querySelectorAll(".product"));
 products.forEach((card,index)=>{card.dataset.design=String(index+1);gallery.appendChild(card);});
 const PAGE_SIZE=12;
