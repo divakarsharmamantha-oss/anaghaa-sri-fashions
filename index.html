@@ -347,7 +347,7 @@ function matches(id){
 if(wishlistOnly)return wishlist.includes(id);
 switch(filter){
 case "all":return true;
-case "nighties":return id>=109&&id<=128;
+case "nighties":return card.querySelector("img")?.getAttribute("src")?.includes("/nighties-")===true;
 
 case "newcotton":return id>=129&&id<=138;
 case "georgette":return id>=139&&id<=143;
