@@ -187,8 +187,6 @@ header nav{display:none!important}
 <figure class="product"><img src="images/106_1000133409.webp" alt="Anaghaa Sri Fashions design 106" loading="lazy"><figcaption>Design 106 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/107_1000133410.jpg" alt="Anaghaa Sri Fashions design 107" loading="lazy"><figcaption>Design 107 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/108_1000133411.jpg" alt="Anaghaa Sri Fashions design 108" loading="lazy"><figcaption>Design 108 · ₹300 per piece</figcaption></figure>
-<h3 class="section-title">Nighties Collection · ₹300 each</h3>
-<p class="intro">Comfortable nightwear styles. All designs ₹300 per piece.</p>
 <figure class="product"><img src="images/nighties-01.jpg" alt="Anaghaa Sri Fashions nighties design 01" loading="lazy"><figcaption>Nighties · Design 01 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/nighties-02.jpg" alt="Anaghaa Sri Fashions nighties design 02" loading="lazy"><figcaption>Nighties · Design 02 · ₹300 per piece</figcaption></figure>
 <figure class="product"><img src="images/nighties-03.jpg" alt="Anaghaa Sri Fashions nighties design 03" loading="lazy"><figcaption>Nighties · Design 03 · ₹300 per piece</figcaption></figure>
@@ -293,20 +291,7 @@ cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPa
 const products=Array.from(imageSection.querySelectorAll(".product"));
 products.forEach((card,index)=>{card.dataset.design=String(index+1);gallery.appendChild(card);});
 const PAGE_SIZE=100;
-const prices={};
-for(let n=1;n<=30;n++)prices[n]=700;
-Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
-for(let n=38;n<=46;n++)prices[n]=450;
-prices[47]=280;for(let n=48;n<=51;n++)prices[n]=500;prices[52]=280;
-for(let n=53;n<=56;n++)prices[n]=450;prices[57]=580;
-for(let n=58;n<=69;n++)prices[n]=500;
-Object.assign(prices,{70:780,71:680,72:780,73:680,74:680,75:600,76:600});
-for(let n=77;n<=81;n++)prices[n]=730;
-for(let n=82;n<=88;n++)prices[n]=600;
-for(let n=89;n<=108;n++)prices[n]=300;
-for(let n=109;n<=128;n++)prices[n]=300;
-prices[126]=350;prices[127]=350;
-Object.assign(prices,{144:660,145:660,146:660,147:660,148:660,149:660,150:650,151:650,152:680,153:650,154:650,155:520,156:520,157:520,158:450,159:450,160:650,161:650,162:650,163:650,164:650,165:415,166:415,167:415,168:415,169:415,170:415,171:415});
+const priceFor=n=>{if(n>=165&&n<=171)return 415;if(n>=160&&n<=164)return 650;if(n>=144&&n<=159)return ([660,660,660,660,660,660,650,650,680,650,650,520,520,520,450,450][n-144]);if(n===126||n===127)return 350;if(n>=109&&n<=128)return 300;return ({1:700,2:700,3:700,4:700,5:700,6:700,7:700,8:700,9:700,10:700,11:700,12:700,13:700,14:700,15:700,16:700,17:700,18:700,19:700,20:700,21:700,22:700,23:700,24:700,25:700,26:700,27:700,28:700,29:700,30:700,31:680,32:680,33:680,34:680,35:480,36:480,37:700,38:450,39:450,40:450,41:450,42:450,43:450,44:450,45:450,46:450,47:280,48:500,49:500,50:500,51:500,52:280,53:450,54:450,55:450,56:450,57:580,58:500,59:500,60:500,61:500,62:500,63:500,64:500,65:500,66:500,67:500,68:500,69:500,70:780,71:680,72:780,73:680,74:680,75:600,76:600,77:730,78:730,79:730,80:730,81:730,82:600,83:600,84:600,85:600,86:600,87:600,88:600,89:300,90:300,91:300,92:300,93:300,94:300,95:300,96:300,97:300,98:300,99:300,100:300,101:300,102:300,103:300,104:300,105:300,106:300,107:300,108:300})[n]??null;};
 let cart=[],wishlist=[],page=1,filter="all",wishlistOnly=false;
 try{const saved=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(Array.isArray(saved))wishlist=saved.filter(Number.isInteger);}catch(e){}
 function saveWishlist(){try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}}
@@ -385,10 +370,10 @@ row.append(img,details,remove);cartItems.append(row);
 }
 products.forEach((card,index)=>{
 const id=index+1,caption=card.querySelector("figcaption"),img=card.querySelector("img");
-const price=document.createElement("div");price.className="web-price";price.textContent=prices[id]?"₹"+prices[id]+" per piece":"Price: Contact us";
+const price=document.createElement("div");price.className="web-price";const amount=priceFor(id);price.textContent=amount?"₹"+amount+" per piece":"Price: Contact us";
 const actions=document.createElement("div");actions.className="product-actions";
 const add=document.createElement("button");add.type="button";add.textContent="Add to Cart";
-add.addEventListener("click",()=>{if(!prices[id]){alert("Please contact us to confirm this design's price.");return;}const existing=cart.find(x=>x.id===id);if(existing)existing.qty++;else cart.push({id,title:caption?caption.textContent.trim():"Design "+id,image:img?img.src:"",price:prices[id],qty:1});renderCart();});
+add.addEventListener("click",()=>{const amount=priceFor(id);if(!amount){alert("Please contact us to confirm this design price.");return;}const existing=cart.find(x=>x.id===id);if(existing)existing.qty++;else cart.push({id,title:caption?caption.textContent.trim():"Design "+id,image:img?img.src:"",price:amount,qty:1});renderCart();});
 const wish=document.createElement("button");wish.type="button";wish.className="wish-web";wish.title="Save to wishlist";wish.addEventListener("click",()=>{if(wishlist.includes(id))wishlist=wishlist.filter(x=>x!==id);else wishlist.push(id);saveWishlist();renderProducts();});
 actions.append(add,wish);card.append(price,actions);
 });
