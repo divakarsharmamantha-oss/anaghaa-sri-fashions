@@ -78,7 +78,7 @@ grid.innerHTML="";
 if(!slice.length){grid.innerHTML='<p class="empty">Your wishlist is empty. Tap ♡ on any design to save it here.</p>';}
 slice.forEach(x=>{
 const card=document.createElement("article");card.className="item";
-const image=document.createElement("img");image.loading="lazy";image.src="https://divakarsharmamantha-oss.github.io/anaghaa-sri-fashions/images/"+x.file;image.alt=x.category+" design "+x.design;
+const image=document.createElement("img");image.loading="lazy";image.src="https://divakarsharmamantha-oss.github.io/anaghaa-sri-fashions/images/"+x.file;image.alt=x.category+" design "+x.design;if(x.design>=129&&x.design<=138){image.style.objectFit="contain";image.style.aspectRatio="auto";image.style.height="auto";image.style.background="#fffdf8";}
 const body=document.createElement("div");body.className="itembody";
 const title=document.createElement("div");title.className="itemtitle";title.innerHTML=x.category+'<br><small>Design '+String(x.design).padStart(3,"0")+'</small>';
 const price=document.createElement("div");price.style.cssText="font-weight:bold;color:#a66b16;margin:4px 0";const cover=coverPriceFor(x.design);if(x.price&&cover){const off=discountFor(x.design,cover,x.price);price.innerHTML='<span class="cover-price">₹'+cover+'</span> <span class="discount-percent">'+off+'% OFF</span><br><strong class="final-price">₹'+x.price+' per piece</strong>';}else price.textContent=x.price?"₹"+x.price+" per piece":"Price: Contact us";
