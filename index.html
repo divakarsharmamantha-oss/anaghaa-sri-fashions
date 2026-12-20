@@ -64,7 +64,7 @@ body{padding-bottom:12px}
 .cover-price{color:#8b7770;text-decoration:line-through;font-size:13px;font-weight:500;margin-right:5px}.discount-percent{display:inline-block;background:#fbe8e1;color:#a32620;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:800}.final-price{display:inline-block;color:#a66b16;font-size:16px;margin-top:4px}
 /* Side-by-side collection browser */
 #images .collection-browser{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
-#images .collection-sidebar{position:sticky;top:150px;max-height:calc(100vh - 170px);overflow-y:auto;padding:0 5px 12px 0}
+#images .collection-sidebar{position:sticky;top:150px;max-height:calc(100vh - 170px);overflow-y:auto;overscroll-behavior:contain;padding:0 5px 12px 0;scrollbar-width:thin}
 #images .collection-sidebar .web-cart-tools{display:flex;flex-direction:column;gap:9px;max-width:none;margin:0}
 #images .collection-sidebar .web-cart-tools button{width:100%;min-height:44px}
 #images .collection-results{min-width:0}
@@ -414,11 +414,12 @@ actions.append(add,wish);card.append(price,actions);
 });
 function selectCollection(buttonId,nextFilter){
 filter=nextFilter;wishlistOnly=false;page=1;
+const sidebar=document.querySelector("#images .collection-sidebar");if(sidebar)sidebar.scrollTop=0;
 document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
 const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");
 renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
-const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","syntheticnew"]];
+const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 document.getElementById("mobileWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;filter="all";renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
