@@ -87,6 +87,7 @@ body{padding-bottom:12px}
 </section>
 <div class="gallery-wrap"><section id="images">
 <h2 class="section-title">Our Complete Photo Collections</h2><p class="intro">Browse all 171 designs across our dress sizes, saree varieties, Tops and Nighties. Choose a collection below, view prices, save favourites and add products to your shopping cart.</p><div class="web-cart-tools"><button id="webAll" class="active">All Designs</button><button id="webNighties">Nighties</button><button id="webNewCotton">Latest Cotton Sarees</button><button id="webGeorgette">Georgette Sarees</button><button id="webTops">Tops</button><button id="webApple">Apple Digital Sarees</button><button id="webRedChilly">Red Chilly Sarees</button><button id="webXL">XL Dresses</button><button id="webXXL">XXL Dresses</button><button id="webMedium">Medium Dresses</button><button id="webLarge">Large Dresses</button><button id="webDigitalWorld">Digital World Printed Sarees</button><button id="webFancy">Fancy Sarees</button><button id="webTissue">Tissue Sarees</button><button id="webBrinda">Brinda Cotton Sarees</button><button id="webAranya">Aranya Netted Cotton Sarees</button><button id="webSeeta">Seeta Cotton Sarees</button><button id="webLina">Lina Cotton Sarees</button><button id="webSuperfast">Superfast Cotton Sarees</button><button id="webKalyani">Brindha Kalyani Cotton Sarees</button><button id="webSunflower">Sunflower Design Sarees</button><button id="webDesignSaree">Design Sarees</button><button id="webSilkPattu">Silk Pattu Banarasi Sarees</button><button id="webSynthetic">Synthetic Sarees</button><button id="webNewSaree">New Saree Collection</button><button id="webNewCollection">New Collection</button></div>
+<div class="web-pages" id="webPagesTop" aria-label="Top product pagination"></div>
 <div class="gallery">
 <figure class="product"><img src="images/1000133039.webp" alt="Anaghaa Sri Fashions collection design 001" loading="lazy"><figcaption>Collection Design 001</figcaption></figure>
 <figure class="product"><img src="images/1000133040.webp" alt="Anaghaa Sri Fashions collection design 002" loading="lazy"><figcaption>Collection Design 002</figcaption></figure>
@@ -299,12 +300,13 @@ const cartPanel=document.createElement("section");cartPanel.id="cartPanel";cartP
 cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPanel);
 const products=Array.from(imageSection.querySelectorAll(".product"));
 products.forEach((card,index)=>{card.dataset.design=String(index+1);gallery.appendChild(card);});
-const PAGE_SIZE=100;
+const PAGE_SIZE=12;
 const priceFor=n=>{if(n>=139&&n<=143)return 380;if(n>=129&&n<=138)return 520;if(n>=165&&n<=171)return 415;if(n>=160&&n<=164)return 650;if(n>=144&&n<=159)return ([660,660,660,660,660,660,650,650,680,650,650,520,520,520,450,450][n-144]);if(n===126||n===127)return 350;if(n>=109&&n<=128)return 300;return ({1:700,2:700,3:700,4:700,5:700,6:700,7:700,8:700,9:700,10:700,11:700,12:700,13:700,14:700,15:700,16:700,17:700,18:700,19:700,20:700,21:700,22:700,23:700,24:700,25:700,26:700,27:700,28:700,29:700,30:700,31:680,32:680,33:680,34:680,35:480,36:480,37:700,38:450,39:450,40:450,41:450,42:450,43:450,44:450,45:450,46:450,47:280,48:500,49:500,50:500,51:500,52:280,53:450,54:450,55:450,56:450,57:580,58:500,59:500,60:500,61:500,62:500,63:500,64:500,65:500,66:500,67:500,68:500,69:500,70:780,71:680,72:780,73:680,74:680,75:600,76:600,77:730,78:730,79:730,80:730,81:730,82:600,83:600,84:600,85:600,86:600,87:600,88:600,89:300,90:300,91:300,92:300,93:300,94:300,95:300,96:300,97:300,98:300,99:300,100:300,101:300,102:300,103:300,104:300,105:300,106:300,107:300,108:300})[n]??null;};
 let cart=[],wishlist=[],page=1,filter="all",wishlistOnly=false;
 try{const saved=JSON.parse(localStorage.getItem("asfWebsiteWishlist")||"[]");if(Array.isArray(saved))wishlist=saved.filter(Number.isInteger);}catch(e){}
 function saveWishlist(){try{localStorage.setItem("asfWebsiteWishlist",JSON.stringify(wishlist));}catch(e){}}
 const pageNav=document.getElementById("webPages");
+const pageNavTop=document.getElementById("webPagesTop");
 const wishCount=document.getElementById("webWishCount");
 const cartCount=document.getElementById("webCartCount");
 const navCartCount=document.getElementById("navCartCount");
@@ -350,12 +352,13 @@ const shown=products.filter(card=>matches(Number(card.dataset.design)));
 const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);
 products.forEach(card=>{card.hidden=true;});
 shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(card=>{card.hidden=false;});
-pageNav.innerHTML="";
+pageNav.innerHTML="";pageNavTop.innerHTML="";
 if(pages>1){
-const make=(label,target,disabled)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.addEventListener("click",()=>{page=target;renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});return b;};
-pageNav.append(make("First",1,page===1),make("Previous",Math.max(1,page-1),page===1));
-const info=document.createElement("strong");info.textContent="Page "+page+" of "+pages;pageNav.append(info);
-pageNav.append(make("Next",Math.min(pages,page+1),page===pages),make("Last",pages,page===pages));
+const fillPager=nav=>{const make=(label,target,disabled)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.addEventListener("click",()=>{page=target;renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});return b;};
+nav.append(make("First",1,page===1),make("Previous",Math.max(1,page-1),page===1));
+const info=document.createElement("strong");info.textContent="Page "+page+" of "+pages;nav.append(info);
+nav.append(make("Next",Math.min(pages,page+1),page===pages),make("Last",pages,page===pages));};
+fillPager(pageNavTop);fillPager(pageNav);
 }
 if(wishCount)wishCount.textContent=wishlist.length;if(mobileWishCount)mobileWishCount.textContent=wishlist.length;const navWishCount=document.getElementById("navWishCount");if(navWishCount)navWishCount.textContent=wishlist.length;
 document.querySelectorAll(".wish-web").forEach(b=>{const id=Number(b.closest(".product").dataset.design);b.textContent=wishlist.includes(id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(id));});
