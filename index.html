@@ -348,14 +348,14 @@ const id=Number(card.dataset.design);
 if(wishlistOnly)return wishlist.includes(id);
 switch(filter){
 case "all":return true;
-case "nighties":return card.querySelector("img")?.getAttribute("src")?.includes("/nighties-")===true;
+case "nighties":return id>=112&&id<=131;
 
-case "newcotton":return id>=129&&id<=138;
-case "georgette":return id>=139&&id<=143;
-case "tops":return id>=144&&id<=159;
-case "apple":return id>=160&&id<=164;
-case "redchilly":return id>=165&&id<=171;
-case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81)||(id>=172&&id<=174);
+case "newcotton":return id>=132&&id<=141;
+case "georgette":return id>=142&&id<=146;
+case "tops":return id>=147&&id<=162;
+case "apple":return id>=163&&id<=167;
+case "redchilly":return id>=168&&id<=174;
+case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81)||(id>=100&&id<=102);
 case "xxl":return (id>=1&&id<=15)||id===37;
 case "medium":return id>=82&&id<=88;
 case "large":return id>=70&&id<=75;
@@ -372,9 +372,9 @@ case "kalyani":return id>=67&&id<=69;
 case "sunflower":return id>=38&&id<=42;
 case "designsaree":return id>=43&&id<=46;
 case "silkpattu":return id>=35&&id<=36;
-case "synthetic":return id>=92&&id<=108;
-case "newsaree":return id>=96&&id<=99;
-case "newcollection":return id>=100&&id<=108;
+case "synthetic":return (id>=92&&id<=99)||(id>=103&&id<=111);
+case "newsaree":return id>=99&&id<=102;
+case "newcollection":return id>=103&&id<=111;
 default:return false;
 }}
 function renderProducts(){
