@@ -35,7 +35,24 @@ main> #home:target,main> #collections:target,main> #shipping:target,main> #conta
 main> .gallery-wrap:has(#images:target),main> .about:has(#about:target){display:block!important}
 main> #cartPanel:target{display:block!important}
 nav a[data-tab]{scroll-margin-top:130px}
-.cart-page{max-width:1100px;margin:28px auto;padding:30px 5%;background:var(--cream)}.cart-page .web-cart{margin:0 auto}</style>
+.cart-page{max-width:1100px;margin:28px auto;padding:30px 5%;background:var(--cream)}.cart-page .web-cart{margin:0 auto}.mobile-bottom-tabs{display:none}
+@media(max-width:700px){
+body{padding-bottom:82px}
+header{position:sticky;top:0;z-index:30;flex-wrap:nowrap;justify-content:flex-start;text-align:left;padding:10px 4%;gap:10px}
+header .brand{text-align:left}
+header nav{display:none!important}
+.mobile-bottom-tabs{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fffdf8;border-top:1px solid #e4d2b6;box-shadow:0 -4px 16px #39071318;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
+.mobile-bottom-tabs a,.mobile-bottom-tabs button{border:0;background:transparent;text-decoration:none;color:#765b52;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 11px Arial;padding:2px 0;min-width:0}
+.mobile-bottom-tabs .tab-icon{font-size:21px;line-height:1.2}.mobile-bottom-tabs small{font-size:10px;color:#a66b16}.mobile-bottom-tabs .active{color:var(--wine);font-weight:800}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product figcaption{text-align:left;padding:9px 10px 2px;font-size:14px}
+.product .web-price{text-align:left!important;padding:4px 10px 8px!important;font-size:16px!important;color:#a66b16!important}
+.product-actions{padding:0 9px 10px;align-items:stretch}
+.product-actions button{border-radius:10px;padding:10px 6px;font-size:13px}
+.product-actions .wish-web{flex:0 0 42px;border-radius:10px}
+.web-pages{gap:7px;padding:15px 5px}.web-pages button{padding:8px 12px;font-size:12px}
+}
+</style>
 </head>
 <body>
 <div class="topbar">📍 Pendurthi, Visakhapatnam &nbsp; | &nbsp; WhatsApp: +91 93986 65126 · +91 90596 25932</div>
@@ -256,6 +273,13 @@ nav a[data-tab]{scroll-margin-top:130px}
 <a class="btn" href="https://wa.me/919398665126?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire%20about%20your%20collection." target="_blank" rel="noopener">WhatsApp +91 93986 65126</a>
 <a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire%20about%20your%20collection." target="_blank" rel="noopener">WhatsApp +91 90596 25932</a>
 <p style="margin-top:20px">Pendurthi, Visakhapatnam</p></section>
+<nav class="mobile-bottom-tabs" aria-label="Shop navigation">
+<a href="#home" data-mobile-tab="home"><span class="tab-icon">⌂</span><span>Home</span></a>
+<a href="#images" data-mobile-tab="images"><span class="tab-icon">▦</span><span>Designs</span></a>
+<button type="button" id="mobileWishlist"><span class="tab-icon">♡</span><span>Wishlist</span><small id="mobileWishCount">0</small></button>
+<a href="#cartPanel" data-mobile-tab="cart"><span class="tab-icon">🛒</span><span>Cart</span><small id="mobileCartCount">0</small></a>
+<a href="#contact" data-mobile-tab="contact"><span class="tab-icon">☎</span><span>Contact Us</span></a>
+</nav>
 </main>
 <footer>© 2026 Anaghaa Sri Fashions · Bring Out the Beauty on You</footer>
 <script>
@@ -268,7 +292,7 @@ const cartPanel=document.createElement("section");cartPanel.id="cartPanel";cartP
 cartPanel.appendChild(cartBox);document.querySelector("main").appendChild(cartPanel);
 const products=Array.from(imageSection.querySelectorAll(".product"));
 products.forEach((card,index)=>{card.dataset.design=String(index+1);gallery.appendChild(card);});
-const PAGE_SIZE=12;
+const PAGE_SIZE=100;
 const prices={};
 for(let n=1;n<=30;n++)prices[n]=700;
 Object.assign(prices,{31:680,32:680,33:680,34:680,35:480,36:480,37:700});
@@ -290,6 +314,7 @@ const pageNav=document.getElementById("webPages");
 const wishCount=document.getElementById("webWishCount");
 const cartCount=document.getElementById("webCartCount");
 const navCartCount=document.getElementById("navCartCount");
+const mobileCartCount=document.getElementById("mobileCartCount");const mobileWishCount=document.getElementById("mobileWishCount");
 const cartItemsCount=document.getElementById("webCartItemsCount");
 const cartItems=document.getElementById("webCartItems");
 const cartSubtotal=document.getElementById("webCartSubtotal");
@@ -338,12 +363,12 @@ pageNav.append(make("First",1,page===1),make("Previous",Math.max(1,page-1),page=
 const info=document.createElement("strong");info.textContent="Page "+page+" of "+pages;pageNav.append(info);
 pageNav.append(make("Next",Math.min(pages,page+1),page===pages),make("Last",pages,page===pages));
 }
-wishCount.textContent=wishlist.length;
+wishCount.textContent=wishlist.length;mobileWishCount.textContent=wishlist.length;
 document.querySelectorAll(".wish-web").forEach(b=>{const id=Number(b.closest(".product").dataset.design);b.textContent=wishlist.includes(id)?"♥":"♡";b.classList.toggle("saved",wishlist.includes(id));});
 }
 function renderCart(){
 const count=cart.reduce((sum,item)=>sum+item.qty,0),total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-cartCount.textContent=count;navCartCount.textContent=count;cartItemsCount.textContent=count;cartSubtotal.textContent="₹"+total.toLocaleString("en-IN");
+cartCount.textContent=count;navCartCount.textContent=count;mobileCartCount.textContent=count;cartItemsCount.textContent=count;cartSubtotal.textContent="₹"+total.toLocaleString("en-IN");
 if(!cart.length){cartItems.textContent="Your cart is empty. Add designs to get started.";return;}
 cartItems.innerHTML="";
 cart.forEach((item,index)=>{
@@ -377,6 +402,7 @@ const bindings=[["webNighties","nighties"],["webOther","other"],["webNewCotton",
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 document.getElementById("webWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));document.getElementById("webWishlist").classList.add("active");renderProducts();});
+document.getElementById("mobileWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;filter="all";renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("webCartJump").addEventListener("click",()=>{location.hash="cartPanel";document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});});
 document.getElementById("webOrder").addEventListener("click",()=>{
 if(!cart.length){alert("Please add a design to your cart.");return;}
