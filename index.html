@@ -518,6 +518,64 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
   }
 }
 
+
+/* Force side-by-side hero on desktop and laptop screens */
+@media screen and (min-width:600px){
+  html body section#home.hero{
+    display:grid!important;
+    grid-template-columns:minmax(0,44%) minmax(0,56%)!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"copy visual" "collections collections" "about about"!important;
+    align-items:center!important;
+    column-gap:0!important;
+    row-gap:20px!important;
+    text-align:left!important;
+    padding:12px 28px 24px!important;
+    width:100%!important;
+    max-width:1480px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  html body section#home.hero > div.hero-copy{
+    grid-area:copy!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:24px 22px 24px 10px!important;
+    text-align:left!important;
+    justify-self:stretch!important;
+    align-self:center!important;
+  }
+  html body section#home.hero > div.hero-visual{
+    grid-area:visual!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    height:clamp(340px,30vw,460px)!important;
+    min-height:340px!important;
+    margin:0!important;
+    position:relative!important;
+    overflow:hidden!important;
+    border-radius:0 28px 28px 0!important;
+    clip-path:none!important;
+    -webkit-mask-image:none!important;
+    justify-self:stretch!important;
+    align-self:center!important;
+  }
+  html body section#home.hero > div.hero-visual img{
+    display:block!important;width:100%!important;height:100%!important;
+    min-height:100%!important;object-fit:cover!important;object-position:center 28%!important;
+  }
+  html body section#home.hero > div.home-collections{grid-area:collections!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important}
+  html body section#home.hero > div.home-about-strip{grid-area:about!important;grid-column:1/-1!important;grid-row:3!important;width:100%!important}
+}
+
 </style>
 </head>
 <body>
