@@ -451,8 +451,8 @@ document.getElementById("webAll").addEventListener("click",()=>selectCollection(
 
 
 
-function showWishlist(){wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();history.replaceState(null,"","#images");imageSection.scrollIntoView({behavior:"smooth",block:"start"});}
-function showCart(e){if(e)e.preventDefault();wishlistOnly=false;cartPanel.hidden=false;cartPanel.style.display="";imageSection.hidden=false;imageSection.style.display="";history.replaceState(null,"","#cartPanel");renderCart();cartPanel.scrollIntoView({behavior:"smooth",block:"start"});}
+function showWishlist(){wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();location.hash="images";imageSection.scrollIntoView({behavior:"smooth",block:"start"});}
+function showCart(e){if(e)e.preventDefault();wishlistOnly=false;cartPanel.hidden=false;cartPanel.style.display="";imageSection.hidden=false;imageSection.style.display="";location.hash="cartPanel";renderCart();cartPanel.scrollIntoView({behavior:"smooth",block:"start"});}
 document.getElementById("mobileWishlist").addEventListener("click",showWishlist);
 document.getElementById("navWishlist").addEventListener("click",showWishlist);
 document.querySelector('nav a[data-tab="cart"]').addEventListener("click",showCart);
