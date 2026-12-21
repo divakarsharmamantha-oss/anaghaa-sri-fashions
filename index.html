@@ -617,6 +617,18 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
 
 /* Single-page navigation: show only the selected destination */
 .site-page-hidden{display:none!important}
+
+/* Mobile header navigation: keep every destination visible and readable */
+@media(max-width:700px){
+  header{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px 4%!important;min-height:0!important;text-align:left!important}
+  header .brand{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important}
+  header .logo{width:58px!important;height:58px!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 58px!important}
+  header .brand h1{font-size:clamp(19px,5vw,24px)!important;white-space:normal!important;line-height:1.05!important}
+  header .tag{font-size:13px!important;white-space:normal!important}
+  header nav{order:2!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:5px!important;width:100%!important;max-width:100%!important;overflow:visible!important;padding:7px 0 9px!important;border-top:1px solid #eadcc5!important}
+  header nav a,header nav a[data-tab],header nav a.shop-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:0!important;width:auto!important;height:auto!important;max-width:100%!important;padding:8px 10px!important;margin:0!important;border-radius:20px!important;background:transparent!important;color:#790b25!important;font:bold 13px Georgia!important;line-height:1.2!important;white-space:nowrap!important;text-indent:0!important;opacity:1!important;visibility:visible!important}
+  header nav a.active{background:#790b25!important;color:#fff!important}
+}
 </style>
 </head>
 <body>
