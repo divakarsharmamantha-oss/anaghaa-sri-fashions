@@ -437,7 +437,7 @@ const wish=document.createElement("button");wish.type="button";wish.className="w
 actions.append(add,wish);card.append(price,actions);
 });
 function selectCollection(buttonId,nextFilter){
-filter=nextFilter;wishlistOnly=false;page=1;
+filter=nextFilter;wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
 const sidebar=document.querySelector("#images .collection-sidebar");if(sidebar)sidebar.scrollTop=0;
 document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
 const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");
@@ -448,6 +448,7 @@ bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEven
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 document.getElementById("mobileWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;filter="all";renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("navWishlist").addEventListener("click",e=>{e.preventDefault();wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();history.replaceState(null,"","#images");window.scrollTo({top:imageSection.getBoundingClientRect().top+window.scrollY,behavior:"smooth"});});
+document.querySelector('nav a[data-tab="cart"]').addEventListener("click",e=>{e.preventDefault();cartPanel.hidden=false;cartPanel.style.display="";imageSection.hidden=false;imageSection.style.display="";history.replaceState(null,"","#cartPanel");cartPanel.scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("webOrder").addEventListener("click",()=>{
 if(!cart.length){alert("Please add a design to your cart.");return;}
 const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();
