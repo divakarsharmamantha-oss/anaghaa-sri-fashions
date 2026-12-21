@@ -993,19 +993,19 @@ document.getElementById("webAll").addEventListener("click",()=>selectCollection(
 
 
 const homeSection=document.getElementById("home");
-const perksSection=document.querySelector("main>.perks");
+const perksSection=document.querySelector("main .perks");
 const collectionsSection=document.getElementById("collections");
-const galleryWrap=document.querySelector("main>.gallery-wrap");
+const galleryWrap=document.querySelector("main .gallery-wrap");
 const shippingSection=document.getElementById("shipping");
 const contactSection=document.getElementById("contact");
 function showPage(name){
-  const pageParts=[homeSection,perksSection,collectionsSection,galleryWrap,shippingSection,contactSection,cartPanel];
-  pageParts.forEach(el=>{if(el)el.classList.add("site-page-hidden");});
+  const parts=[homeSection,perksSection,collectionsSection,galleryWrap,shippingSection,contactSection,cartPanel];
+  parts.forEach(el=>{if(el)el.classList.add("site-page-hidden");});
   if(name==="home"){
-    [homeSection,perksSection].forEach(el=>{if(el)el.classList.remove("site-page-hidden");});
+    [homeSection,collectionsSection,perksSection].forEach(el=>{if(el)el.classList.remove("site-page-hidden");});
     wishlistOnly=false;filter="all";
   }else if(name==="images"){
-    [collectionsSection,galleryWrap].forEach(el=>{if(el)el.classList.remove("site-page-hidden");});
+    if(galleryWrap)galleryWrap.classList.remove("site-page-hidden");
     wishlistOnly=false;filter="all";page=1;renderProducts();
   }else if(name==="wishlist"){
     if(galleryWrap)galleryWrap.classList.remove("site-page-hidden");
@@ -1029,9 +1029,7 @@ document.querySelectorAll('header nav a[data-tab],.mobile-bottom-tabs [data-mobi
   const key=link.dataset.tab||link.dataset.mobileTab;
   if(["home","images","shipping","contact"].includes(key)){
     link.addEventListener("click",e=>{e.preventDefault();showPage(key);history.replaceState(null,"",link.getAttribute("href"));});
-  }else if(key==="cart"){
-    link.addEventListener("click",showCart);
-  }
+  }else if(key==="cart")link.addEventListener("click",showCart);
 });
 const wishlistLink=document.getElementById("navWishlist");
 if(wishlistLink)wishlistLink.addEventListener("click",showWishlist);
