@@ -422,6 +422,22 @@ header .logo{width:52px!important;height:52px!important}
 @media(max-width:1050px){.reference-footer{flex-direction:column!important;text-align:center!important}.reference-footer .footer-highlights{justify-content:center!important}.reference-footer .footer-copyright{text-align:center!important}}
 @media(max-width:560px){.reference-footer .footer-highlights{gap:12px!important;font-size:14px!important;justify-content:center!important}}
 
+
+/* Force reference desktop composition on laptop-sized browser viewports */
+@media (min-width:761px){
+  #home.hero{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.32fr)!important;grid-template-areas:"copy visual" "collections collections" "about about"!important;grid-template-rows:auto auto auto!important;align-items:center!important;gap:0 26px!important;padding:0 28px!important;text-align:left!important}
+  #home .hero-copy{grid-area:copy!important;grid-column:auto!important;grid-row:auto!important;text-align:left!important;justify-self:stretch!important;padding:30px 10px 28px!important}
+  #home .hero-visual{grid-area:visual!important;grid-column:auto!important;grid-row:auto!important;height:clamp(330px,28vw,430px)!important;min-height:0!important}
+  #home .home-collections{grid-area:collections!important;grid-column:1/-1!important}
+  #home .home-about-strip{grid-area:about!important;grid-column:1/-1!important}
+}
+@media (min-width:761px) and (max-width:1050px){
+  #home.hero{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;gap:0 16px!important;padding:0 18px!important}
+  #home .hero h2{font-size:clamp(36px,4.2vw,48px)!important}
+  #home .hero .eyebrow{font-size:11px!important;padding:7px 10px!important}
+  #home .hero-visual{height:320px!important}
+}
+
 </style>
 </head>
 <body>
