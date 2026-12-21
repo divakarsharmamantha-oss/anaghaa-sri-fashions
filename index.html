@@ -413,6 +413,15 @@ header .logo{width:52px!important;height:52px!important}
 .hero-visual-caption{font-size:18px!important;padding:10px!important}
 }
 
+
+/* Footer composition from supplied homepage reference */
+.reference-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;background:#fff9ed!important;border-top:1px solid #d9bd7d!important;padding:20px 28px!important;color:var(--wine)!important}
+.reference-footer .footer-highlights{display:flex!important;align-items:center!important;gap:28px!important;flex-wrap:wrap!important;font:bold 16px Georgia!important}
+.reference-footer .footer-highlights span{white-space:nowrap!important}
+.reference-footer .footer-copyright{font:16px Georgia!important;color:#3c2924!important;text-align:right!important}
+@media(max-width:1050px){.reference-footer{flex-direction:column!important;text-align:center!important}.reference-footer .footer-highlights{justify-content:center!important}.reference-footer .footer-copyright{text-align:center!important}}
+@media(max-width:560px){.reference-footer .footer-highlights{gap:12px!important;font-size:14px!important;justify-content:center!important}}
+
 </style>
 </head>
 <body>
@@ -668,7 +677,10 @@ header .logo{width:52px!important;height:52px!important}
 <a href="#contact" data-mobile-tab="contact"><span class="tab-icon">☎</span><span>Contact Us</span></a>
 </nav>
 </main>
-<footer>© 2026 Anaghaa Sri Fashions · Bring Out the Beauty on You</footer>
+<footer class="reference-footer">
+<div class="footer-highlights"><span>✦ &nbsp;Selected Collections</span><span>✦ &nbsp;Designs for Every Occasion</span><span>✦ &nbsp;Friendly WhatsApp Enquiries</span></div>
+<div class="footer-copyright">© 2026 Anaghaa Sri Fashions – Bring Out the Beauty on You</div>
+</footer>
 <script>
 (function(){
 "use strict";
