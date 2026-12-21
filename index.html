@@ -447,7 +447,7 @@ const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeo
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 document.getElementById("mobileWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;filter="all";renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
-document.getElementById("navWishlist").addEventListener("click",e=>{e.preventDefault();wishlistOnly=true;page=1;filter="all";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("navWishlist").addEventListener("click",e=>{e.preventDefault();wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();history.replaceState(null,"","#images");window.scrollTo({top:imageSection.getBoundingClientRect().top+window.scrollY,behavior:"smooth"});});
 document.getElementById("webOrder").addEventListener("click",()=>{
 if(!cart.length){alert("Please add a design to your cart.");return;}
 const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();
