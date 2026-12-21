@@ -235,6 +235,21 @@ body{padding-bottom:12px}
 .home-category strong{font-size:21px}
 .home-category small{font-size:11px}
 }
+
+/* Desktop spacing correction: keep hero copy and brand panel side by side */
+@media(min-width:761px){
+main>#home.hero{width:100%!important;max-width:1480px!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important;grid-template-rows:auto auto auto!important;column-gap:clamp(30px,4vw,64px)!important;row-gap:20px!important;align-items:center!important;padding:38px clamp(34px,5vw,76px) 24px!important}
+#home>.hero-copy{grid-column:1;grid-row:1;justify-self:stretch;max-width:620px;width:100%;padding:0}
+#home>.hero-visual{grid-column:2;grid-row:1;height:340px!important;min-height:340px!important;width:100%;max-width:none!important;align-self:center}
+#home>.home-collections{grid-column:1/-1;grid-row:2;width:100%;max-width:none;margin:0}
+#home>.home-about-strip{grid-column:1/-1;grid-row:3;width:100%;max-width:none;margin:0}
+#home .hero-copy h2{font-size:clamp(46px,4.5vw,66px)!important}
+#home .hero-copy p{max-width:560px}
+}
+@media(min-width:761px) and (max-width:1050px){
+main>#home.hero{column-gap:26px!important;padding-left:28px!important;padding-right:28px!important}
+#home>.hero-visual{height:300px!important;min-height:300px!important}
+}
 </style>
 </head>
 <body>
