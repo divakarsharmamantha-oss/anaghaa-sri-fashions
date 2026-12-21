@@ -446,9 +446,15 @@ renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
 const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
-document.getElementById("mobileWishlist").addEventListener("click",()=>{wishlistOnly=true;page=1;filter="all";renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});});
-document.getElementById("navWishlist").addEventListener("click",e=>{e.preventDefault();wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();history.replaceState(null,"","#images");window.scrollTo({top:imageSection.getBoundingClientRect().top+window.scrollY,behavior:"smooth"});});
-document.querySelector('nav a[data-tab="cart"]').addEventListener("click",e=>{e.preventDefault();cartPanel.hidden=false;cartPanel.style.display="";imageSection.hidden=false;imageSection.style.display="";history.replaceState(null,"","#cartPanel");cartPanel.scrollIntoView({behavior:"smooth",block:"start"});});
+
+
+
+function showWishlist(){wishlistOnly=true;page=1;filter="all";cartPanel.hidden=true;cartPanel.style.display="none";imageSection.hidden=false;imageSection.style.display="block";document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));renderProducts();history.replaceState(null,"","#images");imageSection.scrollIntoView({behavior:"smooth",block:"start"});}
+function showCart(e){if(e)e.preventDefault();wishlistOnly=false;cartPanel.hidden=false;cartPanel.style.display="";imageSection.hidden=false;imageSection.style.display="";history.replaceState(null,"","#cartPanel");renderCart();cartPanel.scrollIntoView({behavior:"smooth",block:"start"});}
+document.getElementById("mobileWishlist").addEventListener("click",showWishlist);
+document.getElementById("navWishlist").addEventListener("click",showWishlist);
+document.querySelector('nav a[data-tab="cart"]').addEventListener("click",showCart);
+document.querySelector('[data-mobile-tab="cart"]').addEventListener("click",showCart);
 document.getElementById("webOrder").addEventListener("click",()=>{
 if(!cart.length){alert("Please add a design to your cart.");return;}
 const name=document.getElementById("webCustomer").value.trim(),phone=document.getElementById("webPhone").value.trim(),address=document.getElementById("webAddress").value.trim();
