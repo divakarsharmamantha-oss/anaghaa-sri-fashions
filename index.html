@@ -357,6 +357,62 @@ header .logo{width:52px;height:52px}
 .hero-visual-caption{font-size:18px;padding:10px}
 }
 
+
+/* Exact screenshot-matched homepage layout */
+:root{--wine:#790b25!important;--wine2:#65091f!important;--gold:#d5a72c!important}
+body{background:#fff9ed!important;color:#3c2924}
+header{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;justify-content:space-between!important;min-height:88px!important;padding:8px clamp(22px,3vw,48px)!important;background:#fffdf8!important;gap:14px!important}
+header .logo{width:76px!important;height:76px!important;object-fit:contain!important;flex:0 0 auto!important}
+header .brand{flex:0 0 auto!important}
+header .brand h1{font:bold clamp(22px,2.5vw,36px) Georgia!important;color:var(--wine)!important;white-space:nowrap!important;margin:0!important}
+header .tag{color:#a87917!important;font:italic bold clamp(13px,1.4vw,18px) Georgia!important;margin:3px 0 0!important}
+header nav{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:clamp(3px,.7vw,12px)!important;min-width:0!important;overflow:visible!important}
+header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!important;color:var(--wine)!important;padding:9px clamp(5px,.65vw,11px)!important;white-space:nowrap!important}
+.hero{display:grid!important;width:100%!important;max-width:none!important;margin:0!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.32fr)!important;grid-template-areas:"copy visual" "collections collections" "about about"!important;grid-template-rows:auto auto auto!important;align-items:center!important;gap:0 26px!important;padding:0 28px 0!important;background:#fff9ed!important;min-height:0!important}
+.hero-copy{grid-area:copy!important;grid-column:auto!important;grid-row:auto!important;justify-self:stretch!important;width:100%!important;max-width:620px!important;padding:30px 10px 28px!important;text-align:left!important}
+.hero .eyebrow{display:inline-block!important;border:1.5px solid var(--gold)!important;border-radius:24px!important;padding:8px 16px!important;color:var(--wine)!important;background:#fffaf0!important;font:bold clamp(11px,1.15vw,16px) Georgia!important;letter-spacing:.7px!important}
+.hero h2{font:bold clamp(43px,4.7vw,68px)/.98 Georgia!important;color:var(--wine)!important;margin:18px 0!important}
+.hero p{font:clamp(15px,1.35vw,19px)/1.5 Georgia!important;color:#44332d!important;max-width:570px!important;margin:0 0 12px!important}
+.hero .btn{display:inline-block!important;background:var(--wine)!important;color:#fff!important;border:2px solid var(--wine)!important;border-radius:18px!important;padding:14px 23px!important;font:bold 16px Georgia!important;margin:10px 12px 0 0!important;text-decoration:none!important}
+.hero .btn.light{background:transparent!important;color:var(--wine)!important;border-color:var(--gold)!important}
+.hero-visual{grid-area:visual!important;grid-column:auto!important;grid-row:auto!important;position:relative!important;width:100%!important;height:clamp(330px,28vw,430px)!important;min-height:0!important;overflow:hidden!important;border-radius:28px 28px 28px 0!important;background:#eadcc8!important}
+.hero-visual img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;object-position:center 27%!important}
+.hero-visual-caption{position:absolute!important;right:2.5%!important;bottom:12%!important;background:#5b3000b8!important;color:#fff8e9!important;padding:16px 20px!important;border-radius:12px!important;text-align:center!important;font:italic bold clamp(19px,2.2vw,32px)/1.25 Georgia!important}
+.home-collections{grid-area:collections!important;grid-column:1/-1!important;padding:18px 0 10px!important}
+.home-section-heading{display:flex!important;align-items:center!important;justify-content:center!important;gap:18px!important;color:var(--wine)!important;margin:0 0 18px!important}
+.home-section-heading span{height:1.5px!important;background:#c69b28!important;flex:1!important}
+.home-section-heading h3{font:bold clamp(27px,3vw,40px) Georgia!important;margin:0!important;white-space:nowrap!important}
+.home-category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+.home-category{position:relative!important;display:block!important;height:clamp(160px,16vw,245px)!important;overflow:hidden!important;border-radius:18px!important;background:#eadcc8!important}
+.home-category img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.home-category span{position:absolute!important;left:0!important;right:0!important;bottom:0!important;padding:34px 18px 14px!important;background:linear-gradient(transparent,#240c08b8)!important;color:white!important;font:bold clamp(18px,2vw,27px) Georgia!important}
+.home-about-strip{grid-area:about!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:22px!important;padding:18px 12px 22px!important;border-bottom:1px solid #d9bd7d!important}
+.home-about-strip h3{font:bold clamp(20px,2vw,28px) Georgia!important;color:var(--wine)!important;margin:0!important;padding-right:20px!important;border-right:1px solid #c69b28!important}
+.home-about-strip p{font:15px/1.5 Georgia!important;color:#493b33!important;margin:0!important}
+.home-about-strip .btn{white-space:nowrap!important;background:var(--wine)!important;border-radius:22px!important;padding:13px 20px!important}
+footer{background:#fff9ed!important;color:#4b332b!important;border-top:1px solid #d9bd7d!important;padding:18px 28px!important}
+@media(max-width:1050px){
+header{flex-wrap:wrap!important;justify-content:center!important;text-align:center!important}
+header nav{width:100%!important;justify-content:flex-start!important;overflow-x:auto!important;padding:5px 0 9px!important}
+.hero{grid-template-columns:1fr!important;grid-template-areas:"copy" "visual" "collections" "about"!important;padding:18px 5% 0!important;text-align:center!important}
+.hero-copy{padding:12px 0 20px!important;text-align:center!important;justify-self:center!important}
+.hero p{margin:12px auto!important}
+.hero-visual{height:clamp(280px,52vw,430px)!important;border-radius:22px!important}
+.home-about-strip{grid-template-columns:1fr!important;text-align:center!important;gap:10px!important}
+.home-about-strip h3{border:0!important;padding:0!important}
+}
+@media(max-width:560px){
+header .brand h1{white-space:normal!important;font-size:21px!important}
+header .logo{width:52px!important;height:52px!important}
+.home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.home-category{height:155px!important}
+.home-section-heading{gap:9px!important}
+.home-section-heading h3{font-size:25px!important}
+.hero h2{font-size:43px!important}
+.hero-visual{height:290px!important}
+.hero-visual-caption{font-size:18px!important;padding:10px!important}
+}
+
 </style>
 </head>
 <body>
