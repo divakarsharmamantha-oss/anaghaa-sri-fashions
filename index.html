@@ -603,6 +603,17 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
   }
 }
 
+
+/* Reframe Anaghaa's portrait to preserve the full hairline like the approved template */
+@media screen and (min-width:600px){
+  html body section#home.hero > div.hero-visual img{
+    object-fit:cover!important;
+    object-position:center top!important;
+    transform:scale(1.02)!important;
+    transform-origin:center top!important;
+  }
+}
+
 </style>
 </head>
 <body>
