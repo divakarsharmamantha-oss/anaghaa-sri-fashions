@@ -412,7 +412,7 @@ document.querySelectorAll(".wish-web").forEach(b=>{const id=Number(b.closest(".p
 }
 function renderCart(){
 const count=cart.reduce((sum,item)=>sum+item.qty,0),total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-cartCount.textContent=count;navCartCount.textContent=count;mobileCartCount.textContent=count;cartItemsCount.textContent=count;cartSubtotal.textContent="₹"+total.toLocaleString("en-IN");
+if(cartCount)cartCount.textContent=count;if(navCartCount)navCartCount.textContent=count;if(mobileCartCount)mobileCartCount.textContent=count;if(cartItemsCount)cartItemsCount.textContent=count;if(cartSubtotal)cartSubtotal.textContent="₹"+total.toLocaleString("en-IN");
 if(!cart.length){cartItems.textContent="Your cart is empty. Add designs to get started.";return;}
 cartItems.innerHTML="";
 cart.forEach((item,index)=>{
