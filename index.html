@@ -250,6 +250,41 @@ main>#home.hero{width:100%!important;max-width:1480px!important;margin:0 auto!im
 main>#home.hero{column-gap:26px!important;padding-left:28px!important;padding-right:28px!important}
 #home>.hero-visual{height:300px!important;min-height:300px!important}
 }
+
+/* Match the reference boutique homepage: photographic banner and collection tiles */
+.hero{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:26px!important;align-items:center!important;padding:32px clamp(24px,4vw,58px) 20px!important;min-height:0!important}
+.hero-copy{grid-column:1;grid-row:1;max-width:600px;width:100%;justify-self:center}
+.hero-copy h2{font-size:clamp(42px,4.2vw,62px)!important;line-height:1.04!important;margin:12px 0!important}
+.hero-copy p{font-size:16px!important;line-height:1.65!important}
+.hero-visual{grid-column:2;grid-row:1;position:relative;width:100%;height:340px!important;min-height:340px!important;overflow:hidden;border:2px solid #c9942e;border-radius:18px 68px 18px 18px!important;background:#ead4bd;box-shadow:0 12px 28px #65091e1c}
+.hero-visual img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,#2b100b55 100%)}
+.hero-visual-caption{position:absolute;z-index:2;right:18px;bottom:24px;color:#fff8ed;text-align:center;font:italic clamp(25px,2.5vw,36px)/1.2 Georgia;text-shadow:0 2px 7px #210b0b}
+.home-collections{grid-column:1/-1;grid-row:2;width:100%;max-width:none;margin:0}
+.home-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-category{height:155px!important;position:relative;display:block!important;overflow:hidden;border-radius:12px!important;border:1px solid #d9bd8b!important;padding:0!important;box-shadow:0 5px 14px #39071316!important}
+.home-category img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.home-category:hover img{transform:scale(1.04)}
+.home-category:after{content:"";display:block!important;position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#210b0bd9)}
+.home-category span{position:absolute;z-index:1;left:14px;bottom:11px;color:white;font:bold italic 21px Georgia;text-shadow:0 2px 5px #210b0b}
+.home-about-strip{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;width:100%;max-width:none;margin:0;padding:13px 18px;border-top:1px solid #d9bd8b;border-bottom:1px solid #d9bd8b;background:#fff8ed9c}
+.home-about-strip h3{font:bold 20px Georgia;color:var(--wine);margin:0;white-space:nowrap}
+.home-about-strip p{font-size:13px;line-height:1.5;margin:0;color:#59423c}
+.home-about-strip .btn{margin:0;white-space:nowrap;padding:10px 16px;font-size:13px}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr!important;gap:16px!important;padding:22px 5% 18px!important;text-align:center}
+.hero-copy{grid-column:1;grid-row:1}
+.hero-copy h2{font-size:clamp(39px,10vw,52px)!important}
+.hero-visual{grid-column:1;grid-row:2;height:220px!important;min-height:220px!important;border-radius:14px 48px 14px 14px!important}
+.hero-visual-caption{right:12px;bottom:14px;font-size:24px}
+.home-collections{grid-column:1;grid-row:3}
+.home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.home-category{height:130px!important}
+.home-category span{font-size:18px;left:10px;bottom:9px}
+.home-about-strip{grid-column:1;grid-row:4;grid-template-columns:1fr;gap:8px;text-align:center;padding:13px}
+.home-about-strip h3{white-space:normal}
+.home-about-strip .btn{justify-self:center}
+}
 </style>
 </head>
 <body>
@@ -262,14 +297,14 @@ main>#home.hero{column-gap:26px!important;padding-left:28px!important;padding-ri
 <main>
 <section class="hero" id="home">
 <div class="hero-copy"><div class="eyebrow">Fashion • Comfort • Everyday elegance</div><h2>Find Your<br>Beautiful Style</h2><p>Discover lovely sarees and comfortable dress collections at Anaghaa Sri Fashions. Browse our designs and message us for availability and prices.</p><a class="btn" href="#images">Explore Collections&nbsp; →</a><a class="btn light" href="#contact">Contact Us</a></div>
-<div class="hero-visual" aria-label="Anaghaa Sri Fashions brand showcase"><div class="hero-visual-ornament">✦</div><div class="hero-visual-caption">Your Style,<br>Our Passion ♡<span>ANAGHAA SRI FASHIONS</span></div><div class="hero-visual-bottom">ELEGANCE • COMFORT • BEAUTY</div></div></div>
+<div class="hero-visual"><img src="images/1000133040.webp" alt="Featured fashion collection"><div class="hero-visual-caption">Your Style,<br>Our Passion ♡</div></div>
 <div class="home-collections"><div class="home-section-heading"><span></span><h3>Shop by Collection</h3><span></span></div><div class="home-category-grid">
-<a class="home-category saree-tile" href="#images"><span class="tile-symbol">✿</span><strong>Sarees</strong><small>Traditional • Digital • Cotton</small><em>Explore Collection →</em></a>
-<a class="home-category dress-tile" href="#images"><span class="tile-symbol">✧</span><strong>Dresses</strong><small>Medium • Large • XL • XXL</small><em>Explore Collection →</em></a>
-<a class="home-category tops-tile" href="#images"><span class="tile-symbol">❀</span><strong>Tops</strong><small>Large • XL • XXL</small><em>Explore Collection →</em></a>
-<a class="home-category night-tile" href="#images"><span class="tile-symbol">♡</span><strong>Nightwear</strong><small>Comfort for every day</small><em>Explore Collection →</em></a>
+<a class="home-category" href="#images"><img src="images/1000133039.webp" alt="Sarees"><span>Sarees →</span></a>
+<a class="home-category" href="#images"><img src="images/1000133040.webp" alt="Dresses"><span>Dresses →</span></a>
+<a class="home-category" href="#images"><img src="images/1000133041.webp" alt="Tops"><span>Tops →</span></a>
+<a class="home-category" href="#images"><img src="images/1000133042.webp" alt="Nightwear"><span>Nightwear →</span></a>
 </div></div>
-<div class="home-about-strip"><h3>About Anaghaa Sri Fashions</h3><p>Selected fashion and everyday comfort. Explore sarees, dresses, tops and nighties, and contact us for the latest designs and availability.</p><a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire." target="_blank" rel="noopener">WhatsApp Enquiries</a></div>
+<div class="home-about-strip"><h3>About Anaghaa Sri Fashions</h3><p>At Anaghaa Sri Fashions, we bring together selected fashion and everyday comfort. Explore our sarees, dresses, tops and nighties, and contact us for the latest designs and availability.</p><a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire." target="_blank" rel="noopener">WhatsApp Enquiries</a></div>
 </section>
 <div class="perks"><span>✦ Selected Collections</span><span>✦ Designs for Every Occasion</span><span>✦ Friendly WhatsApp Enquiries</span></div>
 <section id="collections">
