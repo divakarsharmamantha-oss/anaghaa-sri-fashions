@@ -438,6 +438,26 @@ header .logo{width:52px!important;height:52px!important}
   #home .hero-visual{height:320px!important}
 }
 
+
+/* Match the top header to the supplied clean reference design */
+.topbar{display:none!important}
+header{min-height:88px!important;padding:8px clamp(22px,3vw,48px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:16px!important;background:#fffdf8!important;border-bottom:1px solid #f0e4ce!important;box-shadow:0 2px 10px #5a1b1708!important}
+header .logo{width:92px!important;height:76px!important;object-fit:contain!important;padding-right:16px!important;margin-right:2px!important;border-right:1.5px solid #c99d32!important;box-sizing:content-box!important;flex:0 0 auto!important}
+header .brand{flex:0 0 auto!important;min-width:0!important}
+header .brand h1{font:bold clamp(22px,2.5vw,36px) Georgia!important;color:#790b25!important;white-space:nowrap!important;line-height:1.05!important;margin:0!important}
+header .tag{font:italic bold clamp(13px,1.4vw,18px) Georgia!important;color:#a87917!important;margin:4px 0 0!important}
+header nav{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:clamp(3px,.7vw,12px)!important;min-width:0!important}
+header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!important;color:#790b25!important;white-space:nowrap!important;padding:9px clamp(5px,.65vw,11px)!important}
+@media(max-width:1050px){
+ header{flex-wrap:wrap!important;justify-content:center!important;text-align:center!important}
+ header .logo{width:66px!important;height:60px!important;padding-right:12px!important}
+ header nav{width:100%!important;justify-content:flex-start!important;overflow-x:auto!important;padding:5px 0 9px!important}
+}
+@media(max-width:560px){
+ header .brand h1{white-space:normal!important;font-size:21px!important}
+ header .logo{width:52px!important;height:52px!important}
+}
+
 </style>
 </head>
 <body>
