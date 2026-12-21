@@ -285,6 +285,30 @@ main>#home.hero{column-gap:26px!important;padding-left:28px!important;padding-ri
 .home-about-strip h3{white-space:normal}
 .home-about-strip .btn{justify-self:center}
 }
+
+/* Final navigation sizing and spacing for desktop, tablet and mobile */
+header{gap:clamp(8px,1.2vw,16px);padding:12px clamp(16px,3vw,44px)}
+header .logo{width:clamp(52px,5vw,68px);height:clamp(52px,5vw,68px)}
+header .brand{min-width:0}
+header .brand h1{font-size:clamp(20px,2.2vw,29px);white-space:nowrap;line-height:1.12}
+header .tag{font-size:clamp(12px,1.1vw,14px)}
+header nav{gap:clamp(2px,.45vw,7px);flex-wrap:nowrap;white-space:nowrap}
+header nav a,header nav button{font-size:clamp(11px,.92vw,13px);padding:8px clamp(6px,.75vw,11px);white-space:nowrap}
+@media(min-width:701px) and (max-width:1100px){
+header{padding:10px 2%;gap:8px}
+header .brand h1{font-size:20px}
+header .tag{font-size:12px}
+header nav{overflow-x:auto;max-width:58vw;scrollbar-width:thin}
+header nav a,header nav button{font-size:11px;padding:7px 7px}
+}
+@media(max-width:700px){
+header{padding:9px 4%;gap:9px}
+header .logo{width:48px;height:48px}
+header .brand h1{font-size:clamp(18px,5vw,22px);white-space:normal;line-height:1.1}
+header .tag{font-size:12px;line-height:1.25}
+header nav{gap:5px;padding:7px 0 9px}
+header nav a,header nav button{font-size:12px;padding:8px 10px;letter-spacing:0}
+}
 </style>
 </head>
 <body>
