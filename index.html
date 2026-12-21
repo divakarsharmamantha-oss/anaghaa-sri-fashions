@@ -458,6 +458,24 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
  header .logo{width:52px!important;height:52px!important}
 }
 
+
+/* Reference hero's sweeping curved left edge around Anaghaa's photo */
+@media(min-width:761px){
+  #home .hero-visual{
+    border-radius:0 28px 28px 0!important;
+    border-top-left-radius:48% 100%!important;
+    border-bottom-left-radius:0!important;
+    overflow:hidden!important;
+    border:0!important;
+    box-shadow:none!important;
+    clip-path:inset(0 round 0 28px 28px 0)!important;
+    -webkit-mask-image:radial-gradient(ellipse 115% 145% at 100% 50%,#000 99%,transparent 100%)!important;
+  }
+}
+@media(max-width:760px){
+  #home .hero-visual{border-radius:22px!important;clip-path:none!important;-webkit-mask-image:none!important}
+}
+
 </style>
 </head>
 <body>
