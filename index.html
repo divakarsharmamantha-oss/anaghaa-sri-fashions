@@ -576,6 +576,33 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
   html body section#home.hero > div.home-about-strip{grid-area:about!important;grid-column:1/-1!important;grid-row:3!important;width:100%!important}
 }
 
+
+/* Match the sweeping cream-to-photo curve in the approved reference */
+@media screen and (min-width:600px){
+  html body section#home.hero > div.hero-visual{
+    border-radius:0 28px 28px 0!important;
+    overflow:hidden!important;
+    clip-path:none!important;
+    -webkit-mask-image:none!important;
+    isolation:isolate!important;
+  }
+  html body section#home.hero > div.hero-visual:before{
+    content:""!important;
+    position:absolute!important;
+    z-index:3!important;
+    display:block!important;
+    top:-30%!important;
+    bottom:-30%!important;
+    left:-39%!important;
+    width:61%!important;
+    height:160%!important;
+    border-radius:50%!important;
+    background:#fff9ed!important;
+    clip-path:none!important;
+    pointer-events:none!important;
+  }
+}
+
 </style>
 </head>
 <body>
