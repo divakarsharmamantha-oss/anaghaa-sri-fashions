@@ -37,8 +37,8 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div><label>Design code *</label><input id="designCode" required placeholder="e.g. ASF-192"></div>
 <div><label>Product name *</label><input id="name" required placeholder="e.g. Printed cotton saree"></div>
 <div><label>Category *</label><select id="category" required><option value="">Choose category</option><option>Sarees</option><option>Dresses</option><option>Tops</option><option>Nighties</option></select></div>
-<div><label>Collection / Subcategory</label><input id="subcategory" placeholder="e.g. Georgette Sarees"></div>
-<div><label>Sizes (comma separated)</label><input id="sizes" placeholder="M, L, XL, XXL"></div>
+<div><label>Collection / Subcategory *</label><select id="subcategory" required disabled><option value="">Choose a category first</option></select></div>
+<div id="sizesField"><label>Available sizes (select one or more)</label><select id="sizes" multiple size="4" disabled></select><p class="note">On a phone, tap each available size to select it. Use Ctrl on a computer to select multiple sizes.</p></div>
 <div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
 <div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
 <div><label>Discount (%)</label><input id="discount" type="number" min="0" max="100" step="0.01"></div>
@@ -58,6 +58,23 @@ const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
+const categoryOptions = {
+ Sarees:{subcategories:["Cotton Sarees","Georgette Sarees","Digital Print Sarees","Red Chilly Sarees","Synthetic Sarees","Tissue Sarees","Apple Digital Sarees","Fancy Sarees","Seeta Sarees"],sizes:[]},
+ Dresses:{subcategories:["Cotton Dresses","Reyon Dresses","Fancy Dresses","Cotton 3-Piece Sets","Fancy 3-Piece Sets"],sizes:["Medium","Large","XL","XXL"]},
+ Tops:{subcategories:["Cotton Tops","Fancy Tops","Printed Tops"],sizes:["Large","XL","XXL"]},
+ Nighties:{subcategories:["Cotton Nighties","Printed Nighties","Fancy Nighties"],sizes:["XL","XXL","Free Size"]}
+};
+function refreshCategoryFields(){
+ const category=$("category").value, config=categoryOptions[category], sub=$("subcategory"), sizes=$("sizes");
+ sub.innerHTML="";
+ const first=document.createElement("option");first.value="";first.textContent=config?"Choose subcategory":"Choose a category first";sub.append(first);
+ if(config){for(const value of config.subcategories){const o=document.createElement("option");o.value=value;o.textContent=value;sub.append(o);}sub.disabled=false;}
+ else sub.disabled=true;
+ sizes.innerHTML="";
+ if(config&&config.sizes.length){for(const value of config.sizes){const o=document.createElement("option");o.value=value;o.textContent=value;sizes.append(o);}sizes.disabled=false;$("sizesField").classList.remove("hidden");}
+ else{sizes.disabled=true;$("sizesField").classList.add("hidden");}
+}
+$("category").addEventListener("change",refreshCategoryFields);
 function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
 function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
@@ -77,14 +94,15 @@ $("productForm").addEventListener("submit",async e=>{
   const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
   const urls=[];
   for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
-  const sizes=$("sizes").value.split(",").map(x=>x.trim()).filter(Boolean);
+  const sizes=[...$("sizes").selectedOptions].map(x=>x.value);
   const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0};
   const {error}=await db.from("products").insert(row);if(error)throw error;
-  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();await loadProducts();
+  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();await loadProducts();
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
  finally{btn.disabled=false;btn.textContent="Upload & publish product";}
 });
-$("reset").addEventListener("click",()=>hide("status"));
+$("reset").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
+refreshCategoryFields();
 async function loadProducts(){const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,price,sale_price,image_urls,is_active").order("created_at",{ascending:false}).limit(12);if(error){box.textContent=error.message;return;}if(!data.length){box.innerHTML="<p class='note'>No products added yet.</p>";return;}box.innerHTML="";for(const p of data){const item=document.createElement("div");item.className="product";const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name;const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.design_code+" · "+p.name;const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active?"Active":"Hidden"].filter(Boolean).join(" · ");info.append(title,detail);item.append(img,info);box.append(item);}}
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
 </script>
