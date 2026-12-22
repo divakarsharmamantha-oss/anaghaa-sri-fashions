@@ -52,6 +52,44 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="panel"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
 <div class="panel"><h2>Manage products</h2><label for="productSearch">Search by design code or product name</label><input id="productSearch" type="search" placeholder="e.g. ASF-002 or Cotton Saree"><div id="products"><p class="note">Loading products…</p></div></div>
 
+
+<div class="panel" id="salesManagement">
+<h2>Sales &amp; Orders</h2>
+<p class="note">Record WhatsApp orders and sales made directly from home. Stock is reduced when a sale is confirmed.</p>
+<div class="grid">
+<div class="stat"><b id="salesToday">₹0</b><span>Sales recorded today</span></div>
+<div class="stat"><b id="salesReceived">₹0</b><span>Total amount received</span></div>
+<div class="stat"><b id="salesDue">₹0</b><span>Outstanding balance</span></div>
+<div class="stat"><b id="salesCount">0</b><span>Orders / direct sales</span></div>
+</div>
+<h2 style="margin-top:22px">Record a sale / order</h2>
+<form id="salesForm">
+<div class="grid">
+<div><label>Sale type *</label><select id="saleSource"><option value="direct">Direct / Home Sale</option><option value="whatsapp">WhatsApp Order</option><option value="website">Website Order</option></select></div>
+<div><label>Customer name</label><input id="saleCustomer" placeholder="Customer name"></div>
+<div><label>Phone number</label><input id="salePhone" inputmode="tel" placeholder="Mobile number"></div>
+<div><label>Product / Design *</label><select id="saleProduct" required><option value="">Loading products…</option></select></div>
+<div><label>Quantity *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+<div><label>Selling price per piece (₹) *</label><input id="saleUnitPrice" type="number" min="0" step="0.01" required></div>
+<div><label>Amount received now (₹)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Payment method</label><select id="saleMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
+</div>
+<label>Notes / payment reference</label><textarea id="saleNotes" placeholder="Optional notes"></textarea>
+<div class="actions"><button class="btn" id="saveSale" type="submit">Save &amp; confirm sale</button></div>
+<p class="note">Please enter the actual quantity and selling price. Confirmed sales reduce stock. Partial payments remain as customer balance due.</p>
+</form>
+</div>
+<div class="panel">
+<h2>Opening stock</h2>
+<p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
+<label>Choose design</label><select id="stockProduct"><option value="">Loading products…</option></select>
+<label>Opening quantity</label><input id="openingQty" type="number" min="0" step="1" value="0">
+<div class="actions"><button class="btn" id="saveStock" type="button">Save opening stock</button></div>
+</div>
+<div class="panel">
+<h2>Recent orders &amp; balances</h2>
+<div id="salesOrders"><p class="note">Loading orders…</p></div>
+</div>
 <div class="panel" id="legacyMigration"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
 </section>
 </main>
@@ -170,6 +208,65 @@ async function legacyPreview(){legacyReady=false;$("legacyStart").disabled=true;
 $("legacyPreview").addEventListener("click",legacyPreview);
 $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("Upload eligible missing catalogue products and photos to Supabase? Existing codes are skipped."))return;$("legacyStart").disabled=true;$("legacyPreview").disabled=true;let done=0,ok=0,failed=0;const issues=[];for(const x of legacyRows){if(x.review)continue;const code="ASF-"+String(x.n).padStart(3,"0");try{const response=await fetch(legacyImageBase+encodeURIComponent(x.file));if(!response.ok)throw new Error("Image fetch HTTP "+response.status);const blob=await response.blob();const path="legacy/"+code+"-"+x.file;const {error:upErr}=await db.storage.from("product-images").upload(path,blob,{upsert:false,contentType:blob.type||"image/jpeg"});if(upErr)throw upErr;const {data:pub}=db.storage.from("product-images").getPublicUrl(path);const [category,subcategory,size]=x.mapped;const {error:insErr}=await db.from("products").insert({design_code:code,name:x.label,category,subcategory,size,price:x.regular,sale_price:x.sale,discount_percent:Number((((x.regular-x.sale)/x.regular)*100).toFixed(2)),description:"Migrated from the existing Anaghaa Sri Fashions catalogue.",image_urls:[pub.publicUrl],is_active:true,is_featured:false,sort_order:x.n});if(insErr)throw insErr;ok++;}catch(err){failed++;issues.push(code+" — "+(err.message||String(err)));}done++;$("legacyProgress").value=done;$("legacyLog").textContent="Processed "+done+"/"+legacyRows.length+" · Imported "+ok+" · Failed "+failed+"\n"+issues.slice(-15).join("\n");} $("legacyStatus").textContent="Run finished. Imported "+ok+"; failed "+failed+". Review the inventory before making it visible in the shop.";await loadProducts();});
 
+
+async function loadSalesProducts(){
+ const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · Stock: "+(p.stock_quantity??0)}));
+ for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
+}
+$("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p)$("saleUnitPrice").value=Number(p.sale_price??p.price??0);});
+async function loadSalesDashboard(){
+ const [ordersResult,paymentsResult]=await Promise.all([
+  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at").order("created_at",{ascending:false}).limit(100),
+  db.from("sales_payments").select("amount")
+ ]);
+ if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}
+ const orders=ordersResult.data||[],payments=paymentsResult.data||[];
+ const received=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+ const due=orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
+ const today=new Date().toLocaleDateString("en-CA");
+ const todayTotal=orders.filter(o=>String(o.created_at||"").slice(0,10)===today&&o.status!=="cancelled").reduce((s,o)=>s+Number(o.total_amount||0),0);
+ $("salesToday").textContent="₹"+todayTotal.toFixed(2);$("salesReceived").textContent="₹"+received.toFixed(2);$("salesDue").textContent="₹"+due.toFixed(2);$("salesCount").textContent=orders.filter(o=>o.status!=="cancelled").length;
+ const box=$("salesOrders");box.innerHTML="";
+ if(!orders.length){box.innerHTML='<p class="note">No orders or sales recorded yet.</p>';return;}
+ for(const o of orders){const item=document.createElement("div");item.className="product";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent="#"+o.order_number+" · "+(o.customer_name||"Walk-in customer")+" · "+String(o.source).toUpperCase();const detail=document.createElement("small");detail.textContent=new Date(o.created_at).toLocaleString()+" · "+o.status+" · Total ₹"+Number(o.total_amount).toFixed(2)+" · Paid ₹"+Number(o.amount_paid).toFixed(2)+" · Balance ₹"+Math.max(0,Number(o.total_amount)-Number(o.amount_paid)).toFixed(2);info.append(title,detail);item.append(info);
+ if(o.status!=="cancelled"){const pay=document.createElement("button");pay.className="btn light";pay.type="button";pay.textContent="Add payment";pay.addEventListener("click",()=>addSalesPayment(o));item.append(pay);}
+ box.append(item);}
+}
+async function addSalesPayment(order){
+ const amountText=prompt("Additional amount received (₹):");if(amountText===null)return;const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
+ const method=prompt("Payment method: cash, upi, bank_transfer, other","upi");if(method===null)return;const normalized=method.trim().toLowerCase();if(!["cash","upi","bank_transfer","other"].includes(normalized)){alert("Use cash, upi, bank_transfer or other.");return;}
+ const reference=prompt("Payment reference (optional):","");if(reference===null)return;
+ const {error}=await db.from("sales_payments").insert({order_id:order.id,amount,method:normalized,reference:reference.trim()||null});
+ if(error){message("status","Payment not saved: "+error.message,true);return;}message("status","Payment added to order #"+order.order_number+".");await loadSalesDashboard();
+}
+$("salesForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const product=cachedProducts.find(p=>p.id===$("saleProduct").value);if(!product)throw new Error("Choose a product.");
+  const qty=Number($("saleQty").value),price=Number($("saleUnitPrice").value),paid=Number($("salePaid").value||0);
+  if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(paid)||paid<0)throw new Error("Check quantity, selling price and payment amount.");
+  if(paid>qty*price)throw new Error("Amount received cannot exceed the sale total.");
+  if(Number(product.stock_quantity||0)<qty)throw new Error("Insufficient stock. Available quantity: "+Number(product.stock_quantity||0));
+  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
+  if(orderError)throw orderError;
+  const {error:itemError}=await db.from("sales_order_items").insert({order_id:order.id,product_id:product.id,design_code:product.design_code,product_name:product.name,quantity:qty,unit_price:price});
+  if(itemError){await db.from("sales_orders").delete().eq("id",order.id);throw itemError;}
+  if(paid>0){const {error:paymentError}=await db.from("sales_payments").insert({order_id:order.id,amount:paid,method:$("saleMethod").value,reference:$("saleNotes").value.trim()||null});if(paymentError){await db.from("sales_orders").delete().eq("id",order.id);throw paymentError;}}
+  const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
+  if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
+  message("status","Sale #"+order.order_number+" saved. Stock has been reduced.");
+  $("salesForm").reset();$("saleQty").value="1";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+ }catch(err){message("status",err.message||"Could not save sale.",true);}
+ finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
+});
+$("saveStock").addEventListener("click",async()=>{
+ const product=cachedProducts.find(p=>p.id===$("stockProduct").value),qty=Number($("openingQty").value);
+ if(!product){alert("Choose a design.");return;}if(!Number.isInteger(qty)||qty<0){alert("Enter a whole number zero or greater.");return;}
+ const {error}=await db.rpc("set_product_opening_stock",{p_product_id:product.id,p_quantity:qty});
+ if(error){message("status","Could not save opening stock: "+error.message,true);return;}
+ message("status","Opening stock saved for "+product.design_code+".");await loadProducts();await loadSalesProducts();
+});
+
 let cachedProducts=[];
 function renderInventory(data){
  const total=data.length,active=data.filter(p=>p.is_active!==false).length;
@@ -200,9 +297,9 @@ function renderProductList(){
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
- const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at").order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
  if(error){box.textContent=error.message;return;}
- cachedProducts=data||[];renderInventory(cachedProducts);renderProductList();
+ cachedProducts=data||[];renderInventory(cachedProducts);renderProductList();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const name=prompt("Product name:",p.name||"");if(name===null)return;
