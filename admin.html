@@ -18,6 +18,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 .size-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.size-choice{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9c8ad;border-radius:22px;padding:9px 13px;background:#fff;cursor:pointer;font-weight:600}.size-choice:has(input:checked){background:#f7ead5;border-color:var(--gold);color:var(--wine)}.size-choice input{width:auto;margin:0;accent-color:var(--wine)}.product{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.product img{width:64px;height:76px;object-fit:cover;border-radius:8px}.product strong{display:block;color:var(--wine)}.product small{color:var(--muted)}.product-info{min-width:0;flex:1}.product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.product-actions button{border:0;border-radius:18px;padding:7px 11px;font-weight:700;cursor:pointer;background:#f7ead5;color:var(--wine)}.product-actions .danger{background:#f8e2e2;color:#8d1825}.stat{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff8ed}.stat b{display:block;font: bold 23px Georgia;color:var(--wine)}.stat span{font-size:12px;color:var(--muted)}
 #logout{background:#fff8ed;color:var(--wine)}.pill{display:inline-block;background:#f4e7d1;color:#75450e;border-radius:20px;padding:4px 9px;font-size:12px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{margin:14px auto}.brand{font-size:19px}}
+.admin-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;padding:9px;background:#fffdf8;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 16px #39071312;scrollbar-width:none}.admin-tabs::-webkit-scrollbar{display:none}.admin-tab{flex:1 0 auto;min-width:0;border:1px solid var(--line);border-radius:22px;background:#fff8ed;color:var(--wine);padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.admin-tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.tab-hidden{display:none!important}@media(max-width:620px){.admin-tabs{gap:5px;padding:7px}.admin-tab{padding:9px 11px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -29,8 +30,9 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <section id="adminPanel" class="hidden">
-<div class="panel"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span><div id="status" class="status hidden" role="status"></div></div>
-<div class="panel">
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button></nav>
+<div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span><div id="status" class="status hidden" role="status"></div></div>
+<div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
 <form id="productForm">
 <div class="grid">
@@ -49,11 +51,11 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
 </form>
 </div>
-<div class="panel"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
-<div class="panel"><h2>Manage products</h2><label for="productSearch">Search by design code or product name</label><input id="productSearch" type="search" placeholder="e.g. ASF-002 or Cotton Saree"><div id="products"><p class="note">Loading products…</p></div></div>
+<div class="panel" data-admin-tab="products"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
+<div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code or product name</label><input id="productSearch" type="search" placeholder="e.g. ASF-002 or Cotton Saree"><div id="products"><p class="note">Loading products…</p></div></div>
 
 
-<div class="panel" id="salesManagement">
+<div class="panel" id="salesManagement" data-admin-tab="sales">
 <h2>Sales &amp; Orders</h2>
 <p class="note">Record WhatsApp orders and sales made directly from home. Stock is reduced when a sale is confirmed.</p>
 <div class="grid">
@@ -79,22 +81,25 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <p class="note">Please enter the actual quantity and selling price. Confirmed sales reduce stock. Partial payments remain as customer balance due.</p>
 </form>
 </div>
-<div class="panel">
+<div class="panel" data-admin-tab="stock">
 <h2>Opening stock</h2>
 <p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
 <label>Choose design</label><select id="stockProduct"><option value="">Loading products…</option></select>
 <label>Opening quantity</label><input id="openingQty" type="number" min="0" step="1" value="0">
 <div class="actions"><button class="btn" id="saveStock" type="button">Save opening stock</button></div>
 </div>
-<div class="panel">
+<div class="panel" data-admin-tab="history">
 <h2>Recent orders &amp; balances</h2>
 <div id="salesOrders"><p class="note">Loading orders…</p></div>
 </div>
-<div class="panel" id="legacyMigration"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
+<div class="panel" id="legacyMigration" data-admin-tab="products"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{sessionStorage.setItem("asf-admin-tab",tab);}catch(e){}}
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>activateAdminTab(btn.dataset.tab)));
+activateAdminTab("products");
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
