@@ -1416,7 +1416,7 @@ header nav a,header nav button{
 <div class="catalog-group catalog-all"><div class="catalog-group-title">✦ All Designs</div><button id="webAll" class="active">View All 191 Designs</button></div>
 <div class="catalog-group" data-catalog-group="sarees"><button type="button" class="catalog-group-title" aria-expanded="false">🌺 Sarees <span>Tap to explore⌄</span></button><div class="catalog-subcategories" hidden><button id="webNewCotton">Latest Cotton Sarees</button><button id="webGeorgette">Georgette Sarees</button><button id="webApple">Apple Digital Sarees</button><button id="webRedChilly">Red Chilly Sarees</button><button id="webDigitalWorld">Digital World Printed Sarees</button><button id="webFancy">Fancy Sarees</button><button id="webTissue">Tissue Sarees</button><button id="webBrinda">Brinda Cotton Sarees</button><button id="webAranya">Aranya Netted Cotton Sarees</button><button id="webSeeta">Seeta Cotton Sarees</button><button id="webLina">Lina Cotton Sarees</button><button id="webSuperfast">Superfast Cotton Sarees</button><button id="webKalyani">Brindha Kalyani Cotton Sarees</button><button id="webSunflower">Sunflower Design Sarees</button><button id="webDesignSaree">Design Sarees</button><button id="webSilkPattu">Silk Pattu Banarasi Sarees</button><button id="webSyntheticNew">Synthetic Sarees</button></div></div>
 <div class="catalog-group" data-catalog-group="dresses"><button type="button" class="catalog-group-title" aria-expanded="false">👗 Dresses <span>Tap to explore⌄</span></button><div class="catalog-subcategories" hidden><button id="webMedium">Medium Dresses</button><button id="webLarge">Large Dresses</button><button id="webXL">XL Dresses</button><button id="webXXL">XXL Dresses</button></div></div>
-<div class="catalog-group" data-catalog-group="tops"><button type="button" class="catalog-group-title" aria-expanded="false">👚 Tops <span>Tap to explore⌄</span></button><div class="catalog-subcategories" hidden><button id="webTops">All Tops</button></div></div>
+<div class="catalog-group" data-catalog-group="tops"><button type="button" class="catalog-group-title" aria-expanded="false">👚 Tops <span>Tap to explore⌄</span></button><div class="catalog-subcategories" hidden><button id="webTops">All Tops</button><button id="webTopsLarge">Large Tops</button><button id="webTopsXL">XL Tops</button><button id="webTopsXXL">XXL Tops</button></div></div>
 <div class="catalog-group" data-catalog-group="nighties"><button type="button" class="catalog-group-title" aria-expanded="false">🌙 Nighties <span>Tap to explore⌄</span></button><div class="catalog-subcategories" hidden><button id="webNighties">All Nighties</button></div></div>
 </div>
 <div class="web-pages" id="webPagesTop" aria-label="Top product pagination"></div>
@@ -1698,7 +1698,7 @@ case "nighties":return id>=112&&id<=131;
 
 case "newcotton":return id>=132&&id<=141;
 case "georgette":return id>=142&&id<=146;
-case "tops":return id>=147&&id<=162&&!["images/1000137092.webp","images/1000137093.webp"].includes(card.querySelector("img")?.getAttribute("src"));
+case "tops":return id>=144&&id<=159;case "tops-large":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("Large");case "tops-xl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XL");case "tops-xxl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XXL");
 case "apple":return id>=163&&id<=167;
 case "redchilly":return id>=168&&id<=174;
 case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81)||(id>=100&&id<=102);
@@ -1787,7 +1787,7 @@ document.querySelectorAll("#images .catalog-group[data-catalog-group] .catalog-g
     title.setAttribute("aria-expanded",String(willOpen));
   });
 });
-const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
+const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTops","tops"],["webTopsLarge","tops-large"],["webTopsXL","tops-xl"],["webTopsXXL","tops-xxl"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
 document.getElementById("webAll").addEventListener("click",()=>selectCollection("webAll","all"));
 
