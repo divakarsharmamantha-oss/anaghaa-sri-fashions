@@ -15,7 +15,7 @@ h1,h2{color:var(--wine);font-family:Georgia,serif}h1{font-size:26px;margin:0 0 6
 label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #d9c8ad;border-radius:9px;padding:12px;font:inherit;background:white;color:var(--ink)}
 textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:0;border-radius:24px;padding:12px 20px;background:var(--wine);color:white;font-weight:700;cursor:pointer}.btn.gold{background:var(--gold);color:#27180d}.btn.light{background:#f7ead5;color:var(--wine)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .note{color:var(--muted);font-size:13px}.status{padding:11px 13px;border-radius:9px;background:#f7ead5;margin:12px 0;white-space:pre-wrap}.hidden{display:none!important}
-.size-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.size-choice{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9c8ad;border-radius:22px;padding:9px 13px;background:#fff;cursor:pointer;font-weight:600}.size-choice:has(input:checked){background:#f7ead5;border-color:var(--gold);color:var(--wine)}.size-choice input{width:auto;margin:0;accent-color:var(--wine)}.product{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.product img{width:64px;height:76px;object-fit:cover;border-radius:8px}.product strong{display:block;color:var(--wine)}.product small{color:var(--muted)}
+.size-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.size-choice{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9c8ad;border-radius:22px;padding:9px 13px;background:#fff;cursor:pointer;font-weight:600}.size-choice:has(input:checked){background:#f7ead5;border-color:var(--gold);color:var(--wine)}.size-choice input{width:auto;margin:0;accent-color:var(--wine)}.product{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.product img{width:64px;height:76px;object-fit:cover;border-radius:8px}.product strong{display:block;color:var(--wine)}.product small{color:var(--muted)}.product-info{min-width:0;flex:1}.product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.product-actions button{border:0;border-radius:18px;padding:7px 11px;font-weight:700;cursor:pointer;background:#f7ead5;color:var(--wine)}.product-actions .danger{background:#f8e2e2;color:#8d1825}.stat{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff8ed}.stat b{display:block;font: bold 23px Georgia;color:var(--wine)}.stat span{font-size:12px;color:var(--muted)}
 #logout{background:#fff8ed;color:var(--wine)}.pill{display:inline-block;background:#f4e7d1;color:#75450e;border-radius:20px;padding:4px 9px;font-size:12px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{margin:14px auto}.brand{font-size:19px}}
 </style>
@@ -49,7 +49,8 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
 </form>
 </div>
-<div class="panel"><h2>Recently added products</h2><div id="products"><p class="note">Loading products…</p></div></div>
+<div class="panel"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
+<div class="panel"><h2>Manage products</h2><label for="productSearch">Search by design code or product name</label><input id="productSearch" type="search" placeholder="e.g. ASF-002 or Cotton Saree"><div id="products"><p class="note">Loading products…</p></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -113,7 +114,67 @@ $("productForm").addEventListener("submit",async e=>{
 });
 $("clearForm").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
 refreshCategoryFields();
-async function loadProducts(){const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,price,sale_price,image_urls,is_active").order("created_at",{ascending:false}).limit(12);if(error){box.textContent=error.message;return;}if(!data.length){box.innerHTML="<p class='note'>No products added yet.</p>";return;}box.innerHTML="";for(const p of data){const item=document.createElement("div");item.className="product";const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name;const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.design_code+" · "+p.name;const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active?"Active":"Hidden"].filter(Boolean).join(" · ");info.append(title,detail);item.append(img,info);box.append(item);}}
+let cachedProducts=[];
+function renderInventory(data){
+ const total=data.length,active=data.filter(p=>p.is_active!==false).length;
+ $("inventorySummary").innerHTML="";
+ for(const [label,value] of [["Total designs",total],["Active designs",active],["Hidden designs",total-active]]){
+  const card=document.createElement("div");card.className="stat";const n=document.createElement("b");n.textContent=value;const t=document.createElement("span");t.textContent=label;card.append(n,t);$("inventorySummary").append(card);
+ }
+ const counts={};for(const p of data){const key=p.category||"Uncategorised";counts[key]=(counts[key]||0)+1;}
+ $("categorySummary").textContent=Object.entries(counts).map(([k,v])=>k+": "+v).join("  ·  ")||"No category data yet.";
+}
+function renderProductList(){
+ const box=$("products"),term=($("productSearch").value||"").trim().toLowerCase();
+ const data=cachedProducts.filter(p=>!term||[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
+ if(!data.length){box.innerHTML="<p class='note'>No matching products found.</p>";return;}
+ box.innerHTML="";
+ for(const p of data){
+  const item=document.createElement("div");item.className="product";
+  const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name||p.design_code;
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("strong");title.textContent=(p.design_code||"")+" · "+(p.name||"");
+  const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active===false?"Hidden":"Active"].filter(Boolean).join(" · ");
+  const actions=document.createElement("div");actions.className="product-actions";
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
+  const toggle=document.createElement("button");toggle.type="button";toggle.textContent=p.is_active===false?"Show":"Hide";toggle.addEventListener("click",()=>toggleProduct(p));
+  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.addEventListener("click",()=>deleteProduct(p));
+  actions.append(edit,toggle,del);info.append(title,detail,actions);item.append(img,info);box.append(item);
+ }
+}
+async function loadProducts(){
+ const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
+ const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at").order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ cachedProducts=data||[];renderInventory(cachedProducts);renderProductList();
+}
+async function editProduct(p){
+ const name=prompt("Product name:",p.name||"");if(name===null)return;
+ const regularText=prompt("Regular price (₹):",String(p.price??""));if(regularText===null)return;
+ const regular=Number(regularText);if(!Number.isFinite(regular)||regular<=0){alert("Enter a valid regular price.");return;}
+ const saleText=prompt("Sale price (₹), leave blank for no sale price:",p.sale_price==null?"":String(p.sale_price));if(saleText===null)return;
+ const sale=saleText.trim()===""?null:Number(saleText);if(sale!==null&&(!Number.isFinite(sale)||sale<0||sale>regular)){alert("Sale price must be between ₹0 and the regular price.");return;}
+ const description=prompt("Description:",p.description||"");if(description===null)return;
+ const discount=sale===null?null:Number((((regular-sale)/regular)*100).toFixed(2));
+ const {error}=await db.from("products").update({name:name.trim(),price:regular,sale_price:sale,discount_percent:discount,description:description.trim()||null}).eq("id",p.id);
+ if(error){message("status","Could not update product: "+error.message,true);return;}
+ message("status",p.design_code+" updated successfully.");await loadProducts();
+}
+async function toggleProduct(p){
+ const next=p.is_active===false;
+ const {error}=await db.from("products").update({is_active:next}).eq("id",p.id);
+ if(error){message("status","Could not change product visibility: "+error.message,true);return;}
+ message("status",p.design_code+(next?" is now visible.":" is now hidden."));await loadProducts();
+}
+async function deleteProduct(p){
+ if(!confirm("Permanently delete "+p.design_code+" · "+p.name+"? This removes its product record and stored photos."))return;
+ const paths=(p.image_urls||[]).map(url=>{try{return new URL(url).pathname.split("/storage/v1/object/public/product-images/")[1]||"";}catch(e){return ""}}).filter(Boolean);
+ if(paths.length){const {error:storageError}=await db.storage.from("product-images").remove(paths);if(storageError){message("status","Photos could not be deleted, so the product record was kept: "+storageError.message,true);return;}}
+ const {error}=await db.from("products").delete().eq("id",p.id);
+ if(error){message("status","Could not delete product record: "+error.message,true);return;}
+ message("status",p.design_code+" deleted.");await loadProducts();
+}
+$("productSearch").addEventListener("input",renderProductList);
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
 </script>
 </body></html>
