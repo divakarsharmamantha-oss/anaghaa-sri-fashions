@@ -1328,6 +1328,62 @@ header nav a,header nav button{
   }
 }
 
+
+/* Premium About section: showcase the store's collections and style promise */
+.home-about-strip {
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:13px!important;max-width:1120px!important;width:100%!important;
+  margin:18px auto!important;padding:clamp(22px,3vw,38px) clamp(18px,5vw,58px)!important;
+  text-align:center!important;border:1px solid #e5d0a5!important;
+  border-radius:20px!important;
+  background:linear-gradient(135deg,#fffaf0 0%,#fff1df 52%,#f8e5d3 100%)!important;
+  box-shadow:0 8px 24px rgba(101,9,30,.07)!important;
+}
+.home-about-strip .about-heading {width:100%!important}
+.home-about-strip .about-kicker {
+  display:inline-block!important;padding:6px 14px!important;border:1px solid #d7b66b!important;
+  border-radius:20px!important;color:#9a6b1c!important;background:#fffdf7!important;
+  font:700 11px Arial,sans-serif!important;letter-spacing:1.7px!important;
+}
+.home-about-strip h3 {
+  margin:10px 0 6px!important;color:#790b25!important;
+  font:bold clamp(25px,3.2vw,36px) Georgia,serif!important;white-space:normal!important;
+}
+.home-about-strip .about-lead {
+  margin:0!important;color:#a87917!important;
+  font:italic bold clamp(15px,1.8vw,19px) Georgia,serif!important;
+}
+.home-about-strip .about-description {
+  max-width:900px!important;margin:3px auto!important;
+  color:#59423c!important;font:clamp(15px,1.35vw,18px)/1.8 Georgia,serif!important;
+}
+.home-about-strip .about-highlights {
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  gap:9px!important;width:100%!important;margin:3px 0!important;
+}
+.home-about-strip .about-highlights span {
+  display:inline-flex!important;align-items:center!important;
+  padding:8px 13px!important;border:1px solid #ead8b7!important;
+  border-radius:22px!important;background:#fffdf8!important;color:#790b25!important;
+  font:600 13px Arial,sans-serif!important;
+}
+.home-about-strip .about-signoff {
+  margin:0!important;color:#790b25!important;
+  font:italic bold 18px Georgia,serif!important;
+}
+.home-about-strip .btn {
+  margin:2px 0 0!important;padding:12px 24px!important;
+  border:1px solid #d4a64b!important;border-radius:25px!important;
+}
+@media(max-width:760px) {
+  .home-about-strip {gap:11px!important;margin:14px auto!important;padding:22px 15px!important;border-radius:15px!important}
+  .home-about-strip h3 {font-size:25px!important}
+  .home-about-strip .about-description {font-size:14px!important;line-height:1.7!important}
+  .home-about-strip .about-highlights {gap:7px!important}
+  .home-about-strip .about-highlights span {font-size:11px!important;padding:7px 10px!important}
+  .home-about-strip .about-signoff {font-size:16px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1347,7 +1403,13 @@ header nav a,header nav button{
 <a class="home-category" href="app/index.html?collection=tops"><img src="images/category-tops.webp" alt="Tops"><span>Tops →</span></a>
 <a class="home-category" href="app/index.html?collection=nighties"><img src="images/category-nightwear.webp" alt="Nightwear"><span>Nightwear →</span></a>
 </div></div>
-<div class="home-about-strip"><h3>About Anaghaa Sri Fashions</h3><p>At Anaghaa Sri Fashions, we bring together selected fashion and everyday comfort. Explore our sarees, dresses, tops and nighties, and contact us for the latest designs and availability.</p><a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire." target="_blank" rel="noopener">WhatsApp Enquiries</a></div>
+<div class="home-about-strip">
+  <div class="about-heading"><span class="about-kicker">OUR STORY • YOUR STYLE</span><h3>About Anaghaa Sri Fashions</h3><p class="about-lead">Everyday comfort. Beautiful designs. Style for every occasion.</p></div>
+  <p class="about-description">At Anaghaa Sri Fashions, we believe fashion should make you feel confident, comfortable and beautiful. Discover a thoughtfully selected range of sarees — from cotton and georgette to digital prints, synthetic, tissue and more — along with lovely dresses, stylish tops and comfortable nightwear. From easy everyday looks to special-occasion favourites, explore designs and sizes chosen with care and offered at value-conscious prices.</p>
+  <div class="about-highlights"><span>✦ Sarees for every occasion</span><span>✦ Dresses in comfortable styles</span><span>✦ Tops &amp; nightwear you’ll love</span><span>✦ Friendly personal enquiries</span></div>
+  <p class="about-signoff">Bring Out the Beauty on You</p>
+  <a class="btn" href="https://wa.me/919059625932?text=Hello%20Anaghaa%20Sri%20Fashions%2C%20I%20would%20like%20to%20enquire." target="_blank" rel="noopener">Chat with Us on WhatsApp</a>
+</div>
 </section>
 <div class="perks"><span>✦ Selected Collections</span><span>✦ Designs for Every Occasion</span><span>✦ Friendly WhatsApp Enquiries</span></div>
 <div class="gallery-wrap"><section id="images">
