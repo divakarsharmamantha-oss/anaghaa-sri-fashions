@@ -614,6 +614,9 @@ header nav a,header nav button{font:bold clamp(11px,1.02vw,16px) Georgia!importa
 /* Single-page navigation: show only the selected destination */
 .site-page-hidden{display:none!important}
 
+/* Ensure the Home hero can be hidden even against its responsive display:grid!important rules. */
+html body main > section#home.hero.site-page-hidden{display:none!important}
+
 /* Mobile header navigation: keep every destination visible and readable */
 @media(max-width:700px){
   header{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px 4%!important;min-height:0!important;text-align:left!important}
