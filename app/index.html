@@ -158,6 +158,7 @@ document.getElementById("showWishlist").addEventListener("click",()=>{setAppTab(
 document.getElementById("backToCollections").addEventListener("click",()=>{sessionStorage.removeItem("asfSelectedCollection");selectedCategory="all";wishlistOnly=false;currentPage=1;setAppTab("home");document.querySelectorAll(".bottom-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab==="home"));renderProducts();window.scrollTo({top:0,behavior:"smooth"});});
 function updateTabCounts(){const wc=document.getElementById("tabWishCount"),cc=document.getElementById("tabCartCount");if(wc)wc.textContent=wishlist.length;if(cc)cc.textContent=cart.reduce((n,x)=>n+x.qty,0);}
 function setAppTab(tab){
+try{localStorage.setItem("asfActiveTab",tab);}catch(e){}
 const hero=document.querySelector(".hero"),shortcuts=document.querySelector(".collection-shortcuts"),productsSection=document.getElementById("products"),productCount=document.getElementById("count"),productGrid=document.getElementById("grid"),pagination=document.getElementById("pagination"),cartSection=document.getElementById("cart"),contactSection=document.querySelector(".contact");
 [hero,shortcuts,productsSection,productCount,productGrid,pagination,cartSection,contactSection].forEach(el=>{if(el)el.classList.add("app-tab-hidden");});
 if(tab==="home"){hero.classList.remove("app-tab-hidden");shortcuts.classList.remove("app-tab-hidden");}
@@ -168,7 +169,7 @@ renderProducts();
 if(tab==="cart")cartSection.classList.remove("app-tab-hidden");
 if(tab==="contact")contactSection.classList.remove("app-tab-hidden");
 }
-const urlCollection=new URLSearchParams(window.location.search).get("collection");const validCollections=["sarees","dresses","tops","nighties"];const savedCollection=sessionStorage.getItem("asfSelectedCollection");const initialCollection=validCollections.includes(urlCollection)?urlCollection:savedCollection;if(initialCollection){selectedCategory=initialCollection;setAppTab("designs");document.querySelectorAll(".bottom-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab==="designs"));}else{setAppTab("home");}
+const urlCollection=new URLSearchParams(window.location.search).get("collection");const validCollections=["sarees","dresses","tops","nighties"];const savedCollection=sessionStorage.getItem("asfSelectedCollection");let savedTab="home";try{savedTab=localStorage.getItem("asfActiveTab")||"home";}catch(e){}const validTabs=["home","designs","wishlist","cart","contact"];const initialTab=validCollections.includes(urlCollection)||savedCollection?"designs":(validTabs.includes(savedTab)?savedTab:"home");if(initialTab==="designs"){const chosen=validCollections.includes(urlCollection)?urlCollection:savedCollection;if(chosen)selectedCategory=chosen;wishlistOnly=false;}else if(initialTab==="wishlist"){selectedCategory="all";wishlistOnly=true;}else{selectedCategory="all";wishlistOnly=false;}setAppTab(initialTab);document.querySelectorAll(".bottom-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===initialTab));if(initialTab==="wishlist"){document.getElementById("showWishlist").classList.add("active");document.getElementById("allDesigns").classList.remove("active");}
 const anchorTabButtons=document.querySelectorAll(".bottom-tabs button");
 const tabButtons=anchorTabButtons;
 tabButtons.forEach(btn=>btn.addEventListener("click",()=>{
