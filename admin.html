@@ -34,14 +34,14 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <h2>Add a new design</h2>
 <form id="productForm">
 <div class="grid">
-<div><label>Design code *</label><input id="designCode" required placeholder="e.g. ASF-192"></div>
+<div><label>Design code *</label><input id="designCode" required readonly aria-readonly="true" placeholder="Generating next code…"><p class="note">Generated automatically from the highest existing ASF design number.</p></div>
 <div><label>Product name *</label><input id="name" required placeholder="e.g. Printed cotton saree"></div>
 <div><label>Category *</label><select id="category" required><option value="">Choose category</option><option>Sarees</option><option>Dresses</option><option>Tops</option><option>Nighties</option></select></div>
 <div><label>Collection / Subcategory *</label><select id="subcategory" required disabled><option value="">Choose a category first</option></select></div>
 <div id="sizesField"><label>Available sizes (select one or more)</label><select id="sizes" multiple size="4" disabled></select><p class="note">On a phone, tap each available size to select it. Use Ctrl on a computer to select multiple sizes.</p></div>
 <div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
 <div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
-<div><label>Discount (%)</label><input id="discount" type="number" min="0" max="100" step="0.01"></div>
+<div><label>Discount (%) — calculated automatically</label><input id="discount" type="text" readonly aria-readonly="true" placeholder="Enter regular and sale prices"></div>
 </div>
 <label>Description</label><textarea id="description" placeholder="Fabric, design details, fit and other information"></textarea>
 <label>Product photos *</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
@@ -75,7 +75,7 @@ function refreshCategoryFields(){
  else{sizes.disabled=true;$("sizesField").classList.add("hidden");}
 }
 $("category").addEventListener("change",refreshCategoryFields);
-function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
+async function setNextDesignCode(){const field=$("designCode");field.value="Loading…";const {data,error}=await db.from("products").select("design_code");if(error){field.value="";message("status","Could not generate the next design code: "+error.message,true);return;}let highest=0;for(const row of (data||[])){const match=String(row.design_code||"").match(/^ASF-(\\d+)$/i);if(match)highest=Math.max(highest,Number(match[1]));}field.value="ASF-"+String(highest+1).padStart(3,"0");}\nfunction updateDiscount(){const regular=Number($("price").value),sale=Number($("salePrice").value);const field=$("discount");if($("price").value===""||$("salePrice").value===""){field.value="";return;}if(!Number.isFinite(regular)||!Number.isFinite(sale)||regular<=0||sale<0||sale>regular){field.value="";return;}field.value=(((regular-sale)/regular)*100).toFixed(2).replace(/\\.00$/,"")+"%";}\n$("price").addEventListener("input",updateDiscount);$("salePrice").addEventListener("input",updateDiscount);\nfunction message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
 function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
 async function showSession(session){
@@ -88,16 +88,16 @@ $("logout").addEventListener("click",async()=>{await db.auth.signOut();await sho
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Uploading product photos…");
  try{
-  const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");
+  const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");if(!$("designCode").value.trim())await setNextDesignCode();
   const files=[...$("photos").files];if(!files.length)throw new Error("Please select at least one product photo.");
   for(const f of files){if(f.size>5*1024*1024)throw new Error(f.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
   const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
   const urls=[];
   for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const sizes=[...$("sizes").selectedOptions].map(x=>x.value);
-  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0};
+  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0};
   const {error}=await db.from("products").insert(row);if(error)throw error;
-  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();await loadProducts();
+  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();updateDiscount();await loadProducts();await setNextDesignCode();
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
  finally{btn.disabled=false;btn.textContent="Upload & publish product";}
 });
