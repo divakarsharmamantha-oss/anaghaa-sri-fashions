@@ -837,6 +837,39 @@ header nav a,header nav button{
   }
 }
 
+
+/* Compact phone navigation: keep all seven tabs visible on one line */
+@media(max-width:430px){
+  header nav{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    justify-content:space-between!important;
+    align-items:center!important;
+    gap:1px!important;
+    width:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:hidden!important;
+    padding:7px 0 8px!important;
+    white-space:nowrap!important;
+  }
+  header nav a,header nav button{
+    display:inline-flex!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    width:auto!important;
+    max-width:none!important;
+    min-height:32px!important;
+    padding:6px 3px!important;
+    margin:0!important;
+    font:700 clamp(8px,2.45vw,10px) Georgia!important;
+    letter-spacing:-.15px!important;
+    white-space:nowrap!important;
+  }
+  header nav a[data-tab="home"]{min-width:0!important}
+  header nav #navWishlist{padding-left:2px!important;padding-right:2px!important}
+  header nav #navCartCount,header nav #navWishCount{margin-left:2px!important}
+}
+
 </style>
 </head>
 <body>
