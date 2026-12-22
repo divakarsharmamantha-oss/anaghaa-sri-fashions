@@ -83,6 +83,7 @@ $("category").addEventListener("change",refreshCategoryFields);
 async function setNextDesignCode(){const field=$("designCode");field.value="Loading…";const {data,error}=await db.from("products").select("design_code");if(error){field.value="";message("status","Could not generate the next design code: "+error.message,true);return;}let highest=0;for(const row of (data||[])){const match=String(row.design_code||"").match(/^ASF-(\d+)$/i);if(match)highest=Math.max(highest,Number(match[1]));}field.value="ASF-"+String(highest+1).padStart(3,"0");}
 function updateDiscount(){const regular=Number($("price").value),sale=Number($("salePrice").value);const field=$("discount");if($("price").value===""||$("salePrice").value===""){field.value="";return;}if(!Number.isFinite(regular)||!Number.isFinite(sale)||regular<=0||sale<0||sale>regular){field.value="";return;}field.value=(((regular-sale)/regular)*100).toFixed(2).replace(/\.00$/,"")+"%";}
 $("price").addEventListener("input",updateDiscount);$("salePrice").addEventListener("input",updateDiscount);
+let productSubmitting=false;
 function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
 function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
@@ -94,9 +95,10 @@ async function showSession(session){
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginStatus","Signing in…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginStatus",error.message,true);return;}await showSession(data.session);});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
 $("productForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Uploading product photos…");
+ e.preventDefault();if(productSubmitting)return;productSubmitting=true;const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Checking design code…");
  try{
   const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");if(!$("designCode").value.trim())await setNextDesignCode();
+  const designCode=$("designCode").value.trim();const {data:existing,error:checkError}=await db.from("products").select("id").eq("design_code",designCode).limit(1);if(checkError)throw checkError;if(existing&&existing.length)throw new Error("Design code "+designCode+" already exists. The product was not uploaded again. Please refresh to generate the next code.");
   const files=[...$("photos").files];if(!files.length)throw new Error("Please select at least one product photo.");
   for(const f of files){if(f.size>5*1024*1024)throw new Error(f.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
   const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
@@ -107,7 +109,7 @@ $("productForm").addEventListener("submit",async e=>{
   const {error}=await db.from("products").insert(row);if(error)throw error;
   message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();$("name").value="";$("name").dataset.userEdited="";updateDiscount();await loadProducts();await setNextDesignCode();
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
- finally{btn.disabled=false;btn.textContent="Upload & publish product";}
+ finally{productSubmitting=false;btn.disabled=false;btn.textContent="Upload & publish product";}
 });
 $("clearForm").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
 refreshCategoryFields();
