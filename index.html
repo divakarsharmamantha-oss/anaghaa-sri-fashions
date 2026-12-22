@@ -1293,6 +1293,41 @@ header nav a,header nav button{
   }
 }
 
+
+/* Wider brand treatment: use the available header width more confidently */
+@media screen and (max-width:1200px) {
+  body > header {
+    grid-template-columns:72px minmax(0,1fr)!important;
+    column-gap:12px!important;
+    padding-left:16px!important;
+    padding-right:16px!important;
+  }
+  body > header > img.logo {
+    width:68px!important;
+    height:68px!important;
+    max-width:68px!important;
+  }
+  body > header > .brand {
+    width:100%!important;
+    min-width:0!important;
+    padding-right:8px!important;
+  }
+  body > header > .brand h1 {
+    display:block!important;
+    width:100%!important;
+    font-size:clamp(26px,4.5vw,42px)!important;
+    line-height:1.04!important;
+    letter-spacing:.1px!important;
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+  }
+  body > header > .brand .tag {
+    font-size:clamp(14px,2.1vw,20px)!important;
+    line-height:1.2!important;
+    margin-top:5px!important;
+  }
+}
+
 </style>
 </head>
 <body>
