@@ -980,6 +980,95 @@ header nav a,header nav button{
   }
 }
 
+
+/* Homepage refresh: match the approved wide reference layout */
+@media (min-width: 701px) {
+  body > .topbar { display:none!important; }
+  body > header {
+    display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+    gap:16px!important; padding:10px 3.2%!important; min-height:84px!important;
+    background:#fffdf9!important;
+  }
+  body > header .logo { width:74px!important; height:74px!important; flex:0 0 74px!important; }
+  body > header .brand { flex:0 0 auto!important; min-width:285px!important; }
+  body > header .brand h1 { font-size:clamp(25px,2.5vw,36px)!important; line-height:1.05!important; white-space:nowrap!important; }
+  body > header .tag { font-size:clamp(14px,1.35vw,18px)!important; }
+  body > header nav {
+    flex:1 1 auto!important; min-width:0!important; margin-left:auto!important;
+    display:flex!important; flex-wrap:nowrap!important; justify-content:flex-end!important;
+    gap:clamp(2px,.55vw,10px)!important; overflow:visible!important; white-space:nowrap!important;
+  }
+  body > header nav a { flex:0 0 auto!important; padding:9px clamp(5px,.65vw,12px)!important; font-size:clamp(12px,1.05vw,16px)!important; white-space:nowrap!important; }
+  html body main > section#home.hero {
+    width:100%!important; max-width:1480px!important; min-height:0!important;
+    margin:0 auto!important; padding:28px 4.2% 22px!important;
+    display:grid!important; grid-template-columns:minmax(0, .82fr) minmax(0,1.18fr)!important;
+    grid-template-rows:auto auto auto!important; grid-template-areas:"copy visual" "collections collections" "about about"!important;
+    column-gap:clamp(20px,3vw,48px)!important; row-gap:22px!important;
+    align-items:center!important; background:linear-gradient(110deg,#fff9ed 0%,#fff6e8 54%,#f8e7d4 100%)!important;
+  }
+  html body main > section#home.hero > .hero-copy {
+    grid-area:copy!important; grid-column:1!important; grid-row:1!important;
+    padding:10px 0!important; margin:0!important; width:100%!important;
+    text-align:left!important; max-width:620px!important;
+  }
+  html body main > section#home.hero .eyebrow {
+    display:inline-block!important; border:1.5px solid #d89b22!important;
+    border-radius:28px!important; padding:8px 15px!important; letter-spacing:1px!important;
+    color:#790b25!important; font-size:clamp(11px,1vw,15px)!important;
+    background:#fffaf2!important;
+  }
+  html body main > section#home.hero .hero-copy h2 {
+    margin:16px 0 14px!important; font:700 clamp(44px,4.6vw,72px)/.98 Georgia,serif!important;
+    color:#790b25!important; letter-spacing:-1.4px!important;
+  }
+  html body main > section#home.hero .hero-copy p {
+    margin:0!important; max-width:570px!important; font:clamp(16px,1.35vw,20px)/1.48 Georgia,serif!important;
+    color:#49332c!important;
+  }
+  html body main > section#home.hero .hero-actions { display:flex!important; flex-wrap:wrap!important; gap:14px!important; margin-top:20px!important; }
+  html body main > section#home.hero .hero-actions .btn {
+    display:inline-flex!important; align-items:center!important; justify-content:center!important;
+    min-height:50px!important; margin:0!important; padding:11px 22px!important;
+    border-radius:17px!important; font:700 clamp(15px,1.2vw,18px) Georgia,serif!important;
+  }
+  html body main > section#home.hero .hero-actions .btn.light { background:#fffaf2!important; border:1.5px solid #d89b22!important; }
+  html body main > section#home.hero > .hero-visual {
+    grid-area:visual!important; grid-column:2!important; grid-row:1!important;
+    height:clamp(340px,29vw,450px)!important; min-height:340px!important;
+    width:100%!important; margin:0!important; position:relative!important;
+    overflow:hidden!important; border-radius:48% 20px 20px 0!important;
+    border-left:5px solid #d99b19!important; isolation:isolate!important;
+  }
+  html body main > section#home.hero > .hero-visual:before { display:none!important; content:none!important; }
+  html body main > section#home.hero > .hero-visual img {
+    display:block!important; width:100%!important; height:100%!important;
+    object-fit:cover!important; object-position:center 24%!important; transform:none!important;
+  }
+  html body main > section#home.hero .hero-visual-caption {
+    right:0!important; bottom:0!important; max-width:43%!important;
+    padding:22px 18px!important; border-radius:18px 0 0 0!important;
+    background:linear-gradient(120deg,rgba(64,28,0,.78),rgba(88,42,0,.92))!important;
+    color:#fffaf0!important; font:italic 700 clamp(22px,2.2vw,34px)/1.18 Georgia,serif!important;
+    text-align:center!important;
+  }
+  html body main > section#home.hero > .home-collections,
+  html body main > section#home.hero > .home-about-strip { grid-column:1/-1!important; width:100%!important; }
+}
+@media (max-width:700px) {
+  html body main > section#home.hero { display:flex!important; flex-direction:column!important; gap:18px!important; padding:28px 5% 22px!important; text-align:left!important; }
+  html body main > section#home.hero > .hero-copy { width:100%!important; padding:0!important; }
+  html body main > section#home.hero .eyebrow { letter-spacing:1px!important; font-size:11px!important; }
+  html body main > section#home.hero .hero-copy h2 { font-size:clamp(39px,10vw,54px)!important; line-height:1!important; }
+  html body main > section#home.hero .hero-copy p { font-size:16px!important; line-height:1.55!important; }
+  html body main > section#home.hero .hero-actions { display:flex!important; flex-wrap:wrap!important; gap:9px!important; margin-top:16px!important; }
+  html body main > section#home.hero .hero-actions .btn { margin:0!important; padding:11px 15px!important; border-radius:13px!important; }
+  html body main > section#home.hero > .hero-visual { width:100%!important; height:clamp(260px,70vw,390px)!important; min-height:0!important; border-radius:42% 16px 16px 0!important; border-left:4px solid #d99b19!important; }
+  html body main > section#home.hero > .hero-visual:before { display:none!important; content:none!important; }
+  html body main > section#home.hero > .hero-visual img { width:100%!important; height:100%!important; object-fit:cover!important; object-position:center 22%!important; transform:none!important; }
+  html body main > section#home.hero .hero-visual-caption { right:0!important; bottom:0!important; padding:12px!important; font-size:clamp(18px,5vw,25px)!important; }
+}
+
 </style>
 </head>
 <body>
@@ -991,8 +1080,8 @@ header nav a,header nav button{
 </header>
 <main>
 <section class="hero" id="home">
-<div class="hero-copy"><div class="eyebrow">Fashion • Comfort • Everyday elegance</div><h2>Find Your<br>Beautiful Style</h2><p>Discover lovely sarees and comfortable dress collections at Anaghaa Sri Fashions. Browse our designs and message us for availability and prices.</p></div>
-<div class="hero-visual"><img src="images/anaghaa-home-hero-hq.jpg" alt="Anaghaa, the face of Anaghaa Sri Fashions"><div class="hero-visual-caption">Your Style,<br>Our Passion ♡</div></div>
+<div class="hero-copy"><div class="eyebrow">Fashion • Comfort • Everyday elegance</div><h2>Find Your<br>Beautiful Style</h2><p>Discover lovely sarees and comfortable dress collections at Anaghaa Sri Fashions. Browse our designs and message us for availability and prices.</p><div class="hero-actions"><a class="btn" href="#images">Explore Collections <span aria-hidden="true">→</span></a><a class="btn light" href="#contact">Contact Us</a></div></div>
+<div class="hero-visual"><img src="images/anaghaa-home-hero-hq.jpg" alt="Anaghaa in traditional festive attire, representing Anaghaa Sri Fashions"><div class="hero-visual-caption">Your Style,<br>Our Passion ♡</div></div>
 <div class="home-collections"><div class="home-section-heading"><span></span><h3>Shop by Collection</h3><span></span></div><div class="home-category-grid">
 <a class="home-category" href="app/index.html?collection=sarees"><img src="images/category-sarees.webp" alt="Sarees"><span>Sarees →</span></a>
 <a class="home-category" href="app/index.html?collection=dresses"><img src="images/category-dresses.webp" alt="Dresses"><span>Dresses →</span></a>
