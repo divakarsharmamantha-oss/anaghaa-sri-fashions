@@ -747,6 +747,96 @@ header nav a[data-tab="home"]{min-width:78px!important}
   header nav a[data-tab="home"]{min-width:66px!important}
 }
 
+
+/* Final header refinement: left-aligned logo, larger brand, single-line scrollable navigation */
+header{
+  grid-template-columns:auto minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  justify-content:stretch!important;
+  column-gap:18px!important;
+  row-gap:8px!important;
+  padding:14px clamp(18px,4.5vw,64px) 9px!important;
+}
+header .logo{
+  grid-column:1!important;grid-row:1!important;
+  justify-self:start!important;
+  width:94px!important;height:86px!important;
+  padding:0 16px 0 0!important;
+  margin:0!important;
+  border-right:1.5px solid #d5a72c!important;
+}
+header .brand{
+  grid-column:2!important;grid-row:1!important;
+  justify-self:start!important;
+  text-align:left!important;
+  width:100%!important;
+}
+header .brand h1{
+  font-size:clamp(27px,3.3vw,44px)!important;
+  line-height:1.08!important;
+  white-space:nowrap!important;
+  letter-spacing:.2px!important;
+}
+header .tag{font-size:clamp(14px,1.55vw,19px)!important}
+header nav{
+  grid-column:1/-1!important;grid-row:2!important;
+  flex-wrap:nowrap!important;
+  justify-content:center!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  white-space:nowrap!important;
+  scrollbar-width:thin!important;
+  -webkit-overflow-scrolling:touch!important;
+  gap:clamp(5px,1.1vw,16px)!important;
+}
+header nav a,header nav button{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+@media(max-width:700px){
+  header{
+    grid-template-columns:70px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    column-gap:12px!important;
+    row-gap:8px!important;
+    padding:10px 4% 7px!important;
+  }
+  header .logo{
+    grid-column:1!important;grid-row:1!important;
+    width:66px!important;height:66px!important;
+    padding:0!important;margin:0!important;border:0!important;
+  }
+  header .brand{
+    grid-column:2!important;grid-row:1!important;
+    min-width:0!important;width:100%!important;
+  }
+  header .brand h1{
+    font-size:clamp(21px,5.8vw,29px)!important;
+    white-space:normal!important;
+    line-height:1.08!important;
+  }
+  header .tag{font-size:clamp(12px,3.4vw,15px)!important}
+  header nav{
+    grid-column:1/-1!important;grid-row:2!important;
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    width:100%!important;max-width:100%!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    white-space:nowrap!important;
+    gap:5px!important;
+    padding:7px 2px 8px!important;
+  }
+  header nav a,header nav button{
+    flex:0 0 auto!important;
+    min-height:35px!important;
+    padding:8px 10px!important;
+    font-size:12px!important;
+  }
+}
+
 </style>
 </head>
 <body>
