@@ -91,7 +91,7 @@ function isAdmin(session){return !!(session&&session.user&&session.user.app_meta
 async function showSession(session){
  if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
  if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
- $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();
+ $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();await setNextDesignCode();
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginStatus","Signing in…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginStatus",error.message,true);return;}await showSession(data.session);});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
