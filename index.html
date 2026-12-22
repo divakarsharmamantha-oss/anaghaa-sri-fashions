@@ -870,6 +870,63 @@ header nav a,header nav button{
   header nav #navCartCount,header nav #navWishCount{margin-left:2px!important}
 }
 
+
+/* Seven equal-width mobile navigation slots; abbreviated labels keep every tab visible */
+.nav-short{display:none!important}
+@media(max-width:700px){
+  header nav{
+    display:grid!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    grid-auto-flow:column!important;
+    justify-content:stretch!important;
+    align-items:center!important;
+    gap:1px!important;
+    overflow:hidden!important;
+    width:100%!important;
+    padding:7px 0 8px!important;
+    white-space:nowrap!important;
+  }
+  header nav a,header nav a[data-tab],header nav a.shop-link,header nav #navWishlist{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:initial!important;
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-height:36px!important;
+    padding:5px 1px!important;
+    margin:0!important;
+    border-radius:10px!important;
+    font:700 clamp(7px,2.15vw,9px) Georgia!important;
+    line-height:1.12!important;
+    letter-spacing:-.25px!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  header nav .nav-full{display:none!important}
+  header nav .nav-short{display:inline!important;font:inherit!important}
+  header nav #navCartCount,header nav #navWishCount{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:12px!important;
+    height:12px!important;
+    padding:0 3px!important;
+    margin:1px 0 0!important;
+    border-radius:8px!important;
+    background:#f2dfb7!important;
+    color:#790b25!important;
+    font:700 8px Arial,sans-serif!important;
+  }
+}
+@media(max-width:360px){
+  header nav a,header nav a[data-tab],header nav a.shop-link,header nav #navWishlist{
+    font-size:7px!important;padding-left:0!important;padding-right:0!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -877,7 +934,7 @@ header nav a,header nav button{
 <header>
 <img class="logo" src="images/1000046828(3).webp" alt="Anaghaa Sri Fashions logo">
 <div class="brand"><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div>
-<nav aria-label="Main navigation"><a href="#home" data-tab="home" class="active">Home</a><a href="#images" data-tab="images">Collections &amp; Catalog</a><a href="#shipping" data-tab="shipping">Shipping</a><a href="#contact" data-tab="contact">Contact Us</a><a href="app/" class="shop-link">Shop &amp; Order</a><a href="#cartPanel" data-tab="cart">🛒 Cart <span id="navCartCount">0</span></a><a href="#images" id="navWishlist">♡ Wishlist <span id="navWishCount">0</span></a></nav>
+<nav aria-label="Main navigation"><a href="#home" data-tab="home" class="active"><span class="nav-full">Home</span><span class="nav-short">Home</span></a><a href="#images" data-tab="images"><span class="nav-full">Collections &amp; Catalog</span><span class="nav-short">Collections</span></a><a href="#shipping" data-tab="shipping"><span class="nav-full">Shipping</span><span class="nav-short">Shipping</span></a><a href="#contact" data-tab="contact"><span class="nav-full">Contact Us</span><span class="nav-short">Contact</span></a><a href="app/" class="shop-link"><span class="nav-full">Shop &amp; Order</span><span class="nav-short">Shop</span></a><a href="#cartPanel" data-tab="cart"><span class="nav-full">🛒 Cart</span><span class="nav-short">🛒 Cart</span> <span id="navCartCount">0</span></a><a href="#images" id="navWishlist"><span class="nav-full">♡ Wishlist</span><span class="nav-short">♡ Wish</span> <span id="navWishCount">0</span></a></nav>
 </header>
 <main>
 <section class="hero" id="home">
