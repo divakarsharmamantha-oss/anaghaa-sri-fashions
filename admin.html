@@ -46,7 +46,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <label>Description</label><textarea id="description" placeholder="Fabric, design details, fit and other information"></textarea>
 <label>Product photos *</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
 <p class="note">JPG, PNG or WebP. Upload a few clear photos per design. The current bucket limit is 5 MB per file.</p>
-<div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="reset" class="btn light" type="reset">Clear form</button></div>
+<div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
 </form>
 </div>
 <div class="panel"><h2>Recently added products</h2><div id="products"><p class="note">Loading products…</p></div></div>
@@ -109,7 +109,7 @@ $("productForm").addEventListener("submit",async e=>{
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
  finally{btn.disabled=false;btn.textContent="Upload & publish product";}
 });
-$("reset").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
+$("clearForm").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
 refreshCategoryFields();
 async function loadProducts(){const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,price,sale_price,image_urls,is_active").order("created_at",{ascending:false}).limit(12);if(error){box.textContent=error.message;return;}if(!data.length){box.innerHTML="<p class='note'>No products added yet.</p>";return;}box.innerHTML="";for(const p of data){const item=document.createElement("div");item.className="product";const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name;const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.design_code+" · "+p.name;const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active?"Active":"Hidden"].filter(Boolean).join(" · ");info.append(title,detail);item.append(img,info);box.append(item);}}
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
