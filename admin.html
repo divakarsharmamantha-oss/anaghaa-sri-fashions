@@ -30,8 +30,9 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <section id="adminPanel" class="hidden">
+<div id="status" class="status hidden" role="status" aria-live="polite"></div>
 <nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button></nav>
-<div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span><div id="status" class="status hidden" role="status"></div></div>
+<div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
 <div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
 <form id="productForm">
@@ -269,7 +270,7 @@ async function addSalesPayment(order){
  const method=prompt("Payment method: cash, upi, bank_transfer, other","upi");if(method===null)return;const normalized=method.trim().toLowerCase();if(!["cash","upi","bank_transfer","other"].includes(normalized)){alert("Use cash, upi, bank_transfer or other.");return;}
  const reference=prompt("Payment reference (optional):","");if(reference===null)return;
  const {error}=await db.from("sales_payments").insert({order_id:order.id,amount,method:normalized,reference:reference.trim()||null});
- if(error){message("status","Payment not saved: "+error.message,true);return;}message("status","Payment added to order #"+order.order_number+".");await loadSalesDashboard();
+ if(error){message("status","Payment not saved: "+error.message,true);return;}const balance=Math.max(0,Number(order.total_amount||0)-Number(order.amount_paid||0)-amount);message("status","✓ Payment recorded for INV-"+String(order.order_number).padStart(5,"0")+". Received ₹"+amount.toFixed(2)+". Remaining balance ₹"+balance.toFixed(2)+".");await loadSalesDashboard();
 }
 $("salesForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
@@ -288,7 +289,7 @@ $("salesForm").addEventListener("submit",async e=>{
   if(paid>0){const {error:paymentError}=await db.from("sales_payments").insert({order_id:order.id,amount:paid,method:$("saleMethod").value,reference:$("saleNotes").value.trim()||null});if(paymentError){await db.from("sales_orders").delete().eq("id",order.id);throw paymentError;}}
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
   if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
-  message("status","Sale #"+order.order_number+" saved. Stock has been reduced.");
+  const remaining=Number(product.stock_quantity||0)-qty;const invoice="INV-"+String(order.order_number).padStart(5,"0");let notice="✓ Order "+invoice+" recorded successfully. "+product.design_code+" stock updated: "+remaining+" piece(s) remaining.";if(remaining===0)notice+=" This design is now SOLD OUT and will be hidden from the customer shop.";else if(remaining<=2)notice+=" LOW STOCK warning.";if(paid<qty*(price-discount))notice+=" Outstanding customer balance: ₹"+(qty*(price-discount)-paid).toFixed(2)+".";message("status",notice);
   $("salesForm").reset();$("saleBillingDate").value=localBillingDate();$("saleQty").value="1";$("saleDiscount").value="0";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
@@ -298,7 +299,7 @@ $("saveStock").addEventListener("click",async()=>{
  if(!product){alert("Choose a design.");return;}if(!Number.isInteger(qty)||qty<0){alert("Enter a whole number zero or greater.");return;}
  const {error}=await db.rpc("set_product_opening_stock",{p_product_id:product.id,p_quantity:qty});
  if(error){message("status","Could not save opening stock: "+error.message,true);return;}
- message("status","Opening stock saved for "+product.design_code+".");await loadProducts();await loadSalesProducts();
+ message("status","✓ Opening stock updated successfully for "+product.design_code+". Available quantity: "+qty+"."+(qty===0?" This design is marked sold out.":qty<=2?" LOW STOCK warning.":""));await loadProducts();await loadSalesProducts();
 });
 
 $("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
