@@ -224,7 +224,7 @@ async function loadSalesDashboard(){
   db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at").order("created_at",{ascending:false}).limit(100),
   db.from("sales_payments").select("amount")
  ]);
- if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}
+ if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}if(paymentsResult.error){$("salesOrders").textContent="Could not load payment history: "+paymentsResult.error.message;return;}
  const orders=ordersResult.data||[],payments=paymentsResult.data||[];
  const received=payments.reduce((s,p)=>s+Number(p.amount||0),0);
  const due=orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
@@ -302,9 +302,13 @@ function renderProductList(){
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
- const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- cachedProducts=data||[];renderInventory(cachedProducts);renderProductList();await loadSalesProducts();await loadSalesDashboard();
+ let result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set").order("created_at",{ascending:false});
+ if(result.error&&/stock_is_set|column .* does not exist/i.test(result.error.message||"")){
+  result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
+  if(!result.error)(result.data||[]).forEach(p=>p.stock_is_set=false);
+ }
+ if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
+ cachedProducts=result.data||[];renderInventory(cachedProducts);renderProductList();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const name=prompt("Product name:",p.name||"");if(name===null)return;
