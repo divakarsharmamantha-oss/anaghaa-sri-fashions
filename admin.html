@@ -69,6 +69,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="grid">
 <div><label>Sale type *</label><select id="saleSource"><option value="direct">Direct / Home Sale</option><option value="whatsapp">WhatsApp Order</option><option value="website">Website Order</option></select></div>
 <div><label>Customer name</label><input id="saleCustomer" placeholder="Customer name"></div>
+<div><label>Billing date *</label><input id="saleBillingDate" type="date" required></div>
 <div><label>Phone number</label><input id="salePhone" inputmode="tel" placeholder="Mobile number"></div>
 <div><label>Product / Design *</label><select id="saleProduct" required><option value="">Loading products…</option></select></div>
 <div><label>Quantity *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
@@ -248,11 +249,13 @@ $("salesForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
  try{
   const product=cachedProducts.find(p=>p.id===$("saleProduct").value);if(!product)throw new Error("Choose a product.");
+  const billingDate=$("saleBillingDate").value;if(!billingDate)throw new Error("Choose the billing date.");
+  const billingTimestamp=new Date(billingDate+"T00:00:00+05:30").toISOString();
   const qty=Number($("saleQty").value),price=Number($("saleUnitPrice").value),paid=Number($("salePaid").value||0);
   if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(paid)||paid<0)throw new Error("Check quantity, selling price and payment amount.");
   if(paid>qty*price)throw new Error("Amount received cannot exceed the sale total.");
   if(!product.stock_is_set)throw new Error("Please enter opening stock for this design before recording a sale.");if(Number(product.stock_quantity||0)<qty)throw new Error("Insufficient stock. Available quantity: "+Number(product.stock_quantity||0));
-  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
+  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",created_at:billingTimestamp,notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
   if(orderError)throw orderError;
   const {error:itemError}=await db.from("sales_order_items").insert({order_id:order.id,product_id:product.id,design_code:product.design_code,product_name:product.name,quantity:qty,unit_price:price});
   if(itemError){await db.from("sales_orders").delete().eq("id",order.id);throw itemError;}
@@ -260,7 +263,7 @@ $("salesForm").addEventListener("submit",async e=>{
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
   if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
   message("status","Sale #"+order.order_number+" saved. Stock has been reduced.");
-  $("salesForm").reset();$("saleQty").value="1";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+  $("salesForm").reset();$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");$("saleQty").value="1";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
@@ -272,6 +275,7 @@ $("saveStock").addEventListener("click",async()=>{
  message("status","Opening stock saved for "+product.design_code+".");await loadProducts();await loadSalesProducts();
 });
 
+$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
 let cachedProducts=[];
 function renderInventory(data){
  const total=data.length,active=data.filter(p=>p.is_active!==false).length;
