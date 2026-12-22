@@ -215,7 +215,7 @@ $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("U
 
 
 async function loadSalesProducts(){
- const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · Stock: "+(p.stock_quantity??0)}));
+ const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
  for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
 }
 $("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p)$("saleUnitPrice").value=Number(p.sale_price??p.price??0);});
@@ -251,7 +251,7 @@ $("salesForm").addEventListener("submit",async e=>{
   const qty=Number($("saleQty").value),price=Number($("saleUnitPrice").value),paid=Number($("salePaid").value||0);
   if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(paid)||paid<0)throw new Error("Check quantity, selling price and payment amount.");
   if(paid>qty*price)throw new Error("Amount received cannot exceed the sale total.");
-  if(Number(product.stock_quantity||0)<qty)throw new Error("Insufficient stock. Available quantity: "+Number(product.stock_quantity||0));
+  if(!product.stock_is_set)throw new Error("Please enter opening stock for this design before recording a sale.");if(Number(product.stock_quantity||0)<qty)throw new Error("Insufficient stock. Available quantity: "+Number(product.stock_quantity||0));
   const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
   if(orderError)throw orderError;
   const {error:itemError}=await db.from("sales_order_items").insert({order_id:order.id,product_id:product.id,design_code:product.design_code,product_name:product.name,quantity:qty,unit_price:price});
@@ -302,7 +302,7 @@ function renderProductList(){
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
- const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set").order("created_at",{ascending:false});
  if(error){box.textContent=error.message;return;}
  cachedProducts=data||[];renderInventory(cachedProducts);renderProductList();await loadSalesProducts();await loadSalesDashboard();
 }
