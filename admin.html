@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#65091e">
+<title>Admin | Anaghaa Sri Fashions</title>
+<style>
+:root{--wine:#65091e;--dark:#390713;--gold:#c9942e;--cream:#fff8ed;--ink:#382322;--muted:#745e55;--line:#ead7b8}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:var(--dark);color:#fff8ed;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font: bold 22px Georgia,serif}.brand small{display:block;font:italic 12px Arial;color:#e9c77d;margin-top:3px}
+main{max-width:1000px;margin:24px auto;padding:0 16px}.panel{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 25px #3907130b}
+h1,h2{color:var(--wine);font-family:Georgia,serif}h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:0 0 16px}
+label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #d9c8ad;border-radius:9px;padding:12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:0;border-radius:24px;padding:12px 20px;background:var(--wine);color:white;font-weight:700;cursor:pointer}.btn.gold{background:var(--gold);color:#27180d}.btn.light{background:#f7ead5;color:var(--wine)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.note{color:var(--muted);font-size:13px}.status{padding:11px 13px;border-radius:9px;background:#f7ead5;margin:12px 0;white-space:pre-wrap}.hidden{display:none!important}
+.product{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.product img{width:64px;height:76px;object-fit:cover;border-radius:8px}.product strong{display:block;color:var(--wine)}.product small{color:var(--muted)}
+#logout{background:#fff8ed;color:var(--wine)}.pill{display:inline-block;background:#f4e7d1;color:#75450e;border-radius:20px;padding:4px 9px;font-size:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{margin:14px auto}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Anaghaa Sri Fashions<small>Bring Out the Beauty on You · Admin</small></div><button id="logout" class="btn light hidden">Sign out</button></header>
+<main>
+<section id="loginPanel" class="panel">
+<h1>Administrator Login</h1><p class="note">Sign in with the administrator account created in Supabase Authentication.</p>
+<form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button class="btn" type="submit">Sign in</button></div></form>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</section>
+<section id="adminPanel" class="hidden">
+<div class="panel"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span><div id="status" class="status hidden" role="status"></div></div>
+<div class="panel">
+<h2>Add a new design</h2>
+<form id="productForm">
+<div class="grid">
+<div><label>Design code *</label><input id="designCode" required placeholder="e.g. ASF-192"></div>
+<div><label>Product name *</label><input id="name" required placeholder="e.g. Printed cotton saree"></div>
+<div><label>Category *</label><select id="category" required><option value="">Choose category</option><option>Sarees</option><option>Dresses</option><option>Tops</option><option>Nighties</option></select></div>
+<div><label>Collection / Subcategory</label><input id="subcategory" placeholder="e.g. Georgette Sarees"></div>
+<div><label>Sizes (comma separated)</label><input id="sizes" placeholder="M, L, XL, XXL"></div>
+<div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
+<div><label>Discount (%)</label><input id="discount" type="number" min="0" max="100" step="0.01"></div>
+</div>
+<label>Description</label><textarea id="description" placeholder="Fabric, design details, fit and other information"></textarea>
+<label>Product photos *</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+<p class="note">JPG, PNG or WebP. Upload a few clear photos per design. The current bucket limit is 5 MB per file.</p>
+<div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="reset" class="btn light" type="reset">Clear form</button></div>
+</form>
+</div>
+<div class="panel"><h2>Recently added products</h2><div id="products"><p class="note">Loading products…</p></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
+function hide(id){$(id).classList.add("hidden");}
+function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
+async function showSession(session){
+ if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
+ if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
+ $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginStatus","Signing in…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginStatus",error.message,true);return;}await showSession(data.session);});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Uploading product photos…");
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");
+  const files=[...$("photos").files];if(!files.length)throw new Error("Please select at least one product photo.");
+  for(const f of files){if(f.size>5*1024*1024)throw new Error(f.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
+  const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
+  const urls=[];
+  for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  const sizes=$("sizes").value.split(",").map(x=>x.trim()).filter(Boolean);
+  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0};
+  const {error}=await db.from("products").insert(row);if(error)throw error;
+  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();await loadProducts();
+ }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
+ finally{btn.disabled=false;btn.textContent="Upload & publish product";}
+});
+$("reset").addEventListener("click",()=>hide("status"));
+async function loadProducts(){const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";const {data,error}=await db.from("products").select("id,design_code,name,category,subcategory,price,sale_price,image_urls,is_active").order("created_at",{ascending:false}).limit(12);if(error){box.textContent=error.message;return;}if(!data.length){box.innerHTML="<p class='note'>No products added yet.</p>";return;}box.innerHTML="";for(const p of data){const item=document.createElement("div");item.className="product";const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name;const info=document.createElement("div");const title=document.createElement("strong");title.textContent=p.design_code+" · "+p.name;const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active?"Active":"Hidden"].filter(Boolean).join(" · ");info.append(title,detail);item.append(img,info);box.append(item);}}
+db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
+</script>
+</body></html>
