@@ -642,6 +642,111 @@ html body main > section#home.hero.site-page-hidden{display:none!important}
   header nav a,header nav a[data-tab],header nav a.shop-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:0!important;width:auto!important;height:auto!important;max-width:100%!important;padding:8px 10px!important;margin:0!important;border-radius:20px!important;background:transparent!important;color:#790b25!important;font:bold 13px Georgia!important;line-height:1.2!important;white-space:nowrap!important;text-indent:0!important;opacity:1!important;visibility:visible!important}
   header nav a.active{background:#790b25!important;color:#fff!important}
 }
+
+/* Expanded two-tier premium header: centered brand row and spacious full-width navigation */
+header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:18px!important;
+  row-gap:10px!important;
+  width:100%!important;
+  min-height:0!important;
+  padding:15px clamp(24px,5vw,76px) 10px!important;
+  background:linear-gradient(180deg,#fffefa 0%,#fffaf0 100%)!important;
+  border-top:5px solid #790b25!important;
+  border-bottom:1px solid #dfc88f!important;
+  box-shadow:0 4px 18px #4b1a160d!important;
+}
+header .logo{
+  grid-column:2!important;grid-row:1!important;
+  width:82px!important;height:76px!important;
+  padding:0 14px 0 0!important;margin:0!important;
+  border-right:1.5px solid #d5a72c!important;
+  box-sizing:content-box!important;
+}
+header .brand{
+  grid-column:3!important;grid-row:1!important;
+  min-width:0!important;flex:none!important;
+  text-align:left!important;
+}
+header .brand h1{
+  font:bold clamp(25px,2.8vw,38px) Georgia!important;
+  line-height:1.08!important;letter-spacing:.15px!important;
+  white-space:nowrap!important;color:#790b25!important;
+}
+header .tag{
+  margin:5px 0 0!important;
+  font:italic bold clamp(14px,1.35vw,18px) Georgia!important;
+  color:#a87917!important;letter-spacing:.15px!important;
+}
+header nav{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:flex!important;width:100%!important;
+  justify-content:center!important;align-items:center!important;
+  flex-wrap:wrap!important;gap:clamp(8px,1.3vw,20px)!important;
+  margin:0!important;padding:7px 0 2px!important;
+  border-top:1px solid #eee2c8!important;
+  overflow:visible!important;
+}
+header nav a,header nav button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:38px!important;padding:9px 14px!important;
+  border:1px solid transparent!important;border-radius:24px!important;
+  color:#790b25!important;background:transparent!important;
+  font:bold clamp(12px,1vw,15px) Georgia!important;
+  line-height:1.2!important;text-decoration:none!important;
+}
+header nav a:hover,header nav button:hover,
+header nav a.active,header nav a[data-tab="home"].active{
+  background:#790b25!important;color:#fffaf0!important;
+  border-color:#d5a72c!important;box-shadow:0 3px 9px #790b2520!important;
+}
+header nav a[data-tab="home"]{min-width:78px!important}
+@media(max-width:700px){
+  header{
+    grid-template-columns:62px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    column-gap:11px!important;row-gap:9px!important;
+    padding:11px 4% 8px!important;
+    border-top-width:4px!important;
+  }
+  header .logo{
+    grid-column:1!important;grid-row:1!important;
+    width:58px!important;height:58px!important;
+    padding:0!important;margin:0!important;border:0!important;
+  }
+  header .brand{
+    grid-column:2!important;grid-row:1!important;
+    width:100%!important;text-align:left!important;
+  }
+  header .brand h1{
+    white-space:normal!important;
+    font-size:clamp(19px,5vw,25px)!important;
+    line-height:1.08!important;
+  }
+  header .tag{font-size:13px!important;line-height:1.25!important}
+  header nav{
+    grid-column:1/-1!important;grid-row:2!important;
+    display:flex!important;flex-wrap:nowrap!important;
+    justify-content:flex-start!important;align-items:center!important;
+    width:100%!important;gap:6px!important;
+    padding:8px 2px 9px!important;margin:0!important;
+    border-top:1px solid #eadcc5!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    white-space:nowrap!important;
+    scrollbar-width:thin!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  header nav a,header nav button{
+    flex:0 0 auto!important;min-height:36px!important;
+    padding:8px 11px!important;font-size:12px!important;
+  }
+  header nav a[data-tab="home"]{min-width:66px!important}
+}
+
 </style>
 </head>
 <body>
