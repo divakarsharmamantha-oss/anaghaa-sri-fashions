@@ -927,6 +927,59 @@ header nav a,header nav button{
   }
 }
 
+
+/* Tablet-width phones and narrow browser windows: show all seven tabs, not a clipped scrolling strip */
+@media(min-width:701px) and (max-width:1100px){
+  header nav{
+    display:grid!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    grid-auto-flow:column!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:2px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    padding:7px 0 8px!important;
+    margin:0!important;
+    white-space:nowrap!important;
+  }
+  header nav a,header nav a[data-tab],header nav a.shop-link,header nav #navWishlist{
+    display:flex!important;
+    flex-direction:column!important;
+    flex:initial!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-height:36px!important;
+    margin:0!important;
+    padding:5px 2px!important;
+    border-radius:10px!important;
+    font:700 clamp(9px,1.05vw,12px) Georgia!important;
+    line-height:1.12!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  header nav .nav-full{display:none!important}
+  header nav .nav-short{display:inline!important;font:inherit!important}
+  header nav #navCartCount,header nav #navWishCount{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:13px!important;
+    height:13px!important;
+    padding:0 3px!important;
+    margin:1px 0 0!important;
+    border-radius:8px!important;
+    background:#f2dfb7!important;
+    color:#790b25!important;
+    font:700 8px Arial,sans-serif!important;
+  }
+}
+
 </style>
 </head>
 <body>
