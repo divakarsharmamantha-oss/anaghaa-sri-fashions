@@ -74,6 +74,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div><label>Product / Design *</label><select id="saleProduct" required><option value="">Loading products…</option></select></div>
 <div><label>Quantity *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
 <div><label>Selling price per piece (₹) *</label><input id="saleUnitPrice" type="number" min="0" step="0.01" required></div>
+<div><label>Discount per piece (₹)</label><input id="saleDiscount" type="number" min="0" step="0.01" value="0"></div>
 <div><label>Amount received now (₹)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
 <div><label>Payment method</label><select id="saleMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
 </div>
@@ -219,24 +220,49 @@ async function loadSalesProducts(){
  const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
  for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
 }
-$("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p)$("saleUnitPrice").value=Number(p.sale_price??p.price??0);});
+$("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p){$("saleUnitPrice").value=Number(p.sale_price??p.price??0);$("saleDiscount").value="0";}});
 async function loadSalesDashboard(){
  const [ordersResult,paymentsResult]=await Promise.all([
-  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at").order("created_at",{ascending:false}).limit(100),
+  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).limit(100),
   db.from("sales_payments").select("amount")
  ]);
  if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}if(paymentsResult.error){$("salesOrders").textContent="Could not load payment history: "+paymentsResult.error.message;return;}
  const orders=ordersResult.data||[],payments=paymentsResult.data||[];
- const received=payments.reduce((s,p)=>s+Number(p.amount||0),0);
- const due=orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
+ const received=payments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const due=orders.filter(o=>o.status!=="cancelled").reduce((sum,o)=>sum+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
  const today=new Date().toLocaleDateString("en-CA");
- const todayTotal=orders.filter(o=>String(o.created_at||"").slice(0,10)===today&&o.status!=="cancelled").reduce((s,o)=>s+Number(o.total_amount||0),0);
+ const todayTotal=orders.filter(o=>(o.billing_date||String(o.created_at||"").slice(0,10))===today&&o.status!=="cancelled").reduce((sum,o)=>sum+Number(o.total_amount||0),0);
  $("salesToday").textContent="₹"+todayTotal.toFixed(2);$("salesReceived").textContent="₹"+received.toFixed(2);$("salesDue").textContent="₹"+due.toFixed(2);$("salesCount").textContent=orders.filter(o=>o.status!=="cancelled").length;
  const box=$("salesOrders");box.innerHTML="";
  if(!orders.length){box.innerHTML='<p class="note">No orders or sales recorded yet.</p>';return;}
- for(const o of orders){const item=document.createElement("div");item.className="product";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent="#"+o.order_number+" · "+(o.customer_name||"Walk-in customer")+" · "+String(o.source).toUpperCase();const detail=document.createElement("small");detail.textContent=new Date(o.created_at).toLocaleString()+" · "+o.status+" · Total ₹"+Number(o.total_amount).toFixed(2)+" · Paid ₹"+Number(o.amount_paid).toFixed(2)+" · Balance ₹"+Math.max(0,Number(o.total_amount)-Number(o.amount_paid)).toFixed(2);info.append(title,detail);item.append(info);
- if(o.status!=="cancelled"){const pay=document.createElement("button");pay.className="btn light";pay.type="button";pay.textContent="Add payment";pay.addEventListener("click",()=>addSalesPayment(o));item.append(pay);}
- box.append(item);}
+ for(const o of orders){
+  const item=document.createElement("div");item.className="product";
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("strong");title.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.customer_name||"Walk-in customer")+" · "+String(o.source).toUpperCase();
+  const detail=document.createElement("small");detail.textContent=new Date((o.billing_date||String(o.created_at).slice(0,10))+"T00:00:00").toLocaleDateString()+" · "+o.status+" · Total ₹"+Number(o.total_amount).toFixed(2)+" · Paid ₹"+Number(o.amount_paid).toFixed(2)+" · Balance ₹"+Math.max(0,Number(o.total_amount)-Number(o.amount_paid)).toFixed(2);
+  info.append(title,detail);item.append(info);
+  const bill=document.createElement("button");bill.className="btn light";bill.type="button";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));item.append(bill);
+  if(o.status!=="cancelled"){const pay=document.createElement("button");pay.className="btn light";pay.type="button";pay.textContent="Add payment";pay.addEventListener("click",()=>addSalesPayment(o));item.append(pay);}
+  box.append(item);
+ }
+}
+function invoiceEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function printSalesInvoice(order){
+ const [itemsResult,paymentsResult]=await Promise.all([
+  db.from("sales_order_items").select("design_code,product_name,quantity,unit_price,discount_per_unit,line_total").eq("order_id",order.id),
+  db.from("sales_payments").select("amount,method,paid_at,reference").eq("order_id",order.id).order("paid_at",{ascending:true})
+ ]);
+ if(itemsResult.error||paymentsResult.error){message("status","Could not prepare bill: "+(itemsResult.error||paymentsResult.error).message,true);return;}
+ const items=itemsResult.data||[],payments=paymentsResult.data||[];
+ const paid=payments.reduce((sum,p)=>sum+Number(p.amount||0),0),total=Number(order.total_amount||0),balance=Math.max(0,total-paid);
+ const billDate=order.billing_date||String(order.created_at||"").slice(0,10);
+ const rows=items.map((it,i)=>{const discount=Number(it.discount_per_unit||0),net=Number(it.unit_price||0),qty=Number(it.quantity||0),rate=net+discount;return '<tr><td>'+(i+1)+'</td><td><b>'+invoiceEscape(it.design_code)+'</b><br>'+invoiceEscape(it.product_name)+'</td><td>'+qty+'</td><td>₹'+rate.toFixed(2)+'</td><td>₹'+(discount*qty).toFixed(2)+'</td><td>₹'+Number(it.line_total||0).toFixed(2)+'</td></tr>';}).join("");
+ const paymentRows=payments.map(p=>'<tr><td>'+new Date(p.paid_at).toLocaleDateString('en-IN')+'</td><td>'+invoiceEscape(String(p.method||"").replace("_"," ").toUpperCase())+'</td><td>₹'+Number(p.amount).toFixed(2)+'</td></tr>').join("");
+ const w=window.open("","_blank","width=850,height=900");if(!w){message("status","Allow pop-ups to print the invoice.",true);return;}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invoice INV-${String(order.order_number).padStart(5,"0")}</title><style>
+ *{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#342323;margin:0;padding:28px;background:#fff}main{max-width:760px;margin:auto;border:1px solid #ead7b8;padding:28px}header{display:flex;align-items:center;gap:15px;border-bottom:3px solid #65091e;padding-bottom:16px}.mark{width:62px;height:62px;border-radius:50%;background:#65091e;color:#f5d58c;border:3px double #c9942e;display:grid;place-items:center;font:bold 20px Georgia}h1{font:bold 25px Georgia;color:#65091e;margin:0}header p{margin:5px 0 0;color:#755f55}.meta{display:flex;justify-content:space-between;gap:16px;margin:22px 0}.meta div{line-height:1.7}h2{font:bold 17px Georgia;color:#65091e;margin:22px 0 9px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #e5d6c2;padding:9px;text-align:left}th{background:#fff3df;color:#65091e}td:nth-child(1),td:nth-child(3){text-align:center}.totals{margin:16px 0 0 auto;width:min(100%,330px)}.totals div{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #eee}.balance{font-weight:bold;color:#65091e;font-size:17px}.thanks{text-align:center;margin-top:28px;color:#755f55;border-top:1px solid #ead7b8;padding-top:16px}.print{display:block;margin:18px auto;padding:12px 24px;background:#65091e;color:white;border:0;border-radius:24px;font-weight:bold}@media print{body{padding:0}main{border:0;padding:10mm;max-width:none}.print{display:none}}
+ </style></head><body><main><header><div class="mark">ASF</div><div><h1>Anaghaa Sri Fashions</h1><p>Bring Out the Beauty on You</p><p>Pendurthi, Visakhapatnam · WhatsApp: +91 90596 25932</p></div></header><div class="meta"><div><b>Bill To</b><br>${invoiceEscape(order.customer_name||"Walk-in Customer")}<br>${invoiceEscape(order.customer_phone||"")}</div><div><b>INVOICE</b><br>INV-${String(order.order_number).padStart(5,"0")}<br>Billing date: ${new Date(billDate+"T00:00:00").toLocaleDateString("en-IN")}</div></div><h2>Product Details</h2><table><thead><tr><th>#</th><th>Design / Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Grand Total</span><b>₹${total.toFixed(2)}</b></div><div><span>Amount Received</span><span>₹${paid.toFixed(2)}</span></div><div class="balance"><span>Balance Due</span><span>₹${balance.toFixed(2)}</span></div></div><h2>Payment Details</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${paymentRows||'<tr><td colspan="3">No payment received</td></tr>'}</tbody></table><div class="thanks">Thank you for shopping with Anaghaa Sri Fashions!<br>For queries, contact +91 90596 25932.</div><button class="print" onclick="window.print()">Print / Save as PDF</button></main></body></html>`);
+ w.document.close();w.focus();
 }
 async function addSalesPayment(order){
  const amountText=prompt("Additional amount received (₹):");if(amountText===null)return;const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
@@ -251,19 +277,19 @@ $("salesForm").addEventListener("submit",async e=>{
   const product=cachedProducts.find(p=>p.id===$("saleProduct").value);if(!product)throw new Error("Choose a product.");
   const billingDate=$("saleBillingDate").value;if(!billingDate)throw new Error("Choose the billing date.");
   const billingTimestamp=new Date(billingDate+"T00:00:00+05:30").toISOString();
-  const qty=Number($("saleQty").value),price=Number($("saleUnitPrice").value),paid=Number($("salePaid").value||0);
-  if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(paid)||paid<0)throw new Error("Check quantity, selling price and payment amount.");
-  if(paid>qty*price)throw new Error("Amount received cannot exceed the sale total.");
+  const qty=Number($("saleQty").value),price=Number($("saleUnitPrice").value),discount=Number($("saleDiscount").value||0),paid=Number($("salePaid").value||0);
+  if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>price||!Number.isFinite(paid)||paid<0)throw new Error("Check quantity, selling price and payment amount.");
+  if(paid>qty*(price-discount))throw new Error("Amount received cannot exceed the discounted sale total.");
   if(!product.stock_is_set)throw new Error("Please enter opening stock for this design before recording a sale.");if(Number(product.stock_quantity||0)<qty)throw new Error("Insufficient stock. Available quantity: "+Number(product.stock_quantity||0));
-  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",created_at:billingTimestamp,notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
+  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,billing_date:billingDate,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",created_at:billingTimestamp,notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
   if(orderError)throw orderError;
-  const {error:itemError}=await db.from("sales_order_items").insert({order_id:order.id,product_id:product.id,design_code:product.design_code,product_name:product.name,quantity:qty,unit_price:price});
+  const {error:itemError}=await db.from("sales_order_items").insert({order_id:order.id,product_id:product.id,design_code:product.design_code,product_name:product.name,quantity:qty,unit_price:price-discount,discount_per_unit:discount});
   if(itemError){await db.from("sales_orders").delete().eq("id",order.id);throw itemError;}
   if(paid>0){const {error:paymentError}=await db.from("sales_payments").insert({order_id:order.id,amount:paid,method:$("saleMethod").value,reference:$("saleNotes").value.trim()||null});if(paymentError){await db.from("sales_orders").delete().eq("id",order.id);throw paymentError;}}
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
   if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
   message("status","Sale #"+order.order_number+" saved. Stock has been reduced.");
-  $("salesForm").reset();$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");$("saleQty").value="1";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+  $("salesForm").reset();$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");$("saleQty").value="1";$("saleDiscount").value="0";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
