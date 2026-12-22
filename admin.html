@@ -289,7 +289,7 @@ $("salesForm").addEventListener("submit",async e=>{
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
   if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
   message("status","Sale #"+order.order_number+" saved. Stock has been reduced.");
-  $("salesForm").reset();$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");$("saleQty").value="1";$("saleDiscount").value="0";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+  $("salesForm").reset();$("saleBillingDate").value=localBillingDate();$("saleQty").value="1";$("saleDiscount").value="0";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
@@ -302,6 +302,7 @@ $("saveStock").addEventListener("click",async()=>{
 });
 
 $("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
+function localBillingDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 let cachedProducts=[];
 function renderInventory(data){
  const total=data.length,active=data.filter(p=>p.is_active!==false).length;
