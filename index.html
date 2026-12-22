@@ -1272,6 +1272,27 @@ header nav a,header nav button{
   }
 }
 
+
+/* Brand emphasis: make the business name prominent on mobile and tablet */
+@media screen and (max-width:1200px) {
+  body > header > .brand h1 {
+    font-size:clamp(25px,3.8vw,32px)!important;
+    font-weight:700!important;
+    line-height:1.05!important;
+    letter-spacing:.15px!important;
+    white-space:normal!important;
+  }
+  body > header > .brand .tag {
+    font-size:clamp(13px,1.8vw,16px)!important;
+    line-height:1.2!important;
+    margin-top:4px!important;
+  }
+  body > header > img.logo {
+    width:62px!important;height:62px!important;
+    max-width:62px!important;
+  }
+}
+
 </style>
 </head>
 <body>
