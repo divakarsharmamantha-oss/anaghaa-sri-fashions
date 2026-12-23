@@ -69,7 +69,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <form id="salesForm">
 <div class="grid">
 <div><label>Sale type *</label><select id="saleSource"><option value="direct">Direct / Home Sale</option><option value="whatsapp">WhatsApp Order</option><option value="website">Website Order</option></select></div>
-<div><label>Customer name</label><input id="saleCustomer" placeholder="Customer name"></div>
+<div><label>Customer name *</label><input id="saleCustomer" placeholder="Enter customer name" autocomplete="name" required></div>
 <div><label>Billing date *</label><input id="saleBillingDate" type="date" required></div>
 <div><label>Phone number</label><input id="salePhone" inputmode="tel" placeholder="Mobile number"></div>
 <div><label>Product / Design *</label><select id="saleProduct" required><option value="">Loading products…</option></select></div>
