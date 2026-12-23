@@ -435,6 +435,7 @@ async function setNextDesignCode(){const field=$("designCode");field.value="Load
 function updateDiscount(){const regular=Number($("price").value),sale=Number($("salePrice").value);const field=$("discount");if($("price").value===""||$("salePrice").value===""){field.value="";return;}if(!Number.isFinite(regular)||!Number.isFinite(sale)||regular<=0||sale<0||sale>regular){field.value="";return;}field.value=(((regular-sale)/regular)*100).toFixed(2).replace(/\.00$/,"")+"%";}
 $("price").addEventListener("input",updateDiscount);$("salePrice").addEventListener("input",updateDiscount);
 let productSubmitting=false;
+let saleSubmitting=false;
 function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
 function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
@@ -623,7 +624,7 @@ if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();
 async function loadSalesDashboard(){
  const [ordersResult,paymentsResult,returnsResult,itemsResult]=await Promise.all([
   db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).limit(100),
-  db.from("sales_payments").select("amount"),
+  db.from("sales_payments").select("order_id,amount"),
   db.from("sales_returns").select("sales_order_id,returned_quantity,refund_amount"),
   db.from("sales_order_items").select("order_id,quantity")
  ]);
@@ -1110,7 +1111,7 @@ async function addSalesPayment(order){
  if(error){message("status","Payment not saved: "+error.message,true);return;}const balance=Math.max(0,balanceBefore-amount);message("status","✓ Payment recorded for INV-"+String(order.order_number).padStart(5,"0")+". Received ₹"+amount.toFixed(2)+". Remaining balance ₹"+balance.toFixed(2)+".");await loadSalesDashboard();
 }
 $("salesForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
+ e.preventDefault();if(saleSubmitting)return;saleSubmitting=true;const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
  try{
   const items=getSaleItems();if(!items.length)throw new Error("Add at least one product.");
   const billingDate=$("saleBillingDate").value;if(!billingDate)throw new Error("Choose the billing date.");
@@ -1129,7 +1130,7 @@ $("salesForm").addEventListener("submit",async e=>{
   const invoice="INV-"+String(order.order_number).padStart(5,"0");const stockNotes=items.map(x=>{const remaining=Number(x.product.stock_quantity||0)-x.qty;return x.product.design_code+": "+remaining+" left"+(remaining===0?" (SOLD OUT)":remaining<=2?" (LOW STOCK)":"");}).join("; ");let notice="✓ Order "+invoice+" recorded successfully. Stock updated: "+stockNotes+". Invoice total ₹"+total.toFixed(2)+", received ₹"+paid.toFixed(2)+", balance ₹"+(total-paid).toFixed(2)+".";message("status",notice);
   $("salesForm").reset();document.querySelectorAll(".sale-item-row").forEach((row,i)=>{if(i>0)row.remove();});renumberSaleItems();$("saleBillingDate").value=localBillingDate();$("salePaid").value="0";updateSaleBalancePreview();await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
- finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
+ finally{saleSubmitting=false;btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
 
 
