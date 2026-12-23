@@ -313,6 +313,9 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <p class="note">Category-wise summary of opening quantity, sold quantity and currently available pieces.</p>
 <div id="stockInventoryCount" class="note" style="margin:8px 0;font-weight:700">Checking inventory count…</div>
 <div id="stockOverview" class="table-wrap"><p class="note">Loading stock inventory…</p></div>
+<h3 style="margin-top:24px">Enter opening stock</h3>
+<p class="note">Enter the physically counted quantity for each design. Each design can be initialized once here. Existing recorded stock is protected; use Stock Adjustments for later additions or damage.</p>
+<div id="openingStockEntry"><p class="note">Loading products…</p></div>
 </div>
 <div class="panel" data-admin-tab="history">
 <h2>Recent orders &amp; balances</h2>
@@ -673,6 +676,42 @@ function updateAdjustmentPreview(){
  if(!p.stock_is_set){box.textContent=p.design_code+" · Opening stock has not been entered. Please enter opening stock first.";return;}
  const before=Number(p.stock_quantity||0),after=type==="damaged"?before-qty:before+qty;
  box.textContent=p.design_code+" · Current stock: "+before+" · Estimated stock after adjustment: "+(type==="damaged"&&qty>before?"Quantity exceeds available stock":after);
+}
+function renderOpeningStockEntry(){
+ const box=$("openingStockEntry");if(!box)return;box.innerHTML="";
+ const untracked=cachedProducts.filter(p=>p.stock_is_set!==true).sort((a,b)=>String(a.design_code||"").localeCompare(String(b.design_code||""),undefined,{numeric:true}));
+ const tracked=cachedProducts.length-untracked.length;
+ const summary=document.createElement("p");summary.className="note";summary.textContent=untracked.length+" designs awaiting opening stock · "+tracked+" already recorded (protected from overwrite).";box.append(summary);
+ const search=document.createElement("input");search.type="search";search.placeholder="Search design code or product name";search.setAttribute("aria-label","Search designs for opening stock");search.style.margin="6px 0 12px";box.append(search);
+ const list=document.createElement("div");list.style.cssText="display:grid;gap:8px";box.append(list);
+ const draw=()=>{
+  list.innerHTML="";const term=search.value.trim().toLowerCase();
+  const rows=untracked.filter(p=>[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
+  if(!rows.length){const empty=document.createElement("p");empty.className="note";empty.textContent=untracked.length?"No matching unrecorded designs.":"All designs already have opening stock recorded.";list.append(empty);return;}
+  for(const p of rows){
+   const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fffdf8";
+   const info=document.createElement("div");info.style.minWidth="0";
+   const code=document.createElement("strong");code.textContent=p.design_code||"No design code";code.style.cssText="display:block;color:var(--wine)";
+   const name=document.createElement("small");name.className="note";name.textContent=(p.name||"Unnamed product")+" · "+(p.category||"Other");info.append(code,name);
+   const qty=document.createElement("input");qty.type="number";qty.min="0";qty.step="1";qty.inputMode="numeric";qty.placeholder="Qty";qty.setAttribute("aria-label","Opening quantity for "+p.design_code);
+   const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="Save";save.style.cssText="padding:9px 12px";
+   save.addEventListener("click",async()=>{
+    const value=qty.value.trim(),quantity=Number(value);
+    if(value===""||!Number.isSafeInteger(quantity)||quantity<0){message("status","Enter a whole-number quantity of zero or more for "+p.design_code+".",true);return;}
+    if(!confirm("Set opening stock for "+p.design_code+" · "+p.name+" to "+quantity+" pieces? This will not create a sale."))return;
+    save.disabled=true;save.textContent="Saving…";
+    try{
+     const {data,error}=await db.from("products").update({stock_quantity:quantity,stock_is_set:true}).eq("id",p.id).eq("stock_is_set",false).select("id").maybeSingle();
+     if(error)throw error;
+     if(!data)throw new Error("This design's stock was already recorded or changed. Refreshing the inventory.");
+     message("status","Opening stock recorded for "+p.design_code+": "+quantity+" pieces.");
+     await loadProducts();await loadStockOverview();
+    }catch(err){message("status","Could not save opening stock for "+p.design_code+": "+(err.message||err),true);save.disabled=false;save.textContent="Save";}
+   });
+   row.append(info,qty,save);list.append(row);
+  }
+ };
+ search.addEventListener("input",draw);draw();
 }
 async function loadStockOverview(){
  const box=$("stockOverview");if(!box)return;box.innerHTML='<p class="note">Loading stock inventory…</p>';
@@ -1086,7 +1125,7 @@ async function loadProducts(){
   if(!result.error)(result.data||[]).forEach(p=>p.stock_is_set=false);
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
- cachedProducts=result.data||[];renderInventory(cachedProducts);renderProductList();await loadSalesProducts();await loadSalesDashboard();
+ cachedProducts=result.data||[];renderInventory(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const name=prompt("Product name:",p.name||"");if(name===null)return;
