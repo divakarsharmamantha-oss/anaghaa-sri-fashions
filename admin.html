@@ -990,10 +990,9 @@ $("returnForm").addEventListener("submit",async e=>{
 async function loadExpenses(){
  const box=$("expenseList"),from=$("expenseFrom").value,to=$("expenseTo").value;
  box.innerHTML='<p class="note">Loading expenses…</p>';
- let query=db.from("business_expenses").select("id,expense_date,category,description,amount,payment_method,reference").order("expense_date",{ascending:false}).limit(500);
- if(from)query=query.gte("expense_date",from);if(to)query=query.lte("expense_date",to);
- const {data,error}=await query;if(error){box.textContent="Could not load expenses: "+error.message;return;}
- box.innerHTML="";if(!data?.length){box.innerHTML='<p class="note">No expenses recorded for this period.</p>';return;}
+ let buildQuery=()=>{let query=db.from("business_expenses").select("id,expense_date,category,description,amount,payment_method,reference").order("expense_date",{ascending:false}).order("id",{ascending:false});if(from)query=query.gte("expense_date",from);if(to)query=query.lte("expense_date",to);return query;};
+ let data;try{data=await fetchAllSalesRows(buildQuery);}catch(error){box.textContent="Could not load complete expenses: "+error.message;return;}
+ box.innerHTML="";if(!data.length){box.innerHTML='<p class="note">No expenses recorded for this period.</p>';return;}
  const total=data.reduce((s,x)=>s+Number(x.amount||0),0);const sum=document.createElement("div");sum.className="stat";const b=document.createElement("b");b.textContent=reportMoney(total);const label=document.createElement("span");label.textContent="Total expenses in this list";sum.append(b,label);box.append(sum);
  for(const x of data){const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=x.category+" · "+reportMoney(x.amount);const detail=document.createElement("small");detail.textContent=reportDateLocal(x.expense_date)+" · "+x.description+" · "+x.payment_method+(x.reference?" · "+x.reference:"");info.append(title,detail);const del=document.createElement("button");del.type="button";del.className="btn light";del.textContent="Delete";del.addEventListener("click",async()=>{if(!confirm("Delete this expense record?"))return;const {error}=await db.from("business_expenses").delete().eq("id",x.id);if(error){message("status","Expense could not be deleted: "+error.message,true);return;}await loadExpenses();});row.append(info,del);box.append(row);}
 }
@@ -1015,19 +1014,20 @@ async function loadSalesReport(){
  if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
  if(from>to){box.innerHTML='<p class="note">From date cannot be after To date.</p>';return;}
  box.innerHTML='<p class="note">Generating report…</p>';
- const [ordersResult,expenseResult,paymentResult,returnResult]=await Promise.all([
-  db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date", {ascending:true}).limit(5000),
-  db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).limit(5000),
-  db.from("sales_payments").select("order_id,amount"),
-  db.from("sales_returns").select("sales_order_id,refund_amount")
- ]);
- if(ordersResult.error){box.textContent="Could not generate report: "+ordersResult.error.message;return;}
- if(expenseResult.error||paymentResult.error||returnResult.error){box.textContent="Could not reconcile report: "+(expenseResult.error||paymentResult.error||returnResult.error).message;return;}
- const rows=(ordersResult.data||[]).filter(o=>["confirmed","completed"].includes(o.status));
- const paymentTotals=new Map();for(const p of paymentResult.data||[])paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
- const refunds=new Map();for(const r of returnResult.data||[])refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ let orders,expenses,payments,returnRows;
+ try{
+  [orders,expenses,payments,returnRows]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date",{ascending:true}).order("order_number",{ascending:true})),
+   fetchAllSalesRows(()=>db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).order("expense_date",{ascending:true})),
+   fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,refund_amount"))
+  ]);
+ }catch(error){box.textContent="Could not generate complete report: "+error.message;return;}
+ const rows=orders.filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnRows)refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
  const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
- const expenseTotal=(expenseResult.data||[]).reduce((s,x)=>s+Number(x.amount||0),0);
+ const expenseTotal=expenses.reduce((s,x)=>s+Number(x.amount||0),0);
  const gross=rows.reduce((s,o)=>s+Number(o.total_amount||0),0);
  const refundTotal=rows.reduce((s,o)=>s+(refunds.get(o.id)||0),0);
  const net=gross-refundTotal;
@@ -1070,15 +1070,17 @@ $("monthSalesReport").addEventListener("click",()=>{const d=new Date(),y=d.getFu
 let customerLedgerRows=[];
 async function loadCustomerLedger(){
  const box=$("customerLedger");box.innerHTML="<p class='note'>Loading customer accounts…</p>";
- const [ordersResult,paymentsResult,returnsResult]=await Promise.all([
-  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).limit(5000),
-  db.from("sales_payments").select("order_id,amount"),
-  db.from("sales_returns").select("sales_order_id,refund_amount")
- ]);
- if(ordersResult.error||paymentsResult.error||returnsResult.error){box.textContent="Could not load customer ledger: "+(ordersResult.error||paymentsResult.error||returnsResult.error).message;return;}
- const orders=(ordersResult.data||[]).filter(o=>["confirmed","completed"].includes(o.status));
- const paymentTotals=new Map();for(const p of paymentsResult.data||[])paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
- const refunds=new Map();for(const r of returnsResult.data||[])refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ let allOrders,payments,returnRows;
+ try{
+  [allOrders,payments,returnRows]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).order("order_number",{ascending:false})),
+   fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,refund_amount"))
+  ]);
+ }catch(error){box.textContent="Could not load complete customer ledger: "+error.message;return;}
+ const orders=allOrders.filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnRows)refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
  const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
  const groups=new Map();
  for(const o of orders){
@@ -1125,11 +1127,15 @@ async function addSalesPayment(order){
  const amountText=prompt("Additional amount received (₹):");if(amountText===null)return;const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
  const method=prompt("Payment method: cash, upi, bank_transfer, other","upi");if(method===null)return;const normalized=method.trim().toLowerCase();if(!["cash","upi","bank_transfer","other"].includes(normalized)){alert("Use cash, upi, bank_transfer or other.");return;}
  const reference=prompt("Payment reference (optional):","");if(reference===null)return;
- const {data:existingPayments,error:historyError}=await db.from("sales_payments").select("amount").eq("order_id",order.id);
- if(historyError){message("status","Could not verify previous payments: "+historyError.message,true);return;}
+ const [{data:existingPayments,error:historyError},{data:existingReturns,error:returnHistoryError}]=await Promise.all([
+  db.from("sales_payments").select("amount").eq("order_id",order.id),
+  db.from("sales_returns").select("refund_amount").eq("sales_order_id",order.id)
+ ]);
+ if(historyError||returnHistoryError){message("status","Could not verify payment / refund history: "+(historyError||returnHistoryError).message,true);return;}
  const recorded=(existingPayments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
  const currentPaid=(existingPayments||[]).length?recorded:Number(order.amount_paid||0);
- const balanceBefore=Math.max(0,Number(order.total_amount||0)-currentPaid);
+ const refunded=(existingReturns||[]).reduce((sum,r)=>sum+Number(r.refund_amount||0),0);
+ const balanceBefore=Math.max(0,Number(order.total_amount||0)-refunded-currentPaid);
  if(amount>balanceBefore){alert("Payment exceeds the remaining balance of ₹"+balanceBefore.toFixed(2)+".");return;}
  const {error}=await db.from("sales_payments").insert({order_id:order.id,amount,method:normalized,reference:reference.trim()||null});
  if(error){message("status","Payment not saved: "+error.message,true);return;}const balance=Math.max(0,balanceBefore-amount);message("status","✓ Payment recorded for INV-"+String(order.order_number).padStart(5,"0")+". Received ₹"+amount.toFixed(2)+". Remaining balance ₹"+balance.toFixed(2)+".");await loadSalesDashboard();
