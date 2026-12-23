@@ -85,9 +85,9 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="panel" data-admin-tab="stock">
 <h2>Opening stock</h2>
 <p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
-<label>Choose design</label><select id="stockProduct"><option value="">Loading products…</option></select>
-<label>Opening quantity</label><input id="openingQty" type="number" min="0" step="1" value="0">
-<div class="actions"><button class="btn" id="saveStock" type="button">Save opening stock</button></div>
+<h3>Choose collection</h3><p class="note">Select a collection tile, like Featured Collections, to view and enter opening stock for its designs.</p>
+<div id="stockCollectionGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><p class="note">Loading collections…</p></div>
+<div id="stockCollectionProducts" style="margin-top:18px"></div>
 <h3 style="margin-top:22px">Stock overview</h3><p class="note">Opening quantity, sold quantity, returned quantity and current available stock for each design.</p><div id="stockOverview" class="table-wrap"><p class="note">Loading stock overview…</p></div>
 </div>
 <div class="panel" data-admin-tab="history">
@@ -292,14 +292,40 @@ $("legacyPreview").addEventListener("click",legacyPreview);
 $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("Upload eligible missing catalogue products and photos to Supabase? Existing codes are skipped."))return;$("legacyStart").disabled=true;$("legacyPreview").disabled=true;let done=0,ok=0,failed=0;const issues=[];for(const x of legacyRows){if(x.review)continue;const code="ASF-"+String(x.n).padStart(3,"0");try{const response=await fetch(legacyImageBase+encodeURIComponent(x.file));if(!response.ok)throw new Error("Image fetch HTTP "+response.status);const blob=await response.blob();const path="legacy/"+code+"-"+x.file;const {error:upErr}=await db.storage.from("product-images").upload(path,blob,{upsert:false,contentType:blob.type||"image/jpeg"});if(upErr)throw upErr;const {data:pub}=db.storage.from("product-images").getPublicUrl(path);const [category,subcategory,size]=x.mapped;const {error:insErr}=await db.from("products").insert({design_code:code,name:x.label,category,subcategory,size,price:x.regular,sale_price:x.sale,discount_percent:Number((((x.regular-x.sale)/x.regular)*100).toFixed(2)),description:"Migrated from the existing Anaghaa Sri Fashions catalogue.",image_urls:[pub.publicUrl],is_active:true,is_featured:false,sort_order:x.n});if(insErr)throw insErr;ok++;}catch(err){failed++;issues.push(code+" — "+(err.message||String(err)));}done++;$("legacyProgress").value=done;$("legacyLog").textContent="Processed "+done+"/"+legacyRows.length+" · Imported "+ok+" · Failed "+failed+"\n"+issues.slice(-15).join("\n");} $("legacyStatus").textContent="Run finished. Imported "+ok+"; failed "+failed+". Review the inventory before making it visible in the shop.";await loadProducts();});
 
 
-async function loadSalesProducts(){
- const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
- const el=$("stockProduct");el.innerHTML='<option value="">Choose a collection / product</option>';
- const stockGroups=new Map();
- for(const x of opts){const p=x.p,group=[p.category||"Other",p.subcategory||"General"].join(" — ");if(!stockGroups.has(group))stockGroups.set(group,[]);stockGroups.get(group).push(x);}
- for(const [group,items] of stockGroups){const og=document.createElement("optgroup");og.label=group;for(const x of items){const o=document.createElement("option");o.value=x.p.id;o.textContent=(x.p.name||"Unnamed product")+(x.p.size?" · "+x.p.size:"")+" · "+(x.p.stock_is_set?"Available: "+(x.p.stock_quantity??0):"Opening stock not entered")+" · "+(x.p.design_code||"");og.append(o);}el.append(og);}
- document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;select.append(o);}select.value=previous;});if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();updateSaleBalancePreview();
+function stockCollectionName(p){
+ const cat=String(p.category||"Other").trim(),raw=p.size;
+ const sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim()).filter(Boolean);
+ if(["Dresses","Tops","Nighties"].includes(cat)&&sizes.length)return sizes.map(x=>x+" "+cat).join(" / ");
+ return String(p.subcategory||cat).trim();
 }
+function renderStockCollectionProducts(collection){
+ const box=$("stockCollectionProducts"),items=cachedProducts.filter(p=>stockCollectionName(p)===collection).sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
+ box.innerHTML="";const title=document.createElement("h3");title.textContent=collection+" · "+items.length+" designs";box.append(title);
+ const note=document.createElement("p");note.className="note";note.textContent="Enter the physical opening quantity for each design and save it. Existing opening quantities are shown for reference.";box.append(note);
+ const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf8";
+ const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:520px";
+ const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:10px'>Product / design</th><th style='text-align:right;padding:10px'>Opening stock</th><th style='text-align:right;padding:10px'>Action</th></tr>";table.append(head);
+ const body=document.createElement("tbody");
+ for(const p of items){const tr=document.createElement("tr"),name=document.createElement("td");name.style.cssText="padding:10px;border-top:1px solid var(--line)";name.textContent=(p.name||"Unnamed product")+" · "+p.design_code;
+  const qcell=document.createElement("td");qcell.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";const qty=document.createElement("input");qty.type="number";qty.min="0";qty.step="1";qty.value=p.stock_is_set?String(p.opening_stock_quantity??p.stock_quantity??0):"";qty.placeholder="Enter qty";qty.style.cssText="width:95px;max-width:100%;text-align:right";qcell.append(qty);
+  const action=document.createElement("td");action.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="Save";
+  btn.addEventListener("click",async()=>{const n=Number(qty.value);if(qty.value.trim()===""||!Number.isInteger(n)||n<0){alert("Enter a whole opening quantity (0 or more).");return;}btn.disabled=true;btn.textContent="Saving…";const {error}=await db.rpc("set_product_opening_stock",{p_product_id:p.id,p_quantity:n});btn.disabled=false;btn.textContent="Save";if(error){message("status","Could not save opening stock for "+p.design_code+": "+error.message,true);return;}message("status","Opening stock saved for "+p.design_code+".");await loadProducts();renderStockCollectionProducts(collection);});
+  action.append(btn);tr.append(name,qcell,action);body.append(tr);
+ }
+ table.append(body);wrap.append(table);box.append(wrap);
+}
+async function loadSalesProducts(){
+ const grid=$("stockCollectionGrid");
+ if(grid){const groups=new Map();for(const p of cachedProducts){const name=stockCollectionName(p);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(p);}grid.innerHTML="";
+  for(const [name,items] of [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){const entered=items.filter(p=>p.stock_is_set).length,total=items.reduce((n,p)=>n+(p.stock_is_set?Number(p.stock_quantity||0):0),0);
+   const card=document.createElement("button");card.type="button";card.className="btn light";card.style.cssText="min-height:76px;text-align:center;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px";
+   const label=document.createElement("strong");label.textContent=name;const meta=document.createElement("small");meta.textContent=items.length+" designs · "+entered+" stock entered · Available "+total;card.append(label,meta);card.addEventListener("click",()=>renderStockCollectionProducts(name));grid.append(card);
+  }
+ }
+ document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const p of cachedProducts){const o=document.createElement("option");o.value=p.id;o.textContent=(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered");select.append(o);}select.value=previous;});
+ if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();updateSaleBalancePreview();
+}
+
 let cachedProducts=[];
 function addSaleItemRow(){
  const row=document.createElement("div");row.className="sale-item-row";row.style.cssText="border:1px solid #eadcc8;border-radius:12px;padding:12px;background:#fffaf1";
@@ -654,13 +680,7 @@ $("salesForm").addEventListener("submit",async e=>{
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
-$("saveStock").addEventListener("click",async()=>{
- const product=cachedProducts.find(p=>p.id===$("stockProduct").value),qty=Number($("openingQty").value);
- if(!product){alert("Choose a design.");return;}if(!Number.isInteger(qty)||qty<0){alert("Enter a whole number zero or greater.");return;}
- const {error}=await db.rpc("set_product_opening_stock",{p_product_id:product.id,p_quantity:qty});
- if(error){message("status","Could not save opening stock: "+error.message,true);return;}
- message("status","✓ Opening stock updated successfully for "+product.design_code+". Available quantity: "+qty+"."+(qty===0?" This design is marked sold out.":qty<=2?" LOW STOCK warning.":""));await loadProducts();await loadSalesProducts();
-});
+
 
 $("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
 function localBillingDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
