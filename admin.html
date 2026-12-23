@@ -646,8 +646,6 @@ async function loadSalesDashboard(){
   $("salesOrders").textContent="Could not load complete sales history: "+error.message;
   return;
  }
- if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}if(paymentsResult.error){$("salesOrders").textContent="Could not load payment history: "+paymentsResult.error.message;return;}
- if(returnsResult.error||itemsResult.error){$("salesOrders").textContent="Could not load return details: "+(returnsResult.error||itemsResult.error).message;return;}
  const orders=allOrders.filter(o=>["confirmed","completed"].includes(o.status));
  const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
  const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
@@ -673,7 +671,7 @@ async function loadSalesDashboard(){
   const item=document.createElement("div");item.className="product";
   const info=document.createElement("div");info.className="product-info";
   const title=document.createElement("strong");title.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.customer_name||"Walk-in customer")+" · "+String(o.source).toUpperCase();
-  const detail=document.createElement("small"),rs=returnStatus.get(o.id);detail.textContent=new Date((o.billing_date||String(o.created_at).slice(0,10))+"T00:00:00").toLocaleDateString()+" · "+o.status+" · Total ₹"+Number(o.total_amount).toFixed(2)+" · Paid ₹"+Number(o.amount_paid).toFixed(2)+" · Balance ₹"+Math.max(0,Number(o.total_amount)-Number(o.amount_paid)).toFixed(2)+(rs?" · "+rs.label+" · Returned "+rs.returned+"/"+rs.sold+" pcs · Refund ₹"+rs.refund.toFixed(2):"");
+  const detail=document.createElement("small"),rs=returnStatus.get(o.id),paid=paidFor(o);detail.textContent=new Date((o.billing_date||String(o.created_at).slice(0,10))+"T00:00:00").toLocaleDateString()+" · "+o.status+" · Total ₹"+Number(o.total_amount).toFixed(2)+" · Paid ₹"+paid.toFixed(2)+" · Balance ₹"+Math.max(0,Number(o.total_amount)-paid).toFixed(2)+(rs?" · "+rs.label+" · Returned "+rs.returned+"/"+rs.sold+" pcs · Refund ₹"+rs.refund.toFixed(2):"");
   info.append(title,detail);item.append(info);if(rs){const tag=document.createElement("span");tag.textContent=rs.label;tag.style.cssText="display:inline-block;padding:5px 9px;border-radius:12px;background:#f8e8cf;color:#65091e;font-size:12px;font-weight:700";item.append(tag);}
   const bill=document.createElement("button");bill.className="btn light";bill.type="button";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));item.append(bill);
   if(o.status!=="cancelled"){const pay=document.createElement("button");pay.className="btn light";pay.type="button";pay.textContent="Add payment";pay.addEventListener("click",()=>addSalesPayment(o));item.append(pay);}
