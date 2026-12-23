@@ -470,6 +470,14 @@ async function loadStockOverview(){
  ];
  const getGroup=(p,category)=>{
   if(category==="Sarees")return stockCollectionNames(p)[0];
+  const code=String(p.design_code||"").toUpperCase(),n=Number(code.match(/(\\d+)$/)?.[1]||0);
+  if(category==="Dresses"){
+   if((n>=82&&n<=88))return "Medium";
+   if((n>=70&&n<=75)||(n>=175&&n<=184))return "Large";
+   if((n>=16&&n<=26)||(n>=27&&n<=30)||(n>=76&&n<=81)||(n>=172&&n<=174))return "XL";
+   if((n>=1&&n<=15)||n===37||(n>=185&&n<=191))return "XXL";
+  }
+  if(category==="Tops"&&n>=144&&n<=159)return n<=150?"XXL":"Large";
   const raw=p.size;
   const values=[...(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)),p.name,p.subcategory,p.description]
    .filter(Boolean).join(" ").toUpperCase().replace(/[_-]+/g," ");
