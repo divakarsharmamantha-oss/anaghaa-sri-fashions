@@ -31,7 +31,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments">Stock Adjustments</button></nav>
 <div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
 <div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
@@ -121,6 +121,24 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="grid"><div><label for="expenseFrom">From date</label><input id="expenseFrom" type="date"></div><div><label for="expenseTo">To date</label><input id="expenseTo" type="date"></div></div>
 <div class="actions"><button class="btn light" id="loadExpenses" type="button">View expenses</button></div>
 <div id="expenseList"><p class="note">Loading expenses…</p></div>
+</div>
+<div class="panel" data-admin-tab="adjustments">
+<h2>Stock Adjustments</h2>
+<p class="note">Record additional stock, damaged items and customer returns. Every adjustment updates available stock and is saved in the adjustment history.</p>
+<form id="stockAdjustmentForm">
+<div class="grid">
+<div><label for="adjustProduct">Product / Design *</label><select id="adjustProduct" required><option value="">Choose a design</option></select></div>
+<div><label for="adjustType">Adjustment type *</label><select id="adjustType" required><option value="additional_stock">Additional stock received (+)</option><option value="damaged">Damaged item (-)</option><option value="customer_return">Customer return (+)</option></select></div>
+<div><label for="adjustQty">Quantity *</label><input id="adjustQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="adjustNotes">Notes / Reason</label><input id="adjustNotes" placeholder="Optional details"></div>
+</div>
+<p id="adjustStockPreview" class="note">Choose a design to see current stock.</p>
+<div class="actions"><button class="btn" type="submit" id="saveAdjustment">Save stock adjustment</button></div>
+</form>
+<h2 style="margin-top:24px">Adjustment history</h2>
+<div class="grid"><div><label for="adjustFrom">From date</label><input id="adjustFrom" type="date"></div><div><label for="adjustTo">To date</label><input id="adjustTo" type="date"></div></div>
+<div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button></div>
+<div id="adjustmentList"><p class="note">Open Stock Adjustments to load history.</p></div>
 </div><div class="panel" data-admin-tab="ledger">
 <h2>Customer Ledger</h2>
 <p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
@@ -134,8 +152,8 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
-document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();}));
-let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();}));
+let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger","reports","expenses","adjustments"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -319,6 +337,64 @@ async function printSalesInvoice(order){
  </style></head><body><main><header><div class="mark">ASF</div><div><h1>Anaghaa Sri Fashions</h1><p>Bring Out the Beauty on You</p><p>Pendurthi, Visakhapatnam · WhatsApp: +91 90596 25932</p></div></header><div class="meta"><div><b>Bill To</b><br>${invoiceEscape(order.customer_name||"Walk-in Customer")}<br>${invoiceEscape(order.customer_phone||"")}</div><div><b>INVOICE</b><br>INV-${String(order.order_number).padStart(5,"0")}<br>Billing date: ${new Date(billDate+"T00:00:00").toLocaleDateString("en-IN")}</div></div><h2>Product Details</h2><table><thead><tr><th>#</th><th>Design / Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Grand Total</span><b>₹${total.toFixed(2)}</b></div><div><span>Amount Received</span><span>₹${paid.toFixed(2)}</span></div><div class="balance"><span>Balance Due</span><span>₹${balance.toFixed(2)}</span></div></div><h2>Payment Details</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${paymentRows||'<tr><td colspan="3">No payment received</td></tr>'}</tbody></table><div class="thanks">Thank you for shopping with Anaghaa Sri Fashions!<br>For queries, contact +91 90596 25932.</div><button class="print" onclick="window.print()">Print / Save as PDF</button></main></body></html>`);
  w.document.close();w.focus();
 }
+function updateAdjustmentPreview(){
+ const p=cachedProducts.find(x=>x.id===$("adjustProduct").value),qty=Number($("adjustQty").value||0),type=$("adjustType").value,box=$("adjustStockPreview");
+ if(!p){box.textContent="Choose a design to see current stock.";return;}
+ if(!p.stock_is_set){box.textContent=p.design_code+" · Opening stock has not been entered. Please enter opening stock first.";return;}
+ const before=Number(p.stock_quantity||0),after=type==="damaged"?before-qty:before+qty;
+ box.textContent=p.design_code+" · Current stock: "+before+" · Estimated stock after adjustment: "+(type==="damaged"&&qty>before?"Quantity exceeds available stock":after);
+}
+async function loadStockAdjustments(){
+ const select=$("adjustProduct"),previous=select.value;
+ select.innerHTML='<option value="">Choose a design</option>';
+ for(const p of cachedProducts.filter(x=>x.stock_is_set).sort((a,b)=>a.design_code.localeCompare(b.design_code))){
+  const opt=document.createElement("option");opt.value=p.id;opt.textContent=p.design_code+" · "+p.name+" · Stock: "+Number(p.stock_quantity||0);select.append(opt);
+ }
+ if(cachedProducts.some(p=>p.id===previous&&p.stock_is_set))select.value=previous;
+ updateAdjustmentPreview();
+ const box=$("adjustmentList"),from=$("adjustFrom").value,to=$("adjustTo").value;
+ box.innerHTML='<p class="note">Loading adjustment history…</p>';
+ let query=db.from("stock_adjustments").select("id,design_code,adjustment_type,quantity,stock_before,stock_after,notes,created_at").order("created_at",{ascending:false}).limit(500);
+ if(from)query=query.gte("created_at",from+"T00:00:00+05:30");if(to)query=query.lte("created_at",to+"T23:59:59+05:30");
+ const {data,error}=await query;
+ if(error){box.textContent="Could not load stock adjustments: "+error.message+" (Please run the stock adjustment setup SQL in Supabase.)";return;}
+ box.innerHTML="";
+ if(!data?.length){box.innerHTML='<p class="note">No stock adjustments recorded for this period.</p>';return;}
+ for(const x of data){
+  const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";
+  const info=document.createElement("div");info.className="product-info";
+  const names={additional_stock:"Additional stock received",damaged:"Damaged item",customer_return:"Customer return"};
+  const title=document.createElement("strong");title.textContent=x.design_code+" · "+(names[x.adjustment_type]||x.adjustment_type);
+  const detail=document.createElement("small");detail.textContent=new Date(x.created_at).toLocaleString("en-IN")+" · Qty "+x.quantity+" · Stock "+x.stock_before+" → "+x.stock_after+(x.notes?" · "+x.notes:"");
+  info.append(title,detail);row.append(info);box.append(row);
+ }
+}
+$("adjustProduct").addEventListener("change",updateAdjustmentPreview);
+$("adjustType").addEventListener("change",updateAdjustmentPreview);
+$("adjustQty").addEventListener("input",updateAdjustmentPreview);
+$("adjustFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
+$("adjustTo").value=new Date().toISOString().slice(0,10);
+$("loadAdjustments").addEventListener("click",loadStockAdjustments);
+$("stockAdjustmentForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveAdjustment"),p=cachedProducts.find(x=>x.id===$("adjustProduct").value),qty=Number($("adjustQty").value),type=$("adjustType").value;
+ if(!p){message("status","Choose a product first.",true);return;}
+ if(!p.stock_is_set){message("status","Enter opening stock for "+p.design_code+" first.",true);return;}
+ if(!Number.isInteger(qty)||qty<=0){message("status","Enter a whole-number quantity greater than zero.",true);return;}
+ if(type==="damaged"&&qty>Number(p.stock_quantity||0)){message("status","Damaged quantity cannot exceed available stock.",true);return;}
+ if(!confirm("Confirm "+type.replaceAll("_"," ")+" for "+p.design_code+" · Quantity "+qty+"?"))return;
+ btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const {data,error}=await db.rpc("adjust_product_stock",{p_product_id:p.id,p_adjustment_type:type,p_quantity:qty,p_notes:$("adjustNotes").value.trim()||null});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  message("status","✓ Stock adjustment saved for "+p.design_code+". New available stock: "+Number(result?.new_stock??0)+".");
+  $("adjustmentQty").value="1";
+  $("adjustNotes").value="";
+  await loadProducts();
+  await loadStockAdjustments();
+ }catch(err){message("status","Stock adjustment failed: "+(err.message||err),true);}
+ finally{btn.disabled=false;btn.textContent="Save stock adjustment";}
+});
 async function loadExpenses(){
  const box=$("expenseList"),from=$("expenseFrom").value,to=$("expenseTo").value;
  box.innerHTML='<p class="note">Loading expenses…</p>';
