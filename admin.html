@@ -963,10 +963,9 @@ $("returnForm").addEventListener("submit",async e=>{
  if(!confirm("Confirm "+type+" for "+(invoice?"INV-"+String(invoice.order_number).padStart(5,"0"):"selected invoice")+"?\n"+selected.map(v=>v.item.design_code+" × "+v.qty).join("\n")+(type==="exchange"?"\nReplacement quantity: "+replacementQty:"\nTotal calculated refund: ₹"+totalRefund.toFixed(2))+"\nStock will be updated."))return;
  btn.disabled=true;btn.textContent="Saving…";
  try{
-  for(const v of selected){
-   const {error}=await db.rpc("record_sales_return",{p_order_id:orderId,p_returned_product_id:v.item.product_id,p_returned_quantity:v.qty,p_return_type:type,p_reason:reason,p_refund_amount:type==="return"?Number(v.item.unit_price||0)*v.qty:0,p_replacement_product_id:type==="exchange"?replacementId:null,p_replacement_quantity:type==="exchange"?replacementQty:0,p_notes:$("returnNotes").value.trim()||null});
-   if(error)throw error;
-  }
+  const items=selected.map(v=>({product_id:v.item.product_id,quantity:v.qty,refund_amount:type==="return"?Number(v.item.unit_price||0)*v.qty:0}));
+  const {error}=await db.rpc("record_sales_returns_atomic",{p_order_id:orderId,p_return_type:type,p_reason:reason,p_items:items,p_replacement_product_id:type==="exchange"?replacementId:null,p_replacement_quantity:type==="exchange"?replacementQty:0,p_notes:$("returnNotes").value.trim()||null});
+  if(error)throw error;
   message("status","✓ "+selected.length+" return/exchange item(s) saved. Total refund: ₹"+totalRefund.toFixed(2)+". Stock updated.");
   $("returnForm").reset();returnSelectedItems.clear();$("returnType").dispatchEvent(new Event("change"));await loadProducts();await loadReturns();
  }catch(err){message("status","Could not save all return / exchange items: "+(err.message||err)+". Check history before retrying.",true);await loadReturns();}
