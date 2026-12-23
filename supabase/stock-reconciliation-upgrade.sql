@@ -44,17 +44,12 @@ adjustments as (
 update public.products p
 set opening_stock_quantity =
   coalesce(p.stock_quantity, 0)
-  - coalesce(a.added, 0)
-  - coalesce(r.qty, 0)
-  - coalesce(a.customer_returned, 0)
-  + coalesce(s.qty, 0)
-  + coalesce(x.qty, 0)
-  + coalesce(a.damaged, 0)
-from (select 1) seed
-left join sold s on s.product_id = p.id
-left join returned r on r.product_id = p.id
-left join replaced x on x.product_id = p.id
-left join adjustments a on a.product_id = p.id
+  - coalesce((select a.added from adjustments a where a.product_id = p.id), 0)
+  - coalesce((select r.qty from returned r where r.product_id = p.id), 0)
+  - coalesce((select a.customer_returned from adjustments a where a.product_id = p.id), 0)
+  + coalesce((select s.qty from sold s where s.product_id = p.id), 0)
+  + coalesce((select x.qty from replaced x where x.product_id = p.id), 0)
+  + coalesce((select a.damaged from adjustments a where a.product_id = p.id), 0)
 where p.stock_is_set = true
   and p.opening_stock_quantity is null;
 
