@@ -470,7 +470,7 @@ async function loadStockOverview(){
  ];
  const getGroup=(p,category)=>{
   if(category==="Sarees")return stockCollectionNames(p)[0];
-  const code=String(p.design_code||"").toUpperCase(),n=Number(code.match(/(\\d+)$/)?.[1]||0);
+  const code=String(p.design_code||"").toUpperCase(),n=Number(code.match(/(\d+)$/)?.[1]||0);
   if(category==="Dresses"){
    if((n>=82&&n<=88))return "Medium";
    if((n>=70&&n<=75)||(n>=175&&n<=184))return "Large";
@@ -483,7 +483,7 @@ async function loadStockOverview(){
    .filter(Boolean).join(" ").toUpperCase().replace(/[_-]+/g," ");
   const has=(pattern)=>new RegExp("(^|[^A-Z0-9])"+pattern+"([^A-Z0-9]|$)","i").test(values);
   if(category==="Nighties"){
-   if(has("FREE\\s*SIZE|F\\s*S"))return "Free Size";
+   if(has("FREE\s*SIZE|F\s*S"))return "Free Size";
    if(has("XXL"))return "XXL";
    if(has("XL"))return "XL";
    return "Unspecified";
