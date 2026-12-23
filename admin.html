@@ -1000,23 +1000,54 @@ async function loadSalesReport(){
  if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
  if(from>to){box.innerHTML='<p class="note">From date cannot be after To date.</p>';return;}
  box.innerHTML='<p class="note">Generating report…</p>';
- const {data,error}=await db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date",{ascending:true}).limit(5000);
- if(error){box.textContent="Could not generate report: "+error.message;return;}
- const rows=(data||[]).filter(o=>o.status!=="cancelled");
- const {data:expenseRows,error:expenseError}=await db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).limit(5000);
- if(expenseError){box.textContent="Sales loaded, but expenses could not be loaded: "+expenseError.message+" (Please run the expense setup SQL in Supabase.)";return;}
- const expenseTotal=(expenseRows||[]).reduce((s,x)=>s+Number(x.amount||0),0);
- const total=rows.reduce((s,o)=>s+Number(o.total_amount||0),0),received=rows.reduce((s,o)=>s+Number(o.amount_paid||0),0),due=rows.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
- const daily=new Map();for(const o of rows){const d=o.billing_date||String(o.created_at||"").slice(0,10);if(!daily.has(d))daily.set(d,{date:d,count:0,total:0,received:0,due:0});const x=daily.get(d);x.count++;x.total+=Number(o.total_amount||0);x.received+=Number(o.amount_paid||0);x.due+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0));}
+ const [ordersResult,expenseResult,paymentResult,returnResult]=await Promise.all([
+  db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date", {ascending:true}).limit(5000),
+  db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).limit(5000),
+  db.from("sales_payments").select("order_id,amount"),
+  db.from("sales_returns").select("sales_order_id,refund_amount")
+ ]);
+ if(ordersResult.error){box.textContent="Could not generate report: "+ordersResult.error.message;return;}
+ if(expenseResult.error||paymentResult.error||returnResult.error){box.textContent="Could not reconcile report: "+(expenseResult.error||paymentResult.error||returnResult.error).message;return;}
+ const rows=(ordersResult.data||[]).filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of paymentResult.data||[])paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnResult.data||[])refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
+ const expenseTotal=(expenseResult.data||[]).reduce((s,x)=>s+Number(x.amount||0),0);
+ const gross=rows.reduce((s,o)=>s+Number(o.total_amount||0),0);
+ const refundTotal=rows.reduce((s,o)=>s+(refunds.get(o.id)||0),0);
+ const net=gross-refundTotal;
+ const received=rows.reduce((s,o)=>s+paidFor(o),0);
+ const due=rows.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-(refunds.get(o.id)||0)-paidFor(o)),0);
+ const daily=new Map();
+ for(const o of rows){
+  const d=o.billing_date||String(o.created_at||"").slice(0,10);
+  if(!daily.has(d))daily.set(d,{date:d,count:0,gross:0,refund:0,net:0,received:0,due:0});
+  const x=daily.get(d),sale=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
+  x.count++;x.gross+=sale;x.refund+=refund;x.net+=sale-refund;x.received+=paid;x.due+=Math.max(0,sale-refund-paid);
+ }
  box.innerHTML="";
  const cards=document.createElement("div");cards.className="grid";
- for(const [label,value] of [["Invoices / Sales",String(rows.length)],["Total Sales",reportMoney(total)],["Amount Received",reportMoney(received)],["Outstanding Balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(total-expenseTotal)]]){const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;c.append(b,s);cards.append(c);}box.append(cards);
+ for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal)]){
+  const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;card.append(b,s);cards.append(card);
+ }
+ box.append(cards);
  const heading=document.createElement("h3");heading.style.color="var(--wine)";heading.textContent="Date-wise sales";box.append(heading);
- if(!daily.size){const p=document.createElement("p");p.className="note";p.textContent="No confirmed invoices found for this date range.";box.append(p);return;}
- const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto";const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:560px";const thead=document.createElement("thead");const tr=document.createElement("tr");
- for(const t of ["Billing date","Invoices","Sales total","Received","Balance due"]){const th=document.createElement("th");th.textContent=t;th.style.cssText="text-align:left;padding:10px;border-bottom:1px solid var(--line);color:var(--wine)";tr.append(th);}thead.append(tr);table.append(thead);
- const tbody=document.createElement("tbody");for(const x of [...daily.values()].sort((a,b)=>b.date.localeCompare(a.date))){const row=document.createElement("tr");for(const v of [reportDateLocal(x.date),String(x.count),reportMoney(x.total),reportMoney(x.received),reportMoney(x.due)]){const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:10px;border-bottom:1px solid var(--line)";row.append(td);}tbody.append(row);}table.append(tbody);wrap.append(table);box.append(wrap);
- const foot=document.createElement("p");foot.className="note";foot.textContent="Cancelled invoices are excluded. *Net after expenses = invoice sales minus recorded business expenses; product purchase cost, taxes and other unrecorded costs are not included.";box.append(foot);
+ if(!daily.size){const p=document.createElement("p");p.className="note";p.textContent="No confirmed or completed invoices found for this date range.";box.append(p);return;}
+ const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto";
+ const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:760px";
+ const thead=document.createElement("thead"),tr=document.createElement("tr");
+ for(const t of ["Billing date","Invoices","Gross sales","Refunds","Net sales","Received","Balance due"]){const th=document.createElement("th");th.textContent=t;th.style.cssText="text-align:left;padding:10px;border-bottom:1px solid var(--line);color:var(--wine)";tr.append(th);}
+ thead.append(tr);table.append(thead);
+ const tbody=document.createElement("tbody");
+ for(const x of [...daily.values()].sort((a,b)=>b.date.localeCompare(a.date))){
+  const row=document.createElement("tr");
+  for(const v of [reportDateLocal(x.date),String(x.count),reportMoney(x.gross),reportMoney(x.refund),reportMoney(x.net),reportMoney(x.received),reportMoney(x.due)]){
+   const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:10px;border-bottom:1px solid var(--line)";row.append(td);
+  }
+  tbody.append(row);
+ }
+ table.append(tbody);wrap.append(table);box.append(wrap);
+ const foot=document.createElement("p");foot.className="note";foot.textContent="Only confirmed and completed invoices are included. Refunds are shown separately and deducted from gross sales to calculate net sales. Outstanding balance is calculated as net invoice value less recorded payments. *Net after expenses excludes product purchase cost, taxes and other unrecorded costs.";box.append(foot);
 }
 $("runSalesReport").addEventListener("click",loadSalesReport);
 $("todaySalesReport").addEventListener("click",()=>{const d=new Date();const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("reportFrom").value=v;$("reportTo").value=v;loadSalesReport();});
@@ -1024,17 +1055,25 @@ $("monthSalesReport").addEventListener("click",()=>{const d=new Date(),y=d.getFu
 let customerLedgerRows=[];
 async function loadCustomerLedger(){
  const box=$("customerLedger");box.innerHTML="<p class='note'>Loading customer accounts…</p>";
- const {data,error}=await db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).limit(1000);
- if(error){box.textContent="Could not load customer ledger: "+error.message;return;}
- const orders=(data||[]).filter(o=>o.status!=="cancelled");
+ const [ordersResult,paymentsResult,returnsResult]=await Promise.all([
+  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).limit(5000),
+  db.from("sales_payments").select("order_id,amount"),
+  db.from("sales_returns").select("sales_order_id,refund_amount")
+ ]);
+ if(ordersResult.error||paymentsResult.error||returnsResult.error){box.textContent="Could not load customer ledger: "+(ordersResult.error||paymentsResult.error||returnsResult.error).message;return;}
+ const orders=(ordersResult.data||[]).filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of paymentsResult.data||[])paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnsResult.data||[])refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
  const groups=new Map();
  for(const o of orders){
-  const phone=String(o.customer_phone||"").replace(/\D/g,"");
+  const phone=String(o.customer_phone||"").replace(/\\D/g,"");
   const name=String(o.customer_name||"Walk-in customer").trim();
   const key=phone?"phone:"+phone:"name:"+name.toLowerCase();
-  if(!groups.has(key))groups.set(key,{name,phone,total:0,paid:0,balance:0,count:0,orders:[]});
+  if(!groups.has(key))groups.set(key,{name,phone,total:0,refund:0,net:0,paid:0,balance:0,count:0,orders:[]});
   const g=groups.get(key);if(!g.name||g.name==="Walk-in customer")g.name=name;if(!g.phone&&phone)g.phone=phone;
-  g.total+=Number(o.total_amount||0);g.paid+=Number(o.amount_paid||0);g.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0));g.count++;g.orders.push(o);
+  const gross=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
+  g.total+=gross;g.refund+=refund;g.net+=gross-refund;g.paid+=paid;g.balance+=Math.max(0,gross-refund-paid);g.count++;g.orders.push({...o,_paid:paid,_refund:refund,_net:gross-refund});
  }
  customerLedgerRows=[...groups.values()].sort((a,b)=>b.balance-a.balance||a.name.localeCompare(b.name));
  renderCustomerLedger();
@@ -1044,13 +1083,25 @@ function renderCustomerLedger(){
  const rows=customerLedgerRows.filter(g=>(g.name+" "+g.phone).toLowerCase().includes(q));
  box.innerHTML="";
  if(!rows.length){box.innerHTML='<p class="note">No matching customer accounts found.</p>';return;}
- const summary=document.createElement("div");summary.className="grid";const totals=rows.reduce((a,g)=>({total:a.total+g.total,paid:a.paid+g.paid,balance:a.balance+g.balance}),{total:0,paid:0,balance:0});
- for(const [label,value] of [["Billed",totals.total],["Received",totals.paid],["Balance due",totals.balance]]){const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent="₹"+value.toFixed(2);const s=document.createElement("span");s.textContent=label;card.append(b,s);summary.append(card);}box.append(summary);
+ const summary=document.createElement("div");summary.className="grid";
+ const totals=rows.reduce((a,g)=>({total:a.total+g.total,refund:a.refund+g.refund,net:a.net+g.net,paid:a.paid+g.paid,balance:a.balance+g.balance}),{total:0,refund:0,net:0,paid:0,balance:0});
+ for(const [label,value] of [["Gross billed",totals.total],["Refunds",totals.refund],["Net billed",totals.net],["Received",totals.paid],["Balance due",totals.balance]]){
+  const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent="₹"+value.toFixed(2);const s=document.createElement("span");s.textContent=label;card.append(b,s);summary.append(card);
+ }
+ box.append(summary);
  for(const g of rows){
   const card=document.createElement("div");card.className="product";card.style.flexWrap="wrap";card.style.alignItems="flex-start";
-  const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=g.name;const detail=document.createElement("small");detail.textContent=(g.phone?"Mobile: "+g.phone+" · ":"")+g.count+" invoice(s) · Billed ₹"+g.total.toFixed(2)+" · Received ₹"+g.paid.toFixed(2)+" · Balance ₹"+g.balance.toFixed(2);info.append(title,detail);card.append(info);
-  const details=document.createElement("details");details.style.cssText="flex-basis:100%;width:100%;margin-top:8px";const summaryEl=document.createElement("summary");summaryEl.textContent="View invoices";summaryEl.style.cssText="cursor:pointer;color:var(--wine);font-weight:700";details.append(summaryEl);
-  for(const o of g.orders){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap";const textEl=document.createElement("span");textEl.style.flex="1";textEl.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.billing_date||String(o.created_at||"").slice(0,10))+" · Total ₹"+Number(o.total_amount||0).toFixed(2)+" · Paid ₹"+Number(o.amount_paid||0).toFixed(2)+" · Due ₹"+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)).toFixed(2);const bill=document.createElement("button");bill.type="button";bill.className="btn light";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));row.append(textEl,bill);details.append(row);}
+  const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=g.name;
+  const detail=document.createElement("small");detail.textContent=(g.phone?"Mobile: "+g.phone+" · ":"")+g.count+" invoice(s) · Gross ₹"+g.total.toFixed(2)+" · Refunds ₹"+g.refund.toFixed(2)+" · Net billed ₹"+g.net.toFixed(2)+" · Received ₹"+g.paid.toFixed(2)+" · Balance ₹"+g.balance.toFixed(2);
+  info.append(title,detail);card.append(info);
+  const details=document.createElement("details");details.style.cssText="flex-basis:100%;width:100%;margin-top:8px";
+  const summaryEl=document.createElement("summary");summaryEl.textContent="View invoices";summaryEl.style.cssText="cursor:pointer;color:var(--wine);font-weight:700";details.append(summaryEl);
+  for(const o of g.orders){
+   const row=document.createElement("div");row.style.cssText="padding:9px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+   const textEl=document.createElement("span");textEl.style.flex="1";
+   textEl.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.billing_date||String(o.created_at||"").slice(0,10))+" · Gross ₹"+Number(o.total_amount||0).toFixed(2)+" · Refund ₹"+Number(o._refund||0).toFixed(2)+" · Net ₹"+Number(o._net||0).toFixed(2)+" · Received ₹"+Number(o._paid||0).toFixed(2)+" · Due ₹"+Math.max(0,Number(o._net||0)-Number(o._paid||0)).toFixed(2);
+   const bill=document.createElement("button");bill.type="button";bill.className="btn light";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));row.append(textEl,bill);details.append(row);
+  }
   card.append(details);box.append(card);
  }
 }
