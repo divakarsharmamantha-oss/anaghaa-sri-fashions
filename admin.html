@@ -343,12 +343,17 @@ function renderStockGroupProducts(category,name,items){
  const box=$("stockCollectionProducts");if(!box)return;box.innerHTML="";
  const back=document.createElement("button");back.type="button";back.className="btn light";back.textContent="← Back to "+category;back.addEventListener("click",()=>renderStockCategory(category));box.append(back);
  const heading=document.createElement("h3");heading.textContent=name+" · "+items.length+" designs";box.append(heading);
- const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf8";
- const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:500px";
- const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:10px'>Product / Design</th><th style='text-align:right;padding:10px'>Available stock</th><th style='text-align:right;padding:10px'>Tracking</th></tr>";table.append(head);
- const body=document.createElement("tbody");
- for(const p of items){const tr=document.createElement("tr");const vals=[(p.design_code||"")+" · "+(p.name||"Unnamed product"),p.stock_is_set===true?String(Number(p.stock_quantity||0)):"Not recorded",p.stock_is_set===true?"Tracked":"Awaiting stock setup"];for(let i=0;i<vals.length;i++){const td=document.createElement("td");td.textContent=vals[i];td.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:"+(i?"right":"left");tr.append(td);}body.append(tr);}
- table.append(body);wrap.append(table);box.append(wrap);
+ const note=document.createElement("p");note.className="note";note.textContent="Each design is shown separately. Available stock is the physical quantity recorded for that design.";box.append(note);
+ const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px";
+ for(const p of items){
+  const card=document.createElement("div");card.className="btn light";card.style.cssText="min-height:104px;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;text-align:left";
+  const code=document.createElement("strong");code.textContent=p.design_code||"Design";
+  const product=document.createElement("span");product.textContent=p.name||"Unnamed product";product.style.cssText="font-size:12px;line-height:1.35";
+  const qty=document.createElement("strong");qty.textContent=p.stock_is_set===true?"Available: "+Number(p.stock_quantity||0)+" pieces":"Stock not recorded";qty.style.cssText="font-size:12px;color:#65091e";
+  const status=document.createElement("small");status.textContent=p.stock_is_set===true?"Tracking active":"Awaiting stock setup";status.style.cssText="font-size:11px;opacity:.8";
+  card.append(code,product,qty,status);grid.append(card);
+ }
+ box.append(grid);
 }
 
 function renderStockCollectionProducts(collection){
