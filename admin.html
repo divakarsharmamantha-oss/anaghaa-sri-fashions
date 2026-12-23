@@ -226,7 +226,7 @@ $("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x
 function updateSaleBalancePreview(){
  const qty=Math.max(0,Number($("saleQty").value)||0),price=Math.max(0,Number($("saleUnitPrice").value)||0),discount=Math.max(0,Number($("saleDiscount").value)||0),paid=Math.max(0,Number($("salePaid").value)||0);
  const total=qty*Math.max(0,price-discount),received=Math.min(paid,total),balance=Math.max(0,total-received);
- $("saleBalancePreview").innerHTML="<b>Bill total: ₹"+total.toFixed(2)+"</b><span>Amount received: ₹"+received.toFixed(2)+" · <strong>Balance due: ₹"+balance.toFixed(2)+"</strong></span>";
+ const finalPerPiece=Math.max(0,price-discount);$("saleBalancePreview").innerHTML="<b>Final price per piece: ₹"+finalPerPiece.toFixed(2)+"</b><span>Bill total ("+qty+" × ₹"+finalPerPiece.toFixed(2)+"): ₹"+total.toFixed(2)+"</span><span>Amount received: ₹"+received.toFixed(2)+" · <strong>Balance due: ₹"+balance.toFixed(2)+"</strong></span>";
 }
 ["saleQty","saleUnitPrice","saleDiscount","salePaid"].forEach(id=>$(id).addEventListener("input",updateSaleBalancePreview));
 updateSaleBalancePreview();
