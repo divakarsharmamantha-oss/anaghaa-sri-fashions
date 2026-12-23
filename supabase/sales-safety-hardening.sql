@@ -124,6 +124,7 @@ drop trigger if exists sales_order_stock_change on public.sales_orders;
 create trigger sales_order_stock_change
 before update of status on public.sales_orders
 for each row execute function public.apply_sales_order_stock();
+revoke all on function public.apply_sales_order_stock() from public, anon, authenticated;
 
 -- Reject overpayments at the database layer, not only in the browser.
 create or replace function public.enforce_sales_payment_limit()
@@ -161,6 +162,7 @@ drop trigger if exists enforce_sales_payment_limit on public.sales_payments;
 create trigger enforce_sales_payment_limit
 before insert or update of order_id, amount on public.sales_payments
 for each row execute function public.enforce_sales_payment_limit();
+revoke all on function public.enforce_sales_payment_limit() from public, anon, authenticated;
 
 -- Never allow confirmed invoice items to be edited or removed; corrections
 -- should be handled through a return/exchange or a new invoice.
