@@ -470,11 +470,18 @@ async function loadStockOverview(){
  ];
  const getGroup=(p,category)=>{
   if(category==="Sarees")return stockCollectionNames(p)[0];
-  const words=stockSearchText(p),raw=p.size;
-  const sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim().toUpperCase());
-  const order=category==="Nighties"?["XL","XXL","FREE SIZE","FS"]:["MEDIUM","LARGE","XL","XXL"];
-  const found=order.find(x=>sizes.includes(x)||new RegExp("\\b"+(x==="FREE SIZE"?"(FREE\\s*SIZE|FS)":x)+"\\b","i").test(words));
-  return found==="FREE SIZE"||found==="FS"?"Free Size":found?found[0]+found.slice(1).toLowerCase():"Unspecified";
+  const raw=p.size;
+  const values=[...(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)),p.name,p.subcategory,p.description]
+   .filter(Boolean).join(" ").toUpperCase().replace(/[_-]+/g," ");
+  const has=(pattern)=>new RegExp("(^|[^A-Z0-9])"+pattern+"([^A-Z0-9]|$)","i").test(values);
+  if(category==="Nighties"){
+   if(has("FREE\\s*SIZE|F\\s*S"))return "Free Size";
+   if(has("XXL"))return "XXL";
+   if(has("XL"))return "XL";
+   return "Unspecified";
+  }
+  for(const size of ["MEDIUM","LARGE","XXL","XL"]){if(has(size))return size[0]+size.slice(1).toLowerCase();}
+  return "Unspecified";
  };
  const stats=(products)=>{
   const tracked=products.filter(p=>p.stock_is_set===true);
