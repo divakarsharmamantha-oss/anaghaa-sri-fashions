@@ -86,15 +86,38 @@ begin
       end loop;
     elsif old.status in ('confirmed','completed')
        and new.status = 'cancelled' then
+      -- Reverse the net stock effect of the invoice and its recorded returns /
+      -- exchanges, avoiding double-restoring items already returned.
       for item in
-        select product_id, sum(quantity)::integer as quantity
-        from public.sales_order_items
-        where order_id = new.id
+        with movements as (
+          select product_id, sum(quantity)::integer as sold_qty, 0::integer as returned_qty, 0::integer as replacement_qty
+          from public.sales_order_items
+          where order_id = new.id
+          group by product_id
+          union all
+          select returned_product_id, 0, sum(returned_quantity)::integer, 0
+          from public.sales_returns
+          where sales_order_id = new.id
+          group by returned_product_id
+          union all
+          select replacement_product_id, 0, 0, sum(replacement_quantity)::integer
+          from public.sales_returns
+          where sales_order_id = new.id and replacement_product_id is not null
+          group by replacement_product_id
+        )
+        select product_id,
+          sum(sold_qty - returned_qty + replacement_qty)::integer as quantity
+        from movements
         group by product_id
+        having sum(sold_qty - returned_qty + replacement_qty) <> 0
       loop
         update public.products
         set stock_quantity = stock_quantity + item.quantity
-        where id = item.product_id;
+        where id = item.product_id
+          and stock_quantity + item.quantity >= 0;
+        if not found then
+          raise exception 'Stock could not be safely restored while cancelling this invoice.';
+        end if;
       end loop;
     end if;
   end if;
@@ -170,3 +193,20 @@ create trigger protect_confirmed_invoice_items
 before update or delete on public.sales_order_items
 for each row execute function public.protect_confirmed_invoice_items();
 
+
+-- Payment entries are append-only so the receipt audit trail cannot be edited
+-- or erased. Record corrections as separate authorised financial adjustments.
+create or replace function public.protect_sales_payment_history()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  raise exception 'Payment history is retained and cannot be edited or deleted.';
+end;
+$$;
+
+drop trigger if exists protect_sales_payment_history on public.sales_payments;
+create trigger protect_sales_payment_history
+before update or delete on public.sales_payments
+for each row execute function public.protect_sales_payment_history();
