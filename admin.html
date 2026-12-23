@@ -31,7 +31,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button></nav>
 <div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
 <div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
@@ -93,14 +93,21 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <h2>Recent orders &amp; balances</h2>
 <div id="salesOrders"><p class="note">Loading orders…</p></div>
 </div>
+<div class="panel" data-admin-tab="ledger">
+<h2>Customer Ledger</h2>
+<p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
+<label for="ledgerSearch">Search customer name or mobile number</label>
+<input id="ledgerSearch" type="search" placeholder="Search customer…">
+<div id="customerLedger"><p class="note">Open Customer Ledger to load customer accounts.</p></div>
+</div>
 <div class="panel" id="legacyMigration" data-admin-tab="products"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
-document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>activateAdminTab(btn.dataset.tab)));
-let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();}));
+let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -284,6 +291,40 @@ async function printSalesInvoice(order){
  </style></head><body><main><header><div class="mark">ASF</div><div><h1>Anaghaa Sri Fashions</h1><p>Bring Out the Beauty on You</p><p>Pendurthi, Visakhapatnam · WhatsApp: +91 90596 25932</p></div></header><div class="meta"><div><b>Bill To</b><br>${invoiceEscape(order.customer_name||"Walk-in Customer")}<br>${invoiceEscape(order.customer_phone||"")}</div><div><b>INVOICE</b><br>INV-${String(order.order_number).padStart(5,"0")}<br>Billing date: ${new Date(billDate+"T00:00:00").toLocaleDateString("en-IN")}</div></div><h2>Product Details</h2><table><thead><tr><th>#</th><th>Design / Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Grand Total</span><b>₹${total.toFixed(2)}</b></div><div><span>Amount Received</span><span>₹${paid.toFixed(2)}</span></div><div class="balance"><span>Balance Due</span><span>₹${balance.toFixed(2)}</span></div></div><h2>Payment Details</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${paymentRows||'<tr><td colspan="3">No payment received</td></tr>'}</tbody></table><div class="thanks">Thank you for shopping with Anaghaa Sri Fashions!<br>For queries, contact +91 90596 25932.</div><button class="print" onclick="window.print()">Print / Save as PDF</button></main></body></html>`);
  w.document.close();w.focus();
 }
+let customerLedgerRows=[];
+async function loadCustomerLedger(){
+ const box=$("customerLedger");box.innerHTML="<p class='note'>Loading customer accounts…</p>";
+ const {data,error}=await db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).limit(1000);
+ if(error){box.textContent="Could not load customer ledger: "+error.message;return;}
+ const orders=(data||[]).filter(o=>o.status!=="cancelled");
+ const groups=new Map();
+ for(const o of orders){
+  const phone=String(o.customer_phone||"").replace(/\D/g,"");
+  const name=String(o.customer_name||"Walk-in customer").trim();
+  const key=phone?"phone:"+phone:"name:"+name.toLowerCase();
+  if(!groups.has(key))groups.set(key,{name,phone,total:0,paid:0,balance:0,count:0,orders:[]});
+  const g=groups.get(key);if(!g.name||g.name==="Walk-in customer")g.name=name;if(!g.phone&&phone)g.phone=phone;
+  g.total+=Number(o.total_amount||0);g.paid+=Number(o.amount_paid||0);g.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0));g.count++;g.orders.push(o);
+ }
+ customerLedgerRows=[...groups.values()].sort((a,b)=>b.balance-a.balance||a.name.localeCompare(b.name));
+ renderCustomerLedger();
+}
+function renderCustomerLedger(){
+ const box=$("customerLedger");if(!box)return;const q=String($("ledgerSearch")?.value||"").trim().toLowerCase();
+ const rows=customerLedgerRows.filter(g=>(g.name+" "+g.phone).toLowerCase().includes(q));
+ box.innerHTML="";
+ if(!rows.length){box.innerHTML='<p class="note">No matching customer accounts found.</p>';return;}
+ const summary=document.createElement("div");summary.className="grid";const totals=rows.reduce((a,g)=>({total:a.total+g.total,paid:a.paid+g.paid,balance:a.balance+g.balance}),{total:0,paid:0,balance:0});
+ for(const [label,value] of [["Billed",totals.total],["Received",totals.paid],["Balance due",totals.balance]]){const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent="₹"+value.toFixed(2);const s=document.createElement("span");s.textContent=label;card.append(b,s);summary.append(card);}box.append(summary);
+ for(const g of rows){
+  const card=document.createElement("div");card.className="product";card.style.flexWrap="wrap";card.style.alignItems="flex-start";
+  const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=g.name;const detail=document.createElement("small");detail.textContent=(g.phone?"Mobile: "+g.phone+" · ":"")+g.count+" invoice(s) · Billed ₹"+g.total.toFixed(2)+" · Received ₹"+g.paid.toFixed(2)+" · Balance ₹"+g.balance.toFixed(2);info.append(title,detail);card.append(info);
+  const details=document.createElement("details");details.style.cssText="flex-basis:100%;width:100%;margin-top:8px";const summaryEl=document.createElement("summary");summaryEl.textContent="View invoices";summaryEl.style.cssText="cursor:pointer;color:var(--wine);font-weight:700";details.append(summaryEl);
+  for(const o of g.orders){const row=document.createElement("div");row.style.cssText="padding:9px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap";const textEl=document.createElement("span");textEl.style.flex="1";textEl.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.billing_date||String(o.created_at||"").slice(0,10))+" · Total ₹"+Number(o.total_amount||0).toFixed(2)+" · Paid ₹"+Number(o.amount_paid||0).toFixed(2)+" · Due ₹"+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)).toFixed(2);const bill=document.createElement("button");bill.type="button";bill.className="btn light";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));row.append(textEl,bill);details.append(row);}
+  card.append(details);box.append(card);
+ }
+}
+$("ledgerSearch").addEventListener("input",renderCustomerLedger);
 async function addSalesPayment(order){
  const amountText=prompt("Additional amount received (₹):");if(amountText===null)return;const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
  const method=prompt("Payment method: cash, upi, bank_transfer, other","upi");if(method===null)return;const normalized=method.trim().toLowerCase();if(!["cash","upi","bank_transfer","other"].includes(normalized)){alert("Use cash, upi, bank_transfer or other.");return;}
