@@ -296,6 +296,10 @@ $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("U
 
 function stockCollectionNames(p){
  const cat=String(p.category||"Other").trim(),sub=String(p.subcategory||"").trim();
+ if(cat==="Sarees"){
+  const name=(sub+" "+String(p.name||"")+" "+String(p.description||"")).toLowerCase();
+  return /cotton/.test(name)?["Cotton Sarees"]:["Other Sarees"];
+ }
  if(["Dresses","Tops","Nighties"].includes(cat)){
   const raw=p.size,sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim()).filter(Boolean);
   const base=sub||cat;
