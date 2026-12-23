@@ -206,6 +206,42 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  }
 }
 
+
+/* Deterministic mobile flow: navigation is always the first visible item */
+@media(max-width:1000px){
+ #adminPanel:not(.hidden){
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  gap:10px!important;
+ }
+ #adminPanel>#status{order:0!important;flex:0 0 auto!important;width:100%!important}
+ #adminPanel>#adminTabs{
+  order:1!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:50!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  align-self:stretch!important;
+ }
+ #adminPanel>[data-admin-tab]{
+  order:2!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ #adminPanel>[data-admin-tab].tab-hidden{display:none!important}
+}
+
 </style>
 </head>
 <body>
