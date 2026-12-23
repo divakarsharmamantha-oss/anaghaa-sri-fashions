@@ -2,6 +2,33 @@
 -- Apply after sales-orders-setup.sql, returns-exchanges-setup.sql and stock-reconciliation-upgrade.sql.
 -- Additive safeguards: retains invoice/product history and makes stock status transitions consistent.
 
+-- Product catalogue access: customers may read only published designs;
+-- authenticated administrators retain full product-management access.
+alter table public.products enable row level security;
+drop policy if exists "Public can view active products" on public.products;
+create policy "Public can view active products"
+on public.products for select
+to anon, authenticated
+using (is_active = true);
+drop policy if exists "Admins manage products" on public.products;
+create policy "Admins manage products"
+on public.products for all
+to authenticated
+using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+
+-- Keep SECURITY DEFINER entry points restricted to authenticated admins;
+-- trigger-only functions must not be callable as RPC endpoints.
+revoke all on function public.record_sales_return(uuid,uuid,integer,text,text,numeric,uuid,integer,text) from public, anon;
+grant execute on function public.record_sales_return(uuid,uuid,integer,text,text,numeric,uuid,integer,text) to authenticated;
+revoke all on function public.set_product_opening_stock(uuid,integer) from public, anon;
+grant execute on function public.set_product_opening_stock(uuid,integer) to authenticated;
+revoke all on function public.adjust_product_stock(uuid,text,integer,text) from public, anon;
+grant execute on function public.adjust_product_stock(uuid,text,integer,text) to authenticated;
+revoke all on function public.refresh_sales_order_totals() from public, anon, authenticated;
+
 -- Keep payments within invoice value. NOT VALID preserves migration compatibility
 -- with any historical rows; all new/updated rows are enforced immediately.
 alter table public.sales_orders
