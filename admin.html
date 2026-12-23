@@ -1030,7 +1030,7 @@ async function loadSalesReport(){
  }
  box.innerHTML="";
  const cards=document.createElement("div");cards.className="grid";
- for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal)]){
+ for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal)]]){
   const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;card.append(b,s);cards.append(card);
  }
  box.append(cards);
