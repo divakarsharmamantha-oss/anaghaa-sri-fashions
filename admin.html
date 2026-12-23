@@ -163,6 +163,32 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminPanel>[data-admin-tab]{grid-column:1;grid-row:auto;align-self:start}
 }
 
+
+/* Tablet and phone layout: place navigation above full-width content */
+@media(max-width:1000px){
+ #adminPanel:not(.hidden){grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ #adminPanel>#status{grid-column:1!important;grid-row:1!important}
+ #adminPanel>#adminTabs{
+  grid-column:1!important;grid-row:2!important;
+  position:sticky;top:0;z-index:30;
+  width:100%;min-width:0;max-height:none;
+  overflow-x:auto;overflow-y:hidden;
+  display:flex;flex-direction:row;flex-wrap:nowrap;
+  align-items:stretch;gap:6px;padding:8px;
+  background:#fffdf8;
+ }
+ #adminPanel>#adminTabs .admin-tab{
+  flex:0 0 auto;width:auto;min-width:max-content;
+  white-space:nowrap;overflow-wrap:normal;
+  text-align:center;padding:10px 13px;font-size:12px;
+ }
+ #adminPanel>[data-admin-tab]{
+  grid-column:1!important;grid-row:auto!important;
+  width:100%;min-width:0;padding:15px;margin:0;
+ }
+ #adminPanel [data-admin-tab] .grid{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
