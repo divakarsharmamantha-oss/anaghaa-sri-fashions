@@ -737,9 +737,11 @@ async function loadStockOverview(){
   const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&!config.labels.includes(getGroup(p,config.category)));
   if(unclassified.length){
    const tr=document.createElement("tr"),v=stats(unclassified);
-   [ "Unclassified",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});
-   const viewCell=document.createElement("td");viewCell.style.cssText="padding:6px 3px;border:1px solid var(--line);text-align:center";
-   const view=document.createElement("button");view.type="button";view.className="btn light";view.textContent="View designs";view.style.cssText="padding:6px 9px;font-size:11px";
+   const labelCell=document.createElement("td");labelCell.style.cssText="padding:8px 3px;border:1px solid var(--line);text-align:left;font-weight:700";
+   const labelText=document.createElement("div");labelText.textContent="Unclassified";
+   const view=document.createElement("button");view.type="button";view.className="btn light";view.textContent="View designs";view.style.cssText="padding:5px 8px;font-size:11px;margin-top:5px;white-space:nowrap";
+   labelCell.append(labelText,view);tr.append(labelCell);
+   [v.designs,v.opening,v.sold,v.returned,v.available].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);text-align:center";tr.append(td);});
    const detailRow=document.createElement("tr");detailRow.className="unclassified-details hidden";
    const detailCell=document.createElement("td");detailCell.colSpan=6;detailCell.style.cssText="padding:10px;border:1px solid var(--line);background:#fff8ed";
    const detailTitle=document.createElement("strong");detailTitle.textContent="Unclassified "+config.category+" · "+unclassified.length+" designs";
@@ -754,7 +756,7 @@ async function loadStockOverview(){
    }
    detailCell.append(detailTitle,hint,list);detailRow.append(detailCell);
    view.addEventListener("click",()=>{const opening=detailRow.classList.contains("hidden");detailRow.classList.toggle("hidden",!opening);view.textContent=opening?"Hide designs":"View designs";});
-   viewCell.append(view);tr.append(viewCell);tbody.append(tr,detailRow);categoryProducts.push(...unclassified);
+   tbody.append(tr,detailRow);categoryProducts.push(...unclassified);
   }
   const v=stats(cachedProducts.filter(p=>String(p.category||"").trim()===config.category)),tr=document.createElement("tr");
   ["Total",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(i===0?"text-align:left":"text-align:center");tr.append(td);});tbody.append(tr);
