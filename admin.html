@@ -222,7 +222,7 @@ async function loadSalesProducts(){
  const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
  for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
 }
-$("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p){$("saleUnitPrice").value=Number(p.sale_price??p.price??0);$("saleDiscount").value="0";}});
+$("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p){const regular=Number(p.price??0),selling=p.sale_price==null?regular:Number(p.sale_price);$("saleUnitPrice").value=regular.toFixed(2);$("saleDiscount").value=Math.max(0,regular-selling).toFixed(2);updateSaleBalancePreview();}});
 function updateSaleBalancePreview(){
  const qty=Math.max(0,Number($("saleQty").value)||0),price=Math.max(0,Number($("saleUnitPrice").value)||0),discount=Math.max(0,Number($("saleDiscount").value)||0),paid=Math.max(0,Number($("salePaid").value)||0);
  const total=qty*Math.max(0,price-discount),received=Math.min(paid,total),balance=Math.max(0,total-received);
