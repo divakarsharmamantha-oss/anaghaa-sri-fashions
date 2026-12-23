@@ -1302,11 +1302,13 @@ async function editProduct(p){
 }
 async function toggleProduct(p){
  const next=p.is_active===false;
+ if(next&&p.stock_is_set===true&&Number(p.stock_quantity||0)<=0){message("status",p.design_code+" has zero available stock. Record a restock before making it visible.",true);return;}
  const {error}=await db.from("products").update({is_active:next}).eq("id",p.id);
  if(error){message("status","Could not change product visibility: "+error.message,true);return;}
  message("status",p.design_code+(next?" is now visible.":" is now hidden."));await loadProducts();
 }
-// Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.\n$("productSearch").addEventListener("input",renderProductList);
+// Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
+$("productSearch").addEventListener("input",renderProductList);
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
 </script>
 </body></html>
