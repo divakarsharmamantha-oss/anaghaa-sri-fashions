@@ -307,7 +307,7 @@ $("salesForm").addEventListener("submit",async e=>{
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
   if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
   const invoice="INV-"+String(order.order_number).padStart(5,"0");const stockNotes=items.map(x=>{const remaining=Number(x.product.stock_quantity||0)-x.qty;return x.product.design_code+": "+remaining+" left"+(remaining===0?" (SOLD OUT)":remaining<=2?" (LOW STOCK)":"");}).join("; ");let notice="✓ Order "+invoice+" recorded successfully. Stock updated: "+stockNotes+". Invoice total ₹"+total.toFixed(2)+", received ₹"+paid.toFixed(2)+", balance ₹"+(total-paid).toFixed(2)+".";message("status",notice);
-  $("salesForm").reset();$("saleBillingDate").value=localBillingDate();$("saleQty").value="1";$("saleDiscount").value="0";$("salePaid").value="0";await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+  $("salesForm").reset();document.querySelectorAll(".sale-item-row").forEach((row,i)=>{if(i>0)row.remove();});renumberSaleItems();$("saleBillingDate").value=localBillingDate();$("salePaid").value="0";updateSaleBalancePreview();await loadProducts();await loadSalesDashboard();await loadSalesProducts();
  }catch(err){message("status",err.message||"Could not save sale.",true);}
  finally{btn.disabled=false;btn.textContent="Save & confirm sale";}
 });
