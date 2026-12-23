@@ -688,8 +688,8 @@ async function loadStockOverview(){
  const configs=[
   {category:"Dresses",labels:["Medium","Large","XL","XXL"]},
   {category:"Sarees",labels:["Cotton Sarees","Other Sarees"]},
-  {category:"Tops",labels:["Medium","Large","XL","XXL"]},
-  {category:"Nighties",labels:["XL","XXL","Free Size"]}
+  {category:"Tops",labels:["All Sizes (Large / XL / XXL)"]},
+  {category:"Nighties",labels:["All Sizes (XL / XXL / Free Size)"]}
  ];
  const getGroup=(p,category)=>{
   if(category==="Sarees")return stockCollectionNames(p)[0];
@@ -723,7 +723,8 @@ async function loadStockOverview(){
   if(category==="Tops"||category==="Nighties"){
    const raw=Array.isArray(p.size)?p.size:String(p.size||"").split(/[,/|]/);
    const allowed=category==="Tops"?["Large","XL","XXL"]:["XL","XXL","Free Size"];
-   return allowed.filter(label=>raw.some(value=>String(value||"").trim().toLowerCase()===label.toLowerCase()));
+   return allowed.some(label=>raw.some(value=>String(value||"").trim().toLowerCase()===label.toLowerCase()))
+    ?[category==="Tops"?"All Sizes (Large / XL / XXL)":"All Sizes (XL / XXL / Free Size)"]:[];
   }
   const group=getGroup(p,category);
   return group?[group]:[];
