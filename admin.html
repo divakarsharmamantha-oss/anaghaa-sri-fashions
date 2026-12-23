@@ -219,6 +219,7 @@ async function loadSalesProducts(){
  const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
  const el=$("stockProduct");el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;select.append(o);}select.value=previous;});updateSaleBalancePreview();
 }
+let cachedProducts=[];
 function addSaleItemRow(){
  const row=document.createElement("div");row.className="sale-item-row";row.style.cssText="border:1px solid #eadcc8;border-radius:12px;padding:12px;background:#fffaf1";
  row.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b class="sale-item-heading">Product 1</b><button type="button" class="btn light remove-sale-item">Remove</button></div><div class="grid"><div><label>Product / Design *</label><select class="item-product" required><option value="">Choose a design</option></select></div><div><label>Quantity *</label><input class="item-qty" type="number" min="1" step="1" value="1" required></div><div><label>Regular price per piece (₹) *</label><input class="item-price" type="number" min="0" step="0.01" required></div><div><label>Discount per piece (₹)</label><input class="item-discount" type="number" min="0" step="0.01" value="0"></div><div class="item-final" style="grid-column:1/-1;font-weight:700;color:#65091e">Final price: ₹0.00 · Line total: ₹0.00</div></div>';
@@ -320,7 +321,7 @@ $("saveStock").addEventListener("click",async()=>{
 
 $("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
 function localBillingDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
-let cachedProducts=[];
+
 function renderInventory(data){
  const total=data.length,active=data.filter(p=>p.is_active!==false).length;
  $("inventorySummary").innerHTML="";
