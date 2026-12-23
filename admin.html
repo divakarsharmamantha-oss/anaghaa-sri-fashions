@@ -64,6 +64,10 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminTabs .admin-tab{font-size:11px;padding:10px 7px}
  #adminPanel>[data-admin-tab]{padding:12px}
 }
+
+/* Keep the sidebar beside the active section, not below the content */
+#adminTabs{grid-row:1!important;align-self:start}
+#adminPanel>[data-admin-tab]{grid-row:1}
 </style>
 </head>
 <body>
