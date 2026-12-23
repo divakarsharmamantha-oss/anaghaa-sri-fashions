@@ -84,5 +84,5 @@ begin
 end;
 $$;
 
-revoke all on function public.set_product_opening_stock(uuid, integer) from public;
+revoke all on function public.set_product_opening_stock(uuid, integer) from public, anon;
 grant execute on function public.set_product_opening_stock(uuid, integer) to authenticated;
