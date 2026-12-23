@@ -381,18 +381,26 @@ async function loadStockOverview(){
   db.from("sales_returns").select("returned_product_id,returned_quantity")
  ]);
  if(itemsResult.error||ordersResult.error||returnsResult.error){box.textContent="Could not load stock overview: "+(itemsResult.error||ordersResult.error||returnsResult.error).message;return;}
- const validOrders=new Set((ordersResult.data||[]).map(x=>x.id));
- const sold=new Map(),returned=new Map();
+ const validOrders=new Set((ordersResult.data||[]).map(x=>x.id)),sold=new Map(),returned=new Map();
  for(const x of itemsResult.data||[])if(validOrders.has(x.order_id))sold.set(x.product_id,(sold.get(x.product_id)||0)+Number(x.quantity||0));
  for(const x of returnsResult.data||[])returned.set(x.returned_product_id,(returned.get(x.returned_product_id)||0)+Number(x.returned_quantity||0));
- const rows=(cachedProducts||[]).filter(p=>p.stock_is_set).sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
- if(!rows.length){box.innerHTML='<p class="note">No opening stock has been entered yet.</p>';return;}
- const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:560px";
- const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:9px;border-bottom:1px solid var(--line)'>Design</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Opening</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Sold</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Returned</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Available</th></tr>";table.append(head);
- const body=document.createElement("tbody");
- for(const p of rows){const tr=document.createElement("tr");const vals=[p.design_code+" · "+p.name,String(p.opening_stock_quantity??p.stock_quantity??0),String(sold.get(p.id)||0),String(returned.get(p.id)||0),String(p.stock_quantity??0)];for(let i=0;i<vals.length;i++){const td=document.createElement("td");td.textContent=vals[i];td.style.cssText="padding:9px;border-bottom:1px solid var(--line);text-align:"+(i?"right":"left");tr.append(td);}body.append(tr);}
- table.append(body);box.innerHTML="";box.style.overflowX="auto";box.append(table);
+ const rows=[...(cachedProducts||[])].sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
+ if(!rows.length){box.innerHTML='<p class="note">No product records found.</p>';return;}
+ const groups=new Map();for(const p of rows){const cat=p.category||"Uncategorised";if(!groups.has(cat))groups.set(cat,[]);groups.get(cat).push(p);}
+ box.innerHTML="";
+ for(const [category,products] of groups){
+  const known=products.filter(p=>p.stock_is_set),opening=known.reduce((n,p)=>n+Number(p.opening_stock_quantity??p.stock_quantity??0),0),soldTotal=products.reduce((n,p)=>n+(sold.get(p.id)||0),0),returnedTotal=products.reduce((n,p)=>n+(returned.get(p.id)||0),0),available=known.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
+  const section=document.createElement("section");section.style.cssText="margin:12px 0 20px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf8";
+  const heading=document.createElement("h3");heading.style.margin="0 0 8px";heading.textContent=category+" · "+products.length+" designs";section.append(heading);
+  const summary=document.createElement("p");summary.className="note";summary.textContent="Opening: "+opening+" · Sold: "+soldTotal+" · Returned: "+returnedTotal+" · Available: "+available+" · Stock not entered: "+(products.length-known.length);section.append(summary);
+  const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:560px";
+  const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:9px;border-bottom:1px solid var(--line)'>Design</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Opening</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Sold</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Returned</th><th style='text-align:right;padding:9px;border-bottom:1px solid var(--line)'>Available</th></tr>";table.append(head);
+  const body=document.createElement("tbody");
+  for(const p of products){const set=!!p.stock_is_set,tr=document.createElement("tr"),vals=[p.design_code+" · "+p.name,set?String(p.opening_stock_quantity??p.stock_quantity??0):"Not entered",String(sold.get(p.id)||0),String(returned.get(p.id)||0),set?String(p.stock_quantity??0):"Not entered"];for(let i=0;i<vals.length;i++){const td=document.createElement("td");td.textContent=vals[i];td.style.cssText="padding:9px;border-bottom:1px solid var(--line);text-align:"+(i?"right":"left");if(!set&&i>0)td.style.color="#987b50";tr.append(td);}body.append(tr);}
+  table.append(body);const wrap=document.createElement("div");wrap.style.overflowX="auto";wrap.append(table);section.append(wrap);box.append(section);
+ }
 }
+
 async function loadStockAdjustments(){
  const select=$("adjustProduct"),previous=select.value;
  select.innerHTML='<option value="">Choose a design</option>';
