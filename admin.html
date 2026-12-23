@@ -31,7 +31,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments">Stock Adjustments</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns">Returns / Exchanges</button></nav>
 <div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
 <div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
@@ -139,7 +139,31 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="grid"><div><label for="adjustFrom">From date</label><input id="adjustFrom" type="date"></div><div><label for="adjustTo">To date</label><input id="adjustTo" type="date"></div></div>
 <div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button></div>
 <div id="adjustmentList"><p class="note">Open Stock Adjustments to load history.</p></div>
-</div><div class="panel" data-admin-tab="ledger">
+</div>
+<div class="panel" data-admin-tab="returns">
+<h2>Customer Returns &amp; Exchanges</h2>
+<p class="note">Select the original invoice and returned product. Returns add the item back to stock. Exchanges also deduct the replacement item from stock. Any refund is recorded here for reference.</p>
+<form id="returnForm">
+<div class="grid">
+<div><label for="returnOrder">Original invoice *</label><select id="returnOrder" required><option value="">Loading invoices…</option></select></div>
+<div><label for="returnProduct">Returned product *</label><select id="returnProduct" required><option value="">Choose an invoice first</option></select></div>
+<div><label for="returnQty">Returned quantity *</label><input id="returnQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="returnType">Transaction type *</label><select id="returnType"><option value="return">Customer return</option><option value="exchange">Exchange</option></select></div>
+<div id="returnRefundField"><label for="returnRefund">Refund amount (₹)</label><input id="returnRefund" type="number" min="0" step="0.01" value="0"></div>
+<div id="replacementProductField" class="hidden"><label for="replacementProduct">Replacement product *</label><select id="replacementProduct"><option value="">Choose replacement design</option></select></div>
+<div id="replacementQtyField" class="hidden"><label for="replacementQty">Replacement quantity *</label><input id="replacementQty" type="number" min="1" step="1" value="1"></div>
+<div><label for="returnReason">Return reason *</label><select id="returnReason" required><option value="">Choose reason</option><option>Size issue</option><option>Defective / damaged</option><option>Wrong product</option><option>Customer changed mind</option><option>Other</option></select></div>
+</div>
+<label for="returnNotes">Notes</label><textarea id="returnNotes" placeholder="Optional details"></textarea>
+<div class="actions"><button class="btn" type="submit" id="saveReturn">Save return / exchange</button></div>
+<p class="note">Only confirmed invoices can be selected. The system prevents returning more units than were originally sold and already returned.</p>
+</form>
+<h2 style="margin-top:24px">Return &amp; exchange history</h2>
+<div class="grid"><div><label for="returnFrom">From date</label><input id="returnFrom" type="date"></div><div><label for="returnTo">To date</label><input id="returnTo" type="date"></div></div>
+<div class="actions"><button type="button" class="btn light" id="loadReturns">View history</button></div>
+<div id="returnHistory"><p class="note">Loading return history…</p></div>
+</div>
+<div class="panel" data-admin-tab="ledger">
 <h2>Customer Ledger</h2>
 <p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
 <label for="ledgerSearch">Search customer name or mobile number</label>
@@ -152,8 +176,8 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
-document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();}));
-let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger","reports","expenses","adjustments"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();}));
+let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -394,6 +418,61 @@ $("stockAdjustmentForm").addEventListener("submit",async e=>{
   await loadStockAdjustments();
  }catch(err){message("status","Stock adjustment failed: "+(err.message||err),true);}
  finally{btn.disabled=false;btn.textContent="Save stock adjustment";}
+});
+let returnInvoiceRows=[];
+async function loadReturns(){
+ const orderSelect=$("returnOrder"),productSelect=$("replacementProduct");
+ const previous=orderSelect.value;
+ orderSelect.innerHTML='<option value="">Choose original invoice</option>';
+ const {data:orders,error:orderError}=await db.from("sales_orders").select("id,order_number,customer_name,billing_date,status").in("status",["confirmed","completed"]).order("billing_date",{ascending:false}).limit(1000);
+ if(orderError){orderSelect.innerHTML='<option value="">Could not load invoices</option>';message("status","Could not load return invoices: "+orderError.message,true);return;}
+ returnInvoiceRows=orders||[];
+ for(const o of returnInvoiceRows){const opt=document.createElement("option");opt.value=o.id;opt.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.customer_name||"Walk-in")+" · "+(o.billing_date||"");orderSelect.append(opt);}
+ if(returnInvoiceRows.some(o=>o.id===previous))orderSelect.value=previous;
+ productSelect.innerHTML='<option value="">Choose replacement design</option>';
+ for(const p of cachedProducts.filter(x=>x.stock_is_set).sort((a,b)=>a.design_code.localeCompare(b.design_code))){const opt=document.createElement("option");opt.value=p.id;opt.textContent=p.design_code+" · "+p.name+" · Stock: "+Number(p.stock_quantity||0);productSelect.append(opt);}
+ await loadReturnInvoiceItems();
+ await renderReturnHistory();
+}
+async function loadReturnInvoiceItems(){
+ const orderId=$("returnOrder").value,select=$("returnProduct");select.innerHTML='<option value="">Choose returned product</option>';
+ if(!orderId)return;
+ const {data,error}=await db.from("sales_order_items").select("product_id,design_code,product_name,quantity").eq("order_id",orderId);
+ if(error){message("status","Could not load invoice products: "+error.message,true);return;}
+ for(const x of data||[]){const opt=document.createElement("option");opt.value=x.product_id;opt.textContent=x.design_code+" · "+x.product_name+" · Sold: "+x.quantity;select.append(opt);}
+}
+async function renderReturnHistory(){
+ const box=$("returnHistory"),from=$("returnFrom").value,to=$("returnTo").value;box.innerHTML='<p class="note">Loading return history…</p>';
+ let q=db.from("sales_returns").select("id,return_number,sales_order_id,returned_design_code,returned_quantity,return_type,reason,refund_amount,replacement_design_code,replacement_quantity,notes,created_at").order("created_at",{ascending:false}).limit(500);
+ if(from)q=q.gte("created_at",from+"T00:00:00+05:30");if(to)q=q.lte("created_at",to+"T23:59:59+05:30");
+ const {data,error}=await q;if(error){box.textContent="Could not load return history: "+error.message+" (Run returns-exchanges-setup.sql in Supabase first.)";return;}
+ box.innerHTML="";if(!data?.length){box.innerHTML='<p class="note">No returns or exchanges recorded for this period.</p>';return;}
+ for(const x of data){const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent="RET-"+String(x.return_number).padStart(5,"0")+" · "+x.return_type.toUpperCase()+" · "+x.returned_design_code;const detail=document.createElement("small");detail.textContent=new Date(x.created_at).toLocaleString("en-IN")+" · Qty "+x.returned_quantity+" · Reason: "+x.reason+(x.replacement_design_code?" · Replacement: "+x.replacement_design_code+" × "+x.replacement_quantity:"")+(Number(x.refund_amount)>0?" · Refund: ₹"+Number(x.refund_amount).toFixed(2):"")+(x.notes?" · "+x.notes:"");info.append(title,detail);row.append(info);box.append(row);}
+}
+$("returnOrder").addEventListener("change",loadReturnInvoiceItems);
+$("returnType").addEventListener("change",()=>{const exchange=$("returnType").value==="exchange";$("replacementProductField").classList.toggle("hidden",!exchange);$("replacementQtyField").classList.toggle("hidden",!exchange);$("returnRefundField").classList.toggle("hidden",exchange);});
+$("loadReturns").addEventListener("click",renderReturnHistory);
+$("returnFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
+$("returnTo").value=localBillingDate();
+$("returnForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveReturn"),orderId=$("returnOrder").value,productId=$("returnProduct").value,type=$("returnType").value,qty=Number($("returnQty").value),refund=Number($("returnRefund").value||0),reason=$("returnReason").value;
+ if(!orderId||!productId){message("status","Choose the original invoice and returned product.",true);return;}
+ if(!Number.isInteger(qty)||qty<1){message("status","Enter a valid returned quantity.",true);return;}
+ if(!reason){message("status","Choose a return reason.",true);return;}
+ const replacementId=type==="exchange"?$("replacementProduct").value:null,replacementQty=type==="exchange"?Number($("replacementQty").value||0):0;
+ if(type==="exchange"&&(!replacementId||!Number.isInteger(replacementQty)||replacementQty<1)){message("status","Choose a replacement product and valid quantity.",true);return;}
+ if(type==="return"&&(!Number.isFinite(refund)||refund<0)){message("status","Enter a valid refund amount.",true);return;}
+ const invoice=returnInvoiceRows.find(o=>o.id===orderId);
+ if(!confirm("Confirm "+type+" for "+(invoice?"INV-"+String(invoice.order_number).padStart(5,"0"):"selected invoice")+"? Returned quantity: "+qty+(type==="exchange"?" · Replacement quantity: "+replacementQty:" · Refund: ₹"+refund.toFixed(2))+". Stock will be updated."))return;
+ btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const {data,error}=await db.rpc("record_sales_return",{p_order_id:orderId,p_returned_product_id:productId,p_returned_quantity:qty,p_return_type:type,p_reason:reason,p_refund_amount:type==="return"?refund:0,p_replacement_product_id:replacementId,p_replacement_quantity:replacementQty,p_notes:$("returnNotes").value.trim()||null});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  message("status","✓ "+(type==="return"?"Return":"Exchange")+" RET-"+String(result?.return_number||"").padStart(5,"0")+" saved. Returned stock: "+result?.returned_stock+(type==="exchange"?" · Replacement stock: "+result?.replacement_stock:"")+".");
+  $("returnForm").reset();$("returnType").dispatchEvent(new Event("change"));await loadProducts();await loadReturns();
+ }catch(err){message("status","Could not save return / exchange: "+(err.message||err),true);}
+ finally{btn.disabled=false;btn.textContent="Save return / exchange";}
 });
 async function loadExpenses(){
  const box=$("expenseList"),from=$("expenseFrom").value,to=$("expenseTo").value;
