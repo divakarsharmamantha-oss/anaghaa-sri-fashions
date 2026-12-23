@@ -1020,9 +1020,36 @@ function downloadSalesReportExcel(){
 function downloadSalesReportPdf(){
  if(!currentSalesReport){message("status","Generate a sales report first.",true);return;}
  const w=window.open("","_blank");if(!w){message("status","Please allow pop-ups to print or save the PDF.",true);return;}
- const report=$("salesReportOutput").cloneNode(true);report.querySelectorAll("button").forEach(b=>b.remove());
- w.document.write("<!doctype html><html><head><title>Anaghaa Sri Fashions Sales Report</title><style>body{font:12px Arial;padding:24px;color:#222}h1,h2,h3{color:#650b29}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}.stat{display:inline-block;padding:10px;margin:5px;border:1px solid #ddd}</style></head><body><h1>Anaghaa Sri Fashions</h1><h2>Sales Report</h2><p>Period: "+currentSalesReport.from+" to "+currentSalesReport.to+"</p></body></html>");
- w.document.body.append(report);w.document.close();w.focus();w.print();
+ const report=$("salesReportOutput").cloneNode(true);
+ report.querySelectorAll("button,.actions").forEach(el=>el.remove());
+ const safeFrom=reportDateLocal(currentSalesReport.from),safeTo=reportDateLocal(currentSalesReport.to);
+ w.document.open();
+ w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anaghaa Sri Fashions - Sales Report</title><style>
+ *{box-sizing:border-box}
+ @page{size:A4 portrait;margin:12mm}
+ html,body{margin:0;padding:0;background:#fff;color:#302323;font:10pt/1.45 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{width:100%}
+ .report-page{width:100%;max-width:186mm;margin:0 auto;padding:0}
+ .report-header{border-bottom:2px solid #65091e;padding:0 0 8mm;margin-bottom:7mm}
+ h1{font: bold 21pt Georgia,serif;color:#65091e;margin:0 0 2mm}
+ h2{font:bold 15pt Georgia,serif;color:#65091e;margin:0 0 2mm}
+ h3{font:bold 12pt Georgia,serif;color:#65091e;margin:7mm 0 3mm}
+ .period{font-size:10pt;color:#5d514b;margin:0}
+ .grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm}
+ .stat{display:block!important;min-width:0;padding:4mm;margin:0;border:1px solid #dfd2c2;border-radius:2mm;background:#fffaf2;break-inside:avoid}
+ .stat b{display:block;font:bold 13pt Georgia,serif;color:#65091e;overflow-wrap:anywhere}
+ .stat span{display:block;font-size:8pt;color:#62544d;margin-top:1mm}
+ table{border-collapse:collapse;width:100%;font-size:8.5pt;table-layout:auto}
+ th,td{border:1px solid #d8cbbb;padding:2.5mm;text-align:left;vertical-align:top}
+ th{background:#fff1dc;color:#65091e;font-weight:700}
+ tr{break-inside:avoid}
+ .note{font-size:8pt;color:#62544d}
+ .report-page>div{max-width:100%}
+ @media screen{body{padding:12mm;background:#f3f0eb}.report-page{background:#fff;padding:12mm;box-shadow:0 2px 14px #0002}}
+ @media print{.report-page{max-width:none}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ </style></head><body><main class="report-page"><header class="report-header"><h1>Anaghaa Sri Fashions</h1><h2>Sales Report</h2><p class="period">Report period: ${safeFrom} to ${safeTo}</p></header><section id="report-content">${report.innerHTML}</section></main></body></html>`);
+ w.document.close();w.focus();
+ setTimeout(()=>{try{w.print();}catch(error){/* Leave the report open for manual printing. */}},350);
 }
 async function loadSalesReport(){
  const from=$("reportFrom").value,to=$("reportTo").value,box=$("salesReportOutput");
