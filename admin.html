@@ -152,6 +152,17 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminPanel>[data-admin-tab]{grid-row:3;grid-column:1}
 }
 
+
+/* Final grid flow: all visible panels stack in the content column */
+@media(min-width:701px){
+ #adminPanel>#adminTabs{grid-column:1;grid-row:2 / span 30;align-self:start}
+ #adminPanel>[data-admin-tab]{grid-column:2;grid-row:auto;align-self:start}
+}
+@media(max-width:700px){
+ #adminPanel>#adminTabs{grid-column:1;grid-row:2;align-self:start}
+ #adminPanel>[data-admin-tab]{grid-column:1;grid-row:auto;align-self:start}
+}
+
 </style>
 </head>
 <body>
