@@ -12,12 +12,51 @@ alter table public.products
   add constraint products_opening_stock_quantity_nonnegative
   check (opening_stock_quantity is null or opening_stock_quantity >= 0);
 
--- Existing tracked products are backfilled only when the opening quantity is absent.
--- At the time of this migration, the audited database has no sales, returns or stock adjustments.
-update public.products
-set opening_stock_quantity = coalesce(stock_quantity, 0)
-where stock_is_set = true
-  and opening_stock_quantity is null;
+-- Reconstruct opening stock from the current balance and recorded movements.
+-- This keeps any sales, returns, replacement items and stock adjustments made
+-- before this migration from being counted twice.
+with sold as (
+  select i.product_id, sum(i.quantity)::integer as qty
+  from public.sales_order_items i
+  join public.sales_orders o on o.id = i.order_id
+  where o.status in ('confirmed', 'completed')
+  group by i.product_id
+),
+returned as (
+  select returned_product_id as product_id, sum(returned_quantity)::integer as qty
+  from public.sales_returns
+  group by returned_product_id
+),
+replaced as (
+  select replacement_product_id as product_id, sum(replacement_quantity)::integer as qty
+  from public.sales_returns
+  where replacement_product_id is not null
+  group by replacement_product_id
+),
+adjustments as (
+  select product_id,
+    sum(quantity) filter (where adjustment_type = 'additional_stock')::integer as added,
+    sum(quantity) filter (where adjustment_type = 'damaged')::integer as damaged,
+    sum(quantity) filter (where adjustment_type = 'customer_return')::integer as customer_returned
+  from public.stock_adjustments
+  group by product_id
+)
+update public.products p
+set opening_stock_quantity =
+  coalesce(p.stock_quantity, 0)
+  - coalesce(a.added, 0)
+  - coalesce(r.qty, 0)
+  - coalesce(a.customer_returned, 0)
+  + coalesce(s.qty, 0)
+  + coalesce(x.qty, 0)
+  + coalesce(a.damaged, 0)
+from (select 1) seed
+left join sold s on s.product_id = p.id
+left join returned r on r.product_id = p.id
+left join replaced x on x.product_id = p.id
+left join adjustments a on a.product_id = p.id
+where p.stock_is_set = true
+  and p.opening_stock_quantity is null;
 
 create or replace function public.set_product_opening_stock(
   p_product_id uuid,
