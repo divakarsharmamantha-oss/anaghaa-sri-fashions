@@ -31,7 +31,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button></nav>
 <div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
 <div class="panel" data-admin-tab="products">
 <h2>Add a new design</h2>
@@ -93,6 +93,16 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <h2>Recent orders &amp; balances</h2>
 <div id="salesOrders"><p class="note">Loading orders…</p></div>
 </div>
+<div class="panel" data-admin-tab="reports">
+<h2>Sales Reports</h2>
+<p class="note">Review confirmed sales, payments received and outstanding balances for any date range. Reports use the invoice billing date.</p>
+<div class="grid">
+<div><label for="reportFrom">From date</label><input id="reportFrom" type="date"></div>
+<div><label for="reportTo">To date</label><input id="reportTo" type="date"></div>
+</div>
+<div class="actions"><button type="button" class="btn" id="runSalesReport">Generate report</button><button type="button" class="btn light" id="todaySalesReport">Today</button><button type="button" class="btn light" id="monthSalesReport">This month</button></div>
+<div id="salesReportOutput"><p class="note">Choose a date range and generate the report.</p></div>
+</div>
 <div class="panel" data-admin-tab="ledger">
 <h2>Customer Ledger</h2>
 <p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
@@ -106,7 +116,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
-document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();}));
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();}));
 let initialAdminTab="products";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","sales","stock","history","ledger"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
@@ -291,6 +301,31 @@ async function printSalesInvoice(order){
  </style></head><body><main><header><div class="mark">ASF</div><div><h1>Anaghaa Sri Fashions</h1><p>Bring Out the Beauty on You</p><p>Pendurthi, Visakhapatnam · WhatsApp: +91 90596 25932</p></div></header><div class="meta"><div><b>Bill To</b><br>${invoiceEscape(order.customer_name||"Walk-in Customer")}<br>${invoiceEscape(order.customer_phone||"")}</div><div><b>INVOICE</b><br>INV-${String(order.order_number).padStart(5,"0")}<br>Billing date: ${new Date(billDate+"T00:00:00").toLocaleDateString("en-IN")}</div></div><h2>Product Details</h2><table><thead><tr><th>#</th><th>Design / Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Grand Total</span><b>₹${total.toFixed(2)}</b></div><div><span>Amount Received</span><span>₹${paid.toFixed(2)}</span></div><div class="balance"><span>Balance Due</span><span>₹${balance.toFixed(2)}</span></div></div><h2>Payment Details</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${paymentRows||'<tr><td colspan="3">No payment received</td></tr>'}</tbody></table><div class="thanks">Thank you for shopping with Anaghaa Sri Fashions!<br>For queries, contact +91 90596 25932.</div><button class="print" onclick="window.print()">Print / Save as PDF</button></main></body></html>`);
  w.document.close();w.focus();
 }
+function reportDateLocal(d){const x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
+function reportMoney(v){return "₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+async function loadSalesReport(){
+ const from=$("reportFrom").value,to=$("reportTo").value,box=$("salesReportOutput");
+ if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
+ if(from>to){box.innerHTML='<p class="note">From date cannot be after To date.</p>';return;}
+ box.innerHTML='<p class="note">Generating report…</p>';
+ const {data,error}=await db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date",{ascending:true}).limit(5000);
+ if(error){box.textContent="Could not generate report: "+error.message;return;}
+ const rows=(data||[]).filter(o=>o.status!=="cancelled");
+ const total=rows.reduce((s,o)=>s+Number(o.total_amount||0),0),received=rows.reduce((s,o)=>s+Number(o.amount_paid||0),0),due=rows.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0)),0);
+ const daily=new Map();for(const o of rows){const d=o.billing_date||String(o.created_at||"").slice(0,10);if(!daily.has(d))daily.set(d,{date:d,count:0,total:0,received:0,due:0});const x=daily.get(d);x.count++;x.total+=Number(o.total_amount||0);x.received+=Number(o.amount_paid||0);x.due+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_paid||0));}
+ box.innerHTML="";
+ const cards=document.createElement("div");cards.className="grid";
+ for(const [label,value] of [["Invoices / Sales",String(rows.length)],["Total Sales",reportMoney(total)],["Amount Received",reportMoney(received)],["Outstanding Balance",reportMoney(due)]]){const c=document.createElement("div");c.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;c.append(b,s);cards.append(c);}box.append(cards);
+ const heading=document.createElement("h3");heading.style.color="var(--wine)";heading.textContent="Date-wise sales";box.append(heading);
+ if(!daily.size){const p=document.createElement("p");p.className="note";p.textContent="No confirmed invoices found for this date range.";box.append(p);return;}
+ const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto";const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:560px";const thead=document.createElement("thead");const tr=document.createElement("tr");
+ for(const t of ["Billing date","Invoices","Sales total","Received","Balance due"]){const th=document.createElement("th");th.textContent=t;th.style.cssText="text-align:left;padding:10px;border-bottom:1px solid var(--line);color:var(--wine)";tr.append(th);}thead.append(tr);table.append(thead);
+ const tbody=document.createElement("tbody");for(const x of [...daily.values()].sort((a,b)=>b.date.localeCompare(a.date))){const row=document.createElement("tr");for(const v of [reportDateLocal(x.date),String(x.count),reportMoney(x.total),reportMoney(x.received),reportMoney(x.due)]){const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:10px;border-bottom:1px solid var(--line)";row.append(td);}tbody.append(row);}table.append(tbody);wrap.append(table);box.append(wrap);
+ const foot=document.createElement("p");foot.className="note";foot.textContent="Cancelled invoices are excluded. Sales are grouped by billing date; payment figures reflect amounts recorded against each invoice.";box.append(foot);
+}
+$("runSalesReport").addEventListener("click",loadSalesReport);
+$("todaySalesReport").addEventListener("click",()=>{const d=new Date();const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("reportFrom").value=v;$("reportTo").value=v;loadSalesReport();});
+$("monthSalesReport").addEventListener("click",()=>{const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");$("reportFrom").value=y+"-"+m+"-01";$("reportTo").value=y+"-"+m+"-"+String(d.getDate()).padStart(2,"0");loadSalesReport();});
 let customerLedgerRows=[];
 async function loadCustomerLedger(){
  const box=$("customerLedger");box.innerHTML="<p class='note'>Loading customer accounts…</p>";
