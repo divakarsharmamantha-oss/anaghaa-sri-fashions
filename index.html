@@ -1657,7 +1657,7 @@ try{
  const {data:liveRows,error:liveError}=await liveDb.from("products").select("design_code,name,category,subcategory,size,price,sale_price,discount_percent,image_urls,is_active,sort_order,stock_quantity,stock_is_set").eq("is_active",true).order("sort_order",{ascending:true});
  if(liveError)throw liveError;
  if(Array.isArray(liveRows)&&liveRows.length){
-  liveRows.forEach(row=>{const n=Number(row.sort_order);if(n>=144&&n<=159)row.size={"144":["XXL"],"145":["XXL"],"146":["XXL"],"147":["XXL"],"148":["XXL"],"149":["XXL"],"150":["XXL"],"151":["Large"],"152":["Large"],"153":["Large"],"154":["Large"],"155":["Large"],"156":["Large"],"157":["Large"],"158":["Large"],"159":["Large"]}[n]||[];dbCatalogByOrder.set(n,row);});
+  liveRows.forEach(row=>{const n=Number(row.sort_order);if(n>=1&&n<=191){const sizeByDesign=n>=1&&n<=15||n===37||n>=185&&n<=191?["XXL"]:n>=16&&n<=30||n>=76&&n<=81||n>=172&&n<=174?["XL"]:n>=70&&n<=75||n>=175&&n<=184?["Large"]:n>=82&&n<=88?["Medium"]:n>=144&&n<=150?["XXL"]:n>=151&&n<=159?["Large"]:[];if(sizeByDesign.length)row.size=sizeByDesign;}dbCatalogByOrder.set(n,row);});
   gallery.innerHTML="";
   liveRows.forEach(row=>{
    const card=document.createElement("figure");card.className="product";
