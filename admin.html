@@ -19,6 +19,51 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 #logout{background:#fff8ed;color:var(--wine)}.pill{display:inline-block;background:#f4e7d1;color:#75450e;border-radius:20px;padding:4px 9px;font-size:12px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{margin:14px auto}.brand{font-size:19px}}
 .admin-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;padding:9px;background:#fffdf8;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 16px #39071312;scrollbar-width:none}.admin-tabs::-webkit-scrollbar{display:none}.admin-tab{flex:1 0 auto;min-width:0;border:1px solid var(--line);border-radius:22px;background:#fff8ed;color:var(--wine);padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.admin-tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.tab-hidden{display:none!important}@media(max-width:620px){.admin-tabs{gap:5px;padding:7px}.admin-tab{padding:9px 11px;font-size:12px}}
+
+/* Admin navigation: vertical left sidebar */
+#adminPanel:not(.hidden){
+ display:grid;
+ grid-template-columns:190px minmax(0,1fr);
+ align-items:start;
+ gap:12px;
+}
+#adminPanel>#status{grid-column:1/-1}
+#adminTabs{
+ grid-column:1;
+ grid-row:2;
+ display:flex;
+ flex-direction:column;
+ flex-wrap:nowrap;
+ gap:7px;
+ width:100%;
+ position:sticky;
+ top:12px;
+ overflow:visible;
+ padding:9px;
+}
+#adminTabs .admin-tab{
+ display:block;
+ width:100%;
+ min-width:0;
+ flex:none;
+ text-align:left;
+ white-space:normal;
+ border-radius:9px;
+ padding:11px 10px;
+ line-height:1.25;
+}
+#adminPanel>[data-admin-tab]{
+ grid-column:2;
+ min-width:0;
+ width:100%;
+ margin:0;
+}
+@media(max-width:700px){
+ #adminPanel:not(.hidden){grid-template-columns:116px minmax(0,1fr);gap:8px}
+ #adminTabs{padding:6px;gap:6px;top:6px}
+ #adminTabs .admin-tab{font-size:11px;padding:10px 7px}
+ #adminPanel>[data-admin-tab]{padding:12px}
+}
 </style>
 </head>
 <body>
