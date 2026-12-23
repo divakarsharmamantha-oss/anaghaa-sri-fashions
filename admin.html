@@ -292,34 +292,36 @@ $("legacyPreview").addEventListener("click",legacyPreview);
 $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("Upload eligible missing catalogue products and photos to Supabase? Existing codes are skipped."))return;$("legacyStart").disabled=true;$("legacyPreview").disabled=true;let done=0,ok=0,failed=0;const issues=[];for(const x of legacyRows){if(x.review)continue;const code="ASF-"+String(x.n).padStart(3,"0");try{const response=await fetch(legacyImageBase+encodeURIComponent(x.file));if(!response.ok)throw new Error("Image fetch HTTP "+response.status);const blob=await response.blob();const path="legacy/"+code+"-"+x.file;const {error:upErr}=await db.storage.from("product-images").upload(path,blob,{upsert:false,contentType:blob.type||"image/jpeg"});if(upErr)throw upErr;const {data:pub}=db.storage.from("product-images").getPublicUrl(path);const [category,subcategory,size]=x.mapped;const {error:insErr}=await db.from("products").insert({design_code:code,name:x.label,category,subcategory,size,price:x.regular,sale_price:x.sale,discount_percent:Number((((x.regular-x.sale)/x.regular)*100).toFixed(2)),description:"Migrated from the existing Anaghaa Sri Fashions catalogue.",image_urls:[pub.publicUrl],is_active:true,is_featured:false,sort_order:x.n});if(insErr)throw insErr;ok++;}catch(err){failed++;issues.push(code+" — "+(err.message||String(err)));}done++;$("legacyProgress").value=done;$("legacyLog").textContent="Processed "+done+"/"+legacyRows.length+" · Imported "+ok+" · Failed "+failed+"\n"+issues.slice(-15).join("\n");} $("legacyStatus").textContent="Run finished. Imported "+ok+"; failed "+failed+". Review the inventory before making it visible in the shop.";await loadProducts();});
 
 
-function stockCollectionName(p){
- const cat=String(p.category||"Other").trim(),raw=p.size;
- const sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim()).filter(Boolean);
- if(["Dresses","Tops","Nighties"].includes(cat)&&sizes.length)return sizes.map(x=>x+" "+cat).join(" / ");
- return String(p.subcategory||cat).trim();
+function stockCollectionNames(p){
+ const cat=String(p.category||"Other").trim(),sub=String(p.subcategory||"").trim();
+ if(sub)return [sub];
+ if(["Dresses","Tops","Nighties"].includes(cat)){
+  const raw=p.size,sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim()).filter(Boolean);
+  if(sizes.length)return sizes.map(x=>x+" "+cat);
+ }
+ return [cat];
 }
 function renderStockCollectionProducts(collection){
- const box=$("stockCollectionProducts"),items=cachedProducts.filter(p=>stockCollectionName(p)===collection).sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
+ const box=$("stockCollectionProducts"),items=cachedProducts.filter(p=>stockCollectionNames(p).includes(collection)).sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
  box.innerHTML="";const title=document.createElement("h3");title.textContent=collection+" · "+items.length+" designs";box.append(title);
- const note=document.createElement("p");note.className="note";note.textContent="Enter the physical opening quantity for each design and save it. Existing opening quantities are shown for reference.";box.append(note);
+ const note=document.createElement("p");note.className="note";note.textContent="Current quantities are read directly from inventory and update automatically after recorded sales and returns. No duplicate stock entry is needed.";box.append(note);
  const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf8";
- const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:520px";
- const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:10px'>Product / design</th><th style='text-align:right;padding:10px'>Opening stock</th><th style='text-align:right;padding:10px'>Action</th></tr>";table.append(head);
+ const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:500px";
+ const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:10px'>Product</th><th style='text-align:right;padding:10px'>Available stock</th><th style='text-align:right;padding:10px'>Tracking</th></tr>";table.append(head);
  const body=document.createElement("tbody");
- for(const p of items){const tr=document.createElement("tr"),name=document.createElement("td");name.style.cssText="padding:10px;border-top:1px solid var(--line)";name.textContent=(p.name||"Unnamed product")+" · "+p.design_code;
-  const qcell=document.createElement("td");qcell.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";const qty=document.createElement("input");qty.type="number";qty.min="0";qty.step="1";qty.value=p.stock_is_set?String(p.opening_stock_quantity??p.stock_quantity??0):"";qty.placeholder="Enter qty";qty.style.cssText="width:95px;max-width:100%;text-align:right";qcell.append(qty);
-  const action=document.createElement("td");action.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="Save";
-  btn.addEventListener("click",async()=>{const n=Number(qty.value);if(qty.value.trim()===""||!Number.isInteger(n)||n<0){alert("Enter a whole opening quantity (0 or more).");return;}btn.disabled=true;btn.textContent="Saving…";const {error}=await db.rpc("set_product_opening_stock",{p_product_id:p.id,p_quantity:n});btn.disabled=false;btn.textContent="Save";if(error){message("status","Could not save opening stock for "+p.design_code+": "+error.message,true);return;}message("status","Opening stock saved for "+p.design_code+".");await loadProducts();renderStockCollectionProducts(collection);});
-  action.append(btn);tr.append(name,qcell,action);body.append(tr);
+ for(const p of items){const tr=document.createElement("tr"),name=document.createElement("td");name.style.cssText="padding:10px;border-top:1px solid var(--line)";name.textContent=p.name||"Unnamed product";
+  const qty=document.createElement("td");qty.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right;font-weight:700";qty.textContent=p.stock_is_set?String(Number(p.stock_quantity||0)):"Not recorded";
+  const status=document.createElement("td");status.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";status.textContent=p.stock_is_set?"Tracked":"Awaiting stock setup";tr.append(name,qty,status);body.append(tr);
  }
  table.append(body);wrap.append(table);box.append(wrap);
 }
+
 async function loadSalesProducts(){
  const grid=$("stockCollectionGrid");
- if(grid){const groups=new Map();for(const p of cachedProducts){const name=stockCollectionName(p);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(p);}grid.innerHTML="";
-  for(const [name,items] of [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){const entered=items.filter(p=>p.stock_is_set).length,total=items.reduce((n,p)=>n+(p.stock_is_set?Number(p.stock_quantity||0):0),0);
+ if(grid){const groups=new Map();for(const p of cachedProducts){for(const name of stockCollectionNames(p)){if(!groups.has(name))groups.set(name,[]);if(!groups.get(name).some(x=>x.id===p.id))groups.get(name).push(p);}}grid.innerHTML="";
+  for(const [name,items] of [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){const tracked=items.filter(p=>p.stock_is_set),available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
    const card=document.createElement("button");card.type="button";card.className="btn light";card.style.cssText="min-height:76px;text-align:center;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px";
-   const label=document.createElement("strong");label.textContent=name;const meta=document.createElement("small");meta.textContent=items.length+" designs · "+entered+" stock entered · Available "+total;card.append(label,meta);card.addEventListener("click",()=>renderStockCollectionProducts(name));grid.append(card);
+   const label=document.createElement("strong");label.textContent=name;const meta=document.createElement("small");meta.textContent=items.length+" designs · "+tracked.length+" tracked · Available "+available+(tracked.length<items.length?" · "+(items.length-tracked.length)+" not recorded":"");card.append(label,meta);card.addEventListener("click",()=>renderStockCollectionProducts(name));grid.append(card);
   }
  }
  document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const p of cachedProducts){const o=document.createElement("option");o.value=p.id;o.textContent=(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered");select.append(o);}select.value=previous;});
