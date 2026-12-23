@@ -201,10 +201,22 @@ returns trigger
 language plpgsql
 set search_path = public
 as $$
+declare
+  parent_status text;
 begin
+  if tg_op = 'DELETE' then
+    select status into parent_status
+    from public.sales_orders
+    where id = old.order_id;
+    -- Permit cleanup only while an unconfirmed draft invoice is being removed.
+    -- Confirmed/completed/cancelled payment records remain immutable.
+    if parent_status = 'pending' then
+      return old;
+    end if;
+  end if;
   raise exception 'Payment history is retained and cannot be edited or deleted.';
 end;
-$$;
+$;
 
 drop trigger if exists protect_sales_payment_history on public.sales_payments;
 create trigger protect_sales_payment_history
