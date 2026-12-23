@@ -695,6 +695,10 @@ async function loadStockOverview(){
   if(category==="Sarees")return stockCollectionNames(p)[0];
   const code=String(p.design_code||"").toUpperCase(),n=Number(code.match(/(\\d+)$/)?.[1]||0);
   if(category==="Dresses"){
+   // Prefer the size prefix at the start of the saved product name (XXL before XL).
+   const nameHeading=String(p.name||"").trim().toUpperCase();
+   if(/^XXL(?:\\b|\\s|[-_])/.test(nameHeading))return "XXL";
+   if(/^XL(?:\\b|\\s|[-_])/.test(nameHeading))return "XL";
    if(n>=82&&n<=88)return "Medium";
    if(n>=70&&n<=75||n>=175&&n<=184)return "Large";
    if(n>=16&&n<=30||n>=76&&n<=81||n>=172&&n<=174)return "XL";
