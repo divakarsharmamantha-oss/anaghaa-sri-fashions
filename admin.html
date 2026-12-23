@@ -79,6 +79,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div><label>Amount received now (₹)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
 <div><label>Payment method</label><select id="saleMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
 </div>
+<div id="saleBalancePreview" class="stat" style="grid-column:1/-1;margin-top:8px"><b>Bill total: ₹0.00</b><span>Amount received: ₹0.00 · Balance due: ₹0.00</span></div>
 <label>Notes / payment reference</label><textarea id="saleNotes" placeholder="Optional notes"></textarea>
 <div class="actions"><button class="btn" id="saveSale" type="submit">Save &amp; confirm sale</button></div>
 <p class="note">Please enter the actual quantity and selling price. Confirmed sales reduce stock. Partial payments remain as customer balance due.</p>
@@ -222,6 +223,13 @@ async function loadSalesProducts(){
  for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
 }
 $("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p){$("saleUnitPrice").value=Number(p.sale_price??p.price??0);$("saleDiscount").value="0";}});
+function updateSaleBalancePreview(){
+ const qty=Math.max(0,Number($("saleQty").value)||0),price=Math.max(0,Number($("saleUnitPrice").value)||0),discount=Math.max(0,Number($("saleDiscount").value)||0),paid=Math.max(0,Number($("salePaid").value)||0);
+ const total=qty*Math.max(0,price-discount),received=Math.min(paid,total),balance=Math.max(0,total-received);
+ $("saleBalancePreview").innerHTML="<b>Bill total: ₹"+total.toFixed(2)+"</b><span>Amount received: ₹"+received.toFixed(2)+" · <strong>Balance due: ₹"+balance.toFixed(2)+"</strong></span>";
+}
+["saleQty","saleUnitPrice","saleDiscount","salePaid"].forEach(id=>$(id).addEventListener("input",updateSaleBalancePreview));
+updateSaleBalancePreview();
 async function loadSalesDashboard(){
  const [ordersResult,paymentsResult]=await Promise.all([
   db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).limit(100),
