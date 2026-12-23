@@ -189,6 +189,23 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminPanel [data-admin-tab] .grid{grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* Anchor navigation before the content in the grid auto-placement flow */
+@media(max-width:1000px){
+ #adminPanel>#adminTabs{
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:start;
+  position:sticky;
+  top:0;
+  z-index:40;
+ }
+ #adminPanel>[data-admin-tab]{
+  grid-column:1!important;
+  grid-row:auto!important;
+ }
+}
+
 </style>
 </head>
 <body>
