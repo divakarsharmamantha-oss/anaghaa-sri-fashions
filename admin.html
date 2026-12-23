@@ -717,6 +717,17 @@ async function loadStockOverview(){
   for(const size of ["MEDIUM","LARGE","XXL","XL"])if(has(size))return size[0]+size.slice(1).toLowerCase();
   return "Unspecified";
  };
+ // Tops and Nighties can have multiple sizes per design. Use every stored
+ // size option for the inventory rows instead of forcing each design into one group.
+ const getGroups=(p,category)=>{
+  if(category==="Tops"||category==="Nighties"){
+   const raw=Array.isArray(p.size)?p.size:String(p.size||"").split(/[,/|]/);
+   const allowed=category==="Tops"?["Large","XL","XXL"]:["XL","XXL","Free Size"];
+   return allowed.filter(label=>raw.some(value=>String(value||"").trim().toLowerCase()===label.toLowerCase()));
+  }
+  const group=getGroup(p,category);
+  return group?[group]:[];
+ };
  const stats=products=>{
   const tracked=products.filter(p=>p.stock_is_set===true);
   const soldQty=products.reduce((n,p)=>n+(sold.get(p.id)||0),0);
@@ -735,11 +746,11 @@ async function loadStockOverview(){
   headers.forEach((h,i)=>{const th=document.createElement("th");th.textContent=h;th.style.cssText="padding:8px 3px;border:1px solid var(--line);background:#f7ead5;overflow-wrap:anywhere;width:"+widths[i];hr.append(th);});thead.append(hr);table.append(thead);
   const tbody=document.createElement("tbody");let categoryProducts=[];
   for(const label of config.labels){
-   const products=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroup(p,config.category)===label);categoryProducts.push(...products);
+   const products=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).includes(label));categoryProducts.push(...products);
    const v=stats(products),tr=document.createElement("tr");
    [label,v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);overflow-wrap:anywhere;"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});tbody.append(tr);
   }
-  const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&!config.labels.includes(getGroup(p,config.category)));
+  const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).length===0);
   if(unclassified.length){
    const tr=document.createElement("tr"),v=stats(unclassified);
    const labelCell=document.createElement("td");labelCell.style.cssText="padding:8px 3px;border:1px solid var(--line);text-align:left;font-weight:700";
