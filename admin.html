@@ -43,6 +43,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div><label>Collection / Subcategory *</label><select id="subcategory" required disabled><option value="">Choose a category first</option></select></div>
 <div id="sizesField"><label>Available sizes (select one or more)</label><div id="sizeChoices" class="size-choices"></div><p class="note">Tap the size filters to select the sizes available for this design.</p></div>
 <div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label>Initial available stock *</label><input id="initialStock" type="number" min="0" step="1" value="0" required><p class="note">Enter the quantity physically available when this new design is added.</p></div>
 <div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
 <div><label>Discount (%) — calculated automatically</label><input id="discount" type="text" readonly aria-readonly="true" placeholder="Enter regular and sale prices"></div>
 </div>
@@ -230,7 +231,7 @@ $("productForm").addEventListener("submit",async e=>{
   const urls=[];
   for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const sizes=selectedSizes();
-  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0};
+  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0,stock_quantity:Number($("initialStock").value),stock_is_set:true};
   const {error}=await db.from("products").insert(row);if(error)throw error;
   message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();$("name").value="";$("name").dataset.userEdited="";updateDiscount();await loadProducts();await setNextDesignCode();
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
