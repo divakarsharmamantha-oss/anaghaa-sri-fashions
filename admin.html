@@ -743,18 +743,20 @@ function renderOpeningStockEntry(){
 }
 async function loadStockOverview(){
  const box=$("stockOverview");if(!box)return;box.innerHTML='<p class="note">Loading stock inventory…</p>';
- const [itemsResult,ordersResult,returnsResult,adjustmentsResult]=await Promise.all([
-  fetchAllSalesRows(()=>db.from("sales_order_items").select("product_id,quantity,order_id")),
-  fetchAllSalesRows(()=>db.from("sales_orders").select("id,status").in("status",["confirmed","completed"])),
-  fetchAllSalesRows(()=>db.from("sales_returns").select("returned_product_id,returned_quantity,replacement_product_id,replacement_quantity")),
-  fetchAllSalesRows(()=>db.from("stock_adjustments").select("product_id,adjustment_type,quantity"))
- ]);
- if(itemsResult.error||ordersResult.error||returnsResult.error||adjustmentsResult.error){box.textContent="Could not load stock inventory: "+(itemsResult.error||ordersResult.error||returnsResult.error||adjustmentsResult.error).message;return;}
- const validOrders=new Set((ordersResult.data||[]).map(x=>x.id)),sold=new Map(),returned=new Map(),replacement=new Map(),added=new Map(),damaged=new Map(),manualReturned=new Map();
+ let items,orders,returns,adjustments;
+ try{
+  [items,orders,returns,adjustments]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_order_items").select("product_id,quantity,order_id")),
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,status").in("status",["confirmed","completed"])),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("returned_product_id,returned_quantity,replacement_product_id,replacement_quantity")),
+   fetchAllSalesRows(()=>db.from("stock_adjustments").select("product_id,adjustment_type,quantity"))
+  ]);
+ }catch(error){box.textContent="Could not load stock inventory: "+error.message;return;}
+ const validOrders=new Set(orders.map(x=>x.id)),sold=new Map(),returned=new Map(),replacement=new Map(),added=new Map(),damaged=new Map(),manualReturned=new Map();
  const addQty=(map,id,qty)=>{if(id)map.set(id,(map.get(id)||0)+Number(qty||0));};
- for(const x of itemsResult.data||[])if(validOrders.has(x.order_id))addQty(sold,x.product_id,x.quantity);
- for(const x of returnsResult.data||[]){addQty(returned,x.returned_product_id,x.returned_quantity);addQty(replacement,x.replacement_product_id,x.replacement_quantity);}
- for(const x of adjustmentsResult.data||[]){
+ for(const x of items)if(validOrders.has(x.order_id))addQty(sold,x.product_id,x.quantity);
+ for(const x of returns){addQty(returned,x.returned_product_id,x.returned_quantity);addQty(replacement,x.replacement_product_id,x.replacement_quantity);}
+ for(const x of adjustments){
   if(x.adjustment_type==="additional_stock")addQty(added,x.product_id,x.quantity);
   else if(x.adjustment_type==="damaged")addQty(damaged,x.product_id,x.quantity);
   else if(x.adjustment_type==="customer_return")addQty(manualReturned,x.product_id,x.quantity);
