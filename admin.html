@@ -68,6 +68,77 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminTabs .admin-tab{font-size:11px;padding:9px 6px}
  #adminPanel>[data-admin-tab]{padding:12px;flex:1 1 0}
 }
+
+/* Responsive admin layout: navigation and content never compete for narrow columns */
+#adminPanel:not(.hidden){
+ display:grid!important;
+ grid-template-columns:160px minmax(0,1fr);
+ gap:12px;
+ align-items:start;
+}
+#adminPanel>#status{grid-column:1/-1;width:100%;min-width:0}
+#adminTabs{
+ grid-column:1;
+ grid-row:2;
+ position:sticky;
+ top:10px;
+ width:100%;
+ min-width:0;
+ max-height:calc(100vh - 20px);
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ flex-wrap:nowrap;
+}
+#adminPanel>[data-admin-tab]{
+ grid-column:2;
+ width:100%;
+ min-width:0;
+ margin:0;
+}
+#adminPanel>[data-admin-tab].tab-hidden{display:none!important}
+#adminPanel [data-admin-tab] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#adminPanel [data-admin-tab] input,
+#adminPanel [data-admin-tab] select,
+#adminPanel [data-admin-tab] textarea{min-width:0;max-width:100%}
+#adminPanel [data-admin-tab] .product{min-width:0;flex-wrap:wrap}
+#adminPanel [data-admin-tab] .product-info{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #adminPanel:not(.hidden){grid-template-columns:minmax(0,1fr);gap:10px}
+ #adminPanel>#status{grid-column:1}
+ #adminTabs{
+  grid-column:1;
+  grid-row:auto;
+  position:sticky;
+  top:0;
+  z-index:30;
+  width:100%;
+  max-height:none;
+  overflow-x:auto;
+  overflow-y:hidden;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:6px;
+  padding:8px;
+  background:#fffdf8;
+ }
+ #adminTabs .admin-tab{
+  flex:0 0 auto;
+  width:auto;
+  min-width:max-content;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  text-align:center;
+  padding:10px 13px;
+  font-size:12px;
+ }
+ #adminPanel>[data-admin-tab]{grid-column:1;padding:15px;width:100%}
+ #adminPanel [data-admin-tab] .grid{grid-template-columns:minmax(0,1fr)}
+ #adminPanel [data-admin-tab] .product{align-items:flex-start}
+ #adminPanel [data-admin-tab] .product-actions{width:100%}
+}
+
 </style>
 </head>
 <body>
