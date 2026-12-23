@@ -87,6 +87,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
 <h3>Choose collection</h3><p class="note">Select a collection tile, like Featured Collections, to view and enter opening stock for its designs.</p>
 <div id="stockCollectionGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><p class="note">Loading collections…</p></div>
+<div id="stockInventoryCount" class="note" style="margin-top:10px;font-weight:700">Checking inventory count…</div>
 <div id="stockCollectionProducts" style="margin-top:18px"></div>
 <h3 style="margin-top:22px">Stock overview</h3><p class="note">Opening quantity, sold quantity, returned quantity and current available stock for each design.</p><div id="stockOverview" class="table-wrap"><p class="note">Loading stock overview…</p></div>
 </div>
@@ -318,7 +319,7 @@ function renderStockCollectionProducts(collection){
 
 async function loadSalesProducts(){
  const grid=$("stockCollectionGrid");
- if(grid){const groups=new Map();for(const p of cachedProducts){for(const name of stockCollectionNames(p)){if(!groups.has(name))groups.set(name,[]);if(!groups.get(name).some(x=>x.id===p.id))groups.get(name).push(p);}}grid.innerHTML="";
+ if(grid){const countBox=$("stockInventoryCount");if(countBox)countBox.textContent="Total inventory records: "+cachedProducts.length+" · Unique designs counted in collections: "+new Set(cachedProducts.map(p=>p.id)).size;const groups=new Map();for(const p of cachedProducts){for(const name of stockCollectionNames(p)){if(!groups.has(name))groups.set(name,[]);if(!groups.get(name).some(x=>x.id===p.id))groups.get(name).push(p);}}grid.innerHTML="";
   for(const [name,items] of [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){const tracked=items.filter(p=>p.stock_is_set),available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
    const card=document.createElement("button");card.type="button";card.className="btn light";card.style.cssText="min-height:76px;text-align:center;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px";
    const label=document.createElement("strong");label.textContent=name;const meta=document.createElement("small");meta.textContent=items.length+" designs · "+tracked.length+" tracked · Available "+available+(tracked.length<items.length?" · "+(items.length-tracked.length)+" not recorded":"");card.append(label,meta);card.addEventListener("click",()=>renderStockCollectionProducts(name));grid.append(card);
