@@ -1009,6 +1009,21 @@ $("expenseForm").addEventListener("submit",async e=>{
 $("loadExpenses").addEventListener("click",loadExpenses);
 function reportDateLocal(d){const x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
 function reportMoney(v){return "₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+let currentSalesReport=null;
+function downloadSalesReportExcel(){
+ if(!currentSalesReport){message("status","Generate a sales report first.",true);return;}
+ const r=currentSalesReport,rows=[["Anaghaa Sri Fashions - Sales Report"],["From",r.from,"To",r.to],[],["Summary","Value"],["Confirmed invoices",r.summary.invoices],["Gross sales",r.summary.gross],["Refunds recorded",r.summary.refunds],["Net sales",r.summary.net],["Payments received",r.summary.received],["Outstanding balance",r.summary.due],["Expenses",r.summary.expenses],["Net after expenses",r.summary.netAfterExpenses],[],["Billing date","Invoices","Gross sales","Refunds","Net sales","Received","Balance due"],...r.daily.map(x=>[x.date,x.count,x.gross,x.refund,x.net,x.received,x.due])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Anaghaa-Sri-Fashions-Sales-Report-"+r.from+"-to-"+r.to+".csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function downloadSalesReportPdf(){
+ if(!currentSalesReport){message("status","Generate a sales report first.",true);return;}
+ const w=window.open("","_blank");if(!w){message("status","Please allow pop-ups to print or save the PDF.",true);return;}
+ const report=$("salesReportOutput").cloneNode(true);report.querySelectorAll("button").forEach(b=>b.remove());
+ w.document.write("<!doctype html><html><head><title>Anaghaa Sri Fashions Sales Report</title><style>body{font:12px Arial;padding:24px;color:#222}h1,h2,h3{color:#650b29}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}.stat{display:inline-block;padding:10px;margin:5px;border:1px solid #ddd}</style></head><body><h1>Anaghaa Sri Fashions</h1><h2>Sales Report</h2><p>Period: "+currentSalesReport.from+" to "+currentSalesReport.to+"</p></body></html>");
+ w.document.body.append(report);w.document.close();w.focus();w.print();
+}
 async function loadSalesReport(){
  const from=$("reportFrom").value,to=$("reportTo").value,box=$("salesReportOutput");
  if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
@@ -1040,7 +1055,12 @@ async function loadSalesReport(){
   const x=daily.get(d),sale=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
   x.count++;x.gross+=sale;x.refund+=refund;x.net+=sale-refund;x.received+=paid;x.due+=Math.max(0,sale-refund-paid);
  }
+ currentSalesReport={from,to,summary:{invoices:rows.length,gross,refunds:refundTotal,net,received,due,expenses:expenseTotal,netAfterExpenses:net-expenseTotal},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date))};
  box.innerHTML="";
+ const exportActions=document.createElement("div");exportActions.className="actions";
+ const excelBtn=document.createElement("button");excelBtn.type="button";excelBtn.className="btn light";excelBtn.textContent="Download Excel (CSV)";excelBtn.addEventListener("click",downloadSalesReportExcel);
+ const pdfBtn=document.createElement("button");pdfBtn.type="button";pdfBtn.className="btn light";pdfBtn.textContent="Download PDF";pdfBtn.addEventListener("click",downloadSalesReportPdf);
+ exportActions.append(excelBtn,pdfBtn);box.append(exportActions);
  const cards=document.createElement("div");cards.className="grid";
  for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal)]]){
   const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;card.append(b,s);cards.append(card);
