@@ -139,6 +139,19 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
  #adminPanel [data-admin-tab] .product-actions{width:100%}
 }
 
+
+/* Keep the navigation and selected section in the same grid row */
+@media(min-width:701px){
+ #adminPanel>#status{grid-row:1}
+ #adminPanel>#adminTabs{grid-row:2;grid-column:1}
+ #adminPanel>[data-admin-tab]{grid-row:2;grid-column:2}
+}
+@media(max-width:700px){
+ #adminPanel>#status{grid-row:1;grid-column:1}
+ #adminPanel>#adminTabs{grid-row:2;grid-column:1}
+ #adminPanel>[data-admin-tab]{grid-row:3;grid-column:1}
+}
+
 </style>
 </head>
 <body>
