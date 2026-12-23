@@ -210,3 +210,35 @@ drop trigger if exists protect_sales_payment_history on public.sales_payments;
 create trigger protect_sales_payment_history
 before update or delete on public.sales_payments
 for each row execute function public.protect_sales_payment_history();
+
+-- Track automatic sold-out hiding separately from manual Hide / Show choices.
+-- A manual hidden design is never reactivated by a stock update.
+alter table public.products
+  add column if not exists sold_out_hidden boolean not null default false;
+
+create or replace function public.sync_sold_out_visibility()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if coalesce(new.stock_is_set,false) and coalesce(new.stock_quantity,0) <= 0 then
+    if tg_op = 'INSERT' or (tg_op = 'UPDATE' and old.stock_quantity is distinct from new.stock_quantity) then
+      if coalesce(new.is_active,true) then
+        new.is_active := false;
+        new.sold_out_hidden := true;
+      end if;
+    end if;
+  elsif coalesce(new.stock_is_set,false) and coalesce(new.stock_quantity,0) > 0
+        and coalesce(new.sold_out_hidden,false) then
+    new.is_active := true;
+    new.sold_out_hidden := false;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists sync_sold_out_visibility on public.products;
+create trigger sync_sold_out_visibility
+before insert or update of stock_quantity, stock_is_set on public.products
+for each row execute function public.sync_sold_out_visibility();
