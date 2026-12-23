@@ -911,7 +911,7 @@ async function loadReturnInvoiceItems(){
   const label=document.createElement("label");label.style.cssText="margin:0;font-weight:600";label.textContent=x.design_code+" · "+x.product_name+" | Sold "+x.quantity+" · Previously returned "+returned+" · Remaining "+remaining;
   const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(remaining);qty.step="1";qty.value="1";qty.disabled=true;qty.setAttribute("aria-label","Return quantity for "+x.design_code);
   const price=document.createElement("small");price.className="note";price.style.gridColumn="2 / 4";price.textContent="Invoice unit price: ₹"+Number(x.unit_price||0).toFixed(2);
-  check.addEventListener("change",()=>{qty.disabled=!check.checked;if(check.checked)returnSelectedItems.set(x.product_id,{item:x,qtyInput:qty});else returnSelectedItems.delete(x.product_id);updateReturnCalculation();});
+  check.addEventListener("change",()=>{qty.disabled=!check.checked;if(check.checked)returnSelectedItems.set(x.product_id,{item:x,qtyInput:qty,remaining});else returnSelectedItems.delete(x.product_id);updateReturnCalculation();});
   qty.addEventListener("input",updateReturnCalculation);
   row.append(check,label,qty,price);box.append(row);
  }
@@ -920,8 +920,8 @@ async function loadReturnInvoiceItems(){
 function updateReturnCalculation(){
  let total=0,selected=0;
  for(const entry of returnSelectedItems.values()){
-  const qty=Number(entry.qtyInput.value),sold=Number(entry.item.quantity||0);
-  entry.qtyInput.setCustomValidity(Number.isInteger(qty)&&qty>=1&&qty<=sold?"":"Enter a quantity between 1 and "+sold+".");
+  const qty=Number(entry.qtyInput.value),remaining=Number(entry.remaining||0);
+  entry.qtyInput.setCustomValidity(Number.isInteger(qty)&&qty>=1&&qty<=remaining?"":"Enter a quantity between 1 and "+remaining+".");
   total+=Number(entry.item.unit_price||0)*Math.max(0,Number.isFinite(qty)?qty:0);selected++;
  }
  $("returnRefund").value=total.toFixed(2);
@@ -946,7 +946,7 @@ $("returnForm").addEventListener("submit",async e=>{
  if(!orderId||!returnSelectedItems.size){message("status","Choose an invoice and tick at least one product.",true);return;}
  if(!reason){message("status","Choose a return reason.",true);return;}
  const selected=[...returnSelectedItems.values()].map(v=>({item:v.item,qty:Number(v.qtyInput.value)}));
- for(const v of selected){if(!Number.isInteger(v.qty)||v.qty<1||v.qty>Number(v.item.quantity)){message("status","Enter a valid return quantity for "+v.item.design_code+".",true);return;}}
+ for(const v of selected){const entry=returnSelectedItems.get(v.item.product_id);if(!Number.isInteger(v.qty)||v.qty<1||v.qty>Number(entry?.remaining||0)){message("status","Return quantity exceeds the remaining unreturned quantity for "+v.item.design_code+".",true);return;}}
  const replacementId=type==="exchange"?$("replacementProduct").value:null,replacementQty=type==="exchange"?Number($("replacementQty").value||0):0;
  if(type==="exchange"&&(selected.length!==1||!replacementId||!Number.isInteger(replacementQty)||replacementQty<1)){message("status","For an exchange, select one returned product and a valid replacement product and quantity.",true);return;}
  const totalRefund=selected.reduce((sum,v)=>sum+Number(v.item.unit_price||0)*v.qty,0),invoice=returnInvoiceRows.find(o=>o.id===orderId);
