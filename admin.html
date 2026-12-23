@@ -147,9 +147,9 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div class="grid">
 <div><label for="returnOrder">Original invoice *</label><select id="returnOrder" required><option value="">Loading invoices…</option></select></div>
 <div><label for="returnProduct">Returned product *</label><select id="returnProduct" required><option value="">Choose an invoice first</option></select></div>
-<div><label for="returnQty">Returned quantity *</label><input id="returnQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="returnQty">Returned quantity *</label><input id="returnQty" type="number" min="1" step="1" value="1" required><small class="note" id="returnQtyHint">Choose the quantity being returned.</small></div>
 <div><label for="returnType">Transaction type *</label><select id="returnType"><option value="return">Customer return</option><option value="exchange">Exchange</option></select></div>
-<div id="returnRefundField"><label for="returnRefund">Refund amount (₹)</label><input id="returnRefund" type="number" min="0" step="0.01" value="0"></div>
+<div id="returnRefundField"><label for="returnRefund">Calculated refund amount (₹)</label><input id="returnRefund" type="number" min="0" step="0.01" value="0" readonly><small class="note">Automatically calculated from the invoice unit price × returned quantity.</small></div>
 <div id="replacementProductField" class="hidden"><label for="replacementProduct">Replacement product *</label><select id="replacementProduct"><option value="">Choose replacement design</option></select></div>
 <div id="replacementQtyField" class="hidden"><label for="replacementQty">Replacement quantity *</label><input id="replacementQty" type="number" min="1" step="1" value="1"></div>
 <div><label for="returnReason">Return reason *</label><select id="returnReason" required><option value="">Choose reason</option><option>Size issue</option><option>Defective / damaged</option><option>Wrong product</option><option>Customer changed mind</option><option>Other</option></select></div>
@@ -463,10 +463,10 @@ $("returnForm").addEventListener("submit",async e=>{
  if(type==="exchange"&&(!replacementId||!Number.isInteger(replacementQty)||replacementQty<1)){message("status","Choose a replacement product and valid quantity.",true);return;}
  if(type==="return"&&(!Number.isFinite(refund)||refund<0)){message("status","Enter a valid refund amount.",true);return;}
  const invoice=returnInvoiceRows.find(o=>o.id===orderId);
- if(!confirm("Confirm "+type+" for "+(invoice?"INV-"+String(invoice.order_number).padStart(5,"0"):"selected invoice")+"? Returned quantity: "+qty+(type==="exchange"?" · Replacement quantity: "+replacementQty:" · Refund: ₹"+refund.toFixed(2))+". Stock will be updated."))return;
+ if(!confirm("Confirm "+type+" for "+(invoice?"INV-"+String(invoice.order_number).padStart(5,"0"):"selected invoice")+"? Returned quantity: "+qty+(type==="exchange"?" · Replacement quantity: "+replacementQty:" · Calculated refund: ₹"+calculatedRefund.toFixed(2))+". Stock will be updated."))return;
  btn.disabled=true;btn.textContent="Saving…";
  try{
-  const {data,error}=await db.rpc("record_sales_return",{p_order_id:orderId,p_returned_product_id:productId,p_returned_quantity:qty,p_return_type:type,p_reason:reason,p_refund_amount:type==="return"?refund:0,p_replacement_product_id:replacementId,p_replacement_quantity:replacementQty,p_notes:$("returnNotes").value.trim()||null});
+  const {data,error}=await db.rpc("record_sales_return",{p_order_id:orderId,p_returned_product_id:productId,p_returned_quantity:qty,p_return_type:type,p_reason:reason,p_refund_amount:type==="return"?calculatedRefund:0,p_replacement_product_id:replacementId,p_replacement_quantity:replacementQty,p_notes:$("returnNotes").value.trim()||null});
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   message("status","✓ "+(type==="return"?"Return":"Exchange")+" RET-"+String(result?.return_number||"").padStart(5,"0")+" saved. Returned stock: "+result?.returned_stock+(type==="exchange"?" · Replacement stock: "+result?.replacement_stock:"")+".");
