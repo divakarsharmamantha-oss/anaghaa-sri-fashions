@@ -216,7 +216,7 @@ begin
   end if;
   raise exception 'Payment history is retained and cannot be edited or deleted.';
 end;
-$;
+$$;
 
 drop trigger if exists protect_sales_payment_history on public.sales_payments;
 create trigger protect_sales_payment_history
