@@ -323,7 +323,7 @@ function renderStockCategory(category){
   const tracked=items.filter(p=>p.stock_is_set),available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
   const card=document.createElement("button");card.type="button";card.className="btn light";card.style.cssText="min-height:72px;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center";
   const title=document.createElement("strong");title.textContent=name;
-  const meta=document.createElement("small");meta.textContent=items.length+" designs · "+available+" pieces available"+(tracked.length<items.length+" · "+(items.length-tracked.length)+" not recorded":"");
+  const meta=document.createElement("small");meta.textContent=items.length+" designs · "+available+" pieces available"+(tracked.length<items.length?" · "+(items.length-tracked.length)+" not recorded":"");
   card.append(title,meta);card.addEventListener("click",()=>renderStockGroupProducts(category,name,items));grid.append(card);
  }
  box.append(grid);
