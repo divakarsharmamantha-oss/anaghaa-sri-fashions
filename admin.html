@@ -621,16 +621,33 @@ function updateSaleBalancePreview(){
 $("addSaleItem").addEventListener("click",addSaleItemRow);
 $("salePaid").addEventListener("input",updateSaleBalancePreview);
 if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();
+const SALES_HISTORY_PAGE_SIZE=25;
+let salesHistoryPage=0;
+async function fetchAllSalesRows(buildQuery){
+ const pageSize=500,allRows=[];
+ for(let offset=0;;offset+=pageSize){
+  const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
+  if(error)throw error;
+  const rows=data||[];allRows.push(...rows);
+  if(rows.length<pageSize)break;
+ }
+ return allRows;
+}
 async function loadSalesDashboard(){
- const [ordersResult,paymentsResult,returnsResult,itemsResult]=await Promise.all([
-  db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).limit(100),
-  db.from("sales_payments").select("order_id,amount"),
-  db.from("sales_returns").select("sales_order_id,returned_quantity,refund_amount"),
-  db.from("sales_order_items").select("order_id,quantity")
- ]);
+ let allOrders,payments,returns,orderItems;
+ try{
+  [allOrders,payments,returns,orderItems]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).order("order_number",{ascending:false})),
+   fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,returned_quantity,refund_amount")),
+   fetchAllSalesRows(()=>db.from("sales_order_items").select("order_id,quantity"))
+  ]);
+ }catch(error){
+  $("salesOrders").textContent="Could not load complete sales history: "+error.message;
+  return;
+ }
  if(ordersResult.error){$("salesOrders").textContent="Could not load orders: "+ordersResult.error.message;return;}if(paymentsResult.error){$("salesOrders").textContent="Could not load payment history: "+paymentsResult.error.message;return;}
  if(returnsResult.error||itemsResult.error){$("salesOrders").textContent="Could not load return details: "+(returnsResult.error||itemsResult.error).message;return;}
- const allOrders=ordersResult.data||[],payments=paymentsResult.data||[],returns=returnsResult.data||[],orderItems=itemsResult.data||[];
  const orders=allOrders.filter(o=>["confirmed","completed"].includes(o.status));
  const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
  const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
@@ -643,7 +660,16 @@ async function loadSalesDashboard(){
  $("salesToday").textContent="₹"+todayTotal.toFixed(2);$("salesReceived").textContent="₹"+received.toFixed(2);$("salesDue").textContent="₹"+due.toFixed(2);$("salesCount").textContent=orders.length;
  const box=$("salesOrders");box.innerHTML="";
  if(!orders.length){box.innerHTML='<p class="note">No orders or sales recorded yet.</p>';return;}
- for(const o of orders){
+ const pageCount=Math.ceil(orders.length/SALES_HISTORY_PAGE_SIZE);
+ salesHistoryPage=Math.max(0,Math.min(salesHistoryPage,pageCount-1));
+ const start=salesHistoryPage*SALES_HISTORY_PAGE_SIZE;
+ const visibleOrders=orders.slice(start,start+SALES_HISTORY_PAGE_SIZE);
+ const pager=document.createElement("div");pager.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px;background:#fffaf1;border:1px solid #eadcc8;border-radius:10px";
+ const pageLabel=document.createElement("span");pageLabel.className="note";pageLabel.textContent="Showing "+(start+1)+"–"+Math.min(start+SALES_HISTORY_PAGE_SIZE,orders.length)+" of "+orders.length+" invoices";
+ const prev=document.createElement("button");prev.className="btn light";prev.type="button";prev.textContent="Previous";prev.disabled=salesHistoryPage===0;prev.addEventListener("click",()=>{salesHistoryPage--;loadSalesDashboard();});
+ const next=document.createElement("button");next.className="btn light";next.type="button";next.textContent="Next";next.disabled=salesHistoryPage>=pageCount-1;next.addEventListener("click",()=>{salesHistoryPage++;loadSalesDashboard();});
+ pager.append(pageLabel,prev,next);box.append(pager);
+ for(const o of visibleOrders){
   const item=document.createElement("div");item.className="product";
   const info=document.createElement("div");info.className="product-info";
   const title=document.createElement("strong");title.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.customer_name||"Walk-in customer")+" · "+String(o.source).toUpperCase();
