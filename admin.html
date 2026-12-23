@@ -139,7 +139,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 </form>
 <h2 style="margin-top:24px">Adjustment history</h2>
 <div class="grid"><div><label for="adjustFrom">From date</label><input id="adjustFrom" type="date"></div><div><label for="adjustTo">To date</label><input id="adjustTo" type="date"></div></div>
-<div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button></div>
+<div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button><button type="button" class="btn light" id="clearAdjustments" style="border-color:#a33;color:#8b1b2e">Clear all history</button></div><p class="note">Clear all history permanently removes every adjustment entry and reverses its net stock effect. This cannot be undone.</p>
 <div id="adjustmentList"><p class="note">Open Stock Adjustments to load history.</p></div>
 </div>
 <div class="panel" data-admin-tab="returns">
@@ -553,6 +553,19 @@ $("adjustQty").addEventListener("input",updateAdjustmentPreview);
 $("adjustFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
 $("adjustTo").value=new Date().toISOString().slice(0,10);
 $("loadAdjustments").addEventListener("click",loadStockAdjustments);
+$("clearAdjustments").addEventListener("click",async()=>{
+ if(!confirm("Clear ALL stock adjustment history? This permanently deletes every adjustment record and reverses its net stock effect. This cannot be undone."))return;
+ const btn=$("clearAdjustments");btn.disabled=true;btn.textContent="Clearing…";
+ try{
+  const {data,error}=await db.rpc("clear_stock_adjustment_history");
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  message("status","Stock adjustment history cleared. "+Number(result?.deleted_adjustments||0)+" records deleted and stock balances reversed.");
+  await loadProducts();
+  await loadStockAdjustments();
+ }catch(err){message("status","Could not clear stock adjustment history: "+(err.message||err),true);}
+ finally{btn.disabled=false;btn.textContent="Clear all history";}
+});
 $("stockAdjustmentForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("saveAdjustment"),p=cachedProducts.find(x=>x.id===$("adjustProduct").value),qty=Number($("adjustQty").value),type=$("adjustType").value;
  if(!p){message("status","Choose a product first.",true);return;}
