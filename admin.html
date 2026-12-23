@@ -388,7 +388,7 @@ $("stockAdjustmentForm").addEventListener("submit",async e=>{
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   message("status","✓ Stock adjustment saved for "+p.design_code+". New available stock: "+Number(result?.new_stock??0)+".");
-  $("adjustmentQty").value="1";
+  $("adjustQty").value="1";
   $("adjustNotes").value="";
   await loadProducts();
   await loadStockAdjustments();
