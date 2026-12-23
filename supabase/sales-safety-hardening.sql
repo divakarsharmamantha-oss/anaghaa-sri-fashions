@@ -99,17 +99,12 @@ begin
           from public.sales_returns
           where sales_order_id = new.id
           group by returned_product_id
-          union all
-          select replacement_product_id, 0, 0, sum(replacement_quantity)::integer
-          from public.sales_returns
-          where sales_order_id = new.id and replacement_product_id is not null
-          group by replacement_product_id
         )
         select product_id,
-          sum(sold_qty - returned_qty + replacement_qty)::integer as quantity
+          sum(sold_qty - returned_qty)::integer as quantity
         from movements
         group by product_id
-        having sum(sold_qty - returned_qty + replacement_qty) <> 0
+        having sum(sold_qty - returned_qty) <> 0
       loop
         update public.products
         set stock_quantity = stock_quantity + item.quantity
