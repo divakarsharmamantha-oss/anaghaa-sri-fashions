@@ -470,44 +470,43 @@ async function loadStockOverview(){
  ];
  const getGroup=(p,category)=>{
   if(category==="Sarees")return stockCollectionNames(p)[0];
-  if(category==="Dresses"||category==="Tops"||category==="Nighties"){
-   const words=stockSearchText(p),raw=p.size;
-   const sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim().toUpperCase());
-   const order=category==="Nighties"?["XL","XXL","FREE SIZE","FS"]:["MEDIUM","LARGE","XL","XXL"];
-   const found=order.find(x=>sizes.includes(x)||new RegExp("\\b"+(x==="FREE SIZE"?"(FREE\\s*SIZE|FS)":x)+"\\b","i").test(words));
-   return found==="FREE SIZE"||found==="FS"?"Free Size":found?found[0]+found.slice(1).toLowerCase():"Unspecified";
-  }
-  return "Other";
+  const words=stockSearchText(p),raw=p.size;
+  const sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim().toUpperCase());
+  const order=category==="Nighties"?["XL","XXL","FREE SIZE","FS"]:["MEDIUM","LARGE","XL","XXL"];
+  const found=order.find(x=>sizes.includes(x)||new RegExp("\\b"+(x==="FREE SIZE"?"(FREE\\s*SIZE|FS)":x)+"\\b","i").test(words));
+  return found==="FREE SIZE"||found==="FS"?"Free Size":found?found[0]+found.slice(1).toLowerCase():"Unspecified";
  };
  const stats=(products)=>{
   const tracked=products.filter(p=>p.stock_is_set===true);
-  const open=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??(Number(p.stock_quantity||0)+(sold.get(p.id)||0)-(returned.get(p.id)||0))),0);
+  const opening=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??(Number(p.stock_quantity||0)+(sold.get(p.id)||0)-(returned.get(p.id)||0))),0);
   const soldQty=products.reduce((n,p)=>n+(sold.get(p.id)||0),0);
+  const returnedQty=products.reduce((n,p)=>n+(returned.get(p.id)||0),0);
   const available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
-  return {open,sold:soldQty,available,unrecorded:products.length-tracked.length};
+  return {designs:products.length,opening,sold:soldQty,returned:returnedQty,available};
  };
- const table=document.createElement("table");table.style.cssText="width:100%;min-width:920px;border-collapse:collapse;text-align:center;background:#fffdf8";
+ const table=document.createElement("table");table.style.cssText="width:100%;min-width:1120px;border-collapse:collapse;text-align:center;background:#fffdf8";
  const top=document.createElement("thead");
- const first=document.createElement("tr");const title=document.createElement("th");title.colSpan=16;title.textContent="Stock Inventory";title.style.cssText="padding:14px;border:1px solid var(--line);font-size:17px";first.append(title);top.append(first);
+ const first=document.createElement("tr"),title=document.createElement("th");title.colSpan=20;title.textContent="Stock Inventory · "+cachedProducts.length+" Products";title.style.cssText="padding:14px;border:1px solid var(--line);font-size:17px";first.append(title);top.append(first);
  const cats=document.createElement("tr");
- for(const c of configs){const th=document.createElement("th");th.colSpan=4;th.textContent=c.category;th.style.cssText="padding:12px;border:1px solid var(--line);font-size:15px";cats.append(th);}top.append(cats);
+ for(const c of configs){const th=document.createElement("th");th.colSpan=5;th.textContent=c.category;th.style.cssText="padding:12px;border:1px solid var(--line);font-size:15px";cats.append(th);}top.append(cats);
  const labels=document.createElement("tr");
- for(const c of configs)for(const h of ["Type","Opening","Sold","Available"]){const th=document.createElement("th");th.textContent=h;th.style.cssText="padding:9px 6px;border:1px solid var(--line);background:#f7ead5";labels.append(th);}top.append(labels);table.append(top);
- const body=document.createElement("tbody");
- const maxRows=Math.max(...configs.map(c=>c.labels.length));
+ for(const c of configs)for(const h of ["Type","Designs","Opening","Sold","Available"]){const th=document.createElement("th");th.textContent=h;th.style.cssText="padding:9px 6px;border:1px solid var(--line);background:#f7ead5";labels.append(th);}top.append(labels);table.append(top);
+ const body=document.createElement("tbody"),maxRows=Math.max(...configs.map(c=>c.labels.length));
  for(let i=0;i<maxRows;i++){
   const tr=document.createElement("tr");
   for(const c of configs){
-   const label=c.labels[i];let result={open:0,sold:0,available:0,unrecorded:0};
-   if(label){const products=cachedProducts.filter(p=>String(p.category||"").trim()===c.category&&getGroup(p,c.category)===label);result=stats(products);}
-   const values=[label||"",label?String(result.open):"",label?String(result.sold):"",label?String(result.available):""];
-   values.forEach((v,j)=>{const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:11px 7px;border:1px solid var(--line);"+(j===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});
+   const label=c.labels[i],products=label?cachedProducts.filter(p=>String(p.category||"").trim()===c.category&&getGroup(p,c.category)===label):[];
+   const v=stats(products),values=[label||"",label?String(v.designs):"",label?String(v.opening):"",label?String(v.sold):"",label?String(v.available):""];
+   values.forEach((value,j)=>{const td=document.createElement("td");td.textContent=value;td.style.cssText="padding:11px 7px;border:1px solid var(--line);"+(j===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});
   }
   body.append(tr);
  }
  const totalRow=document.createElement("tr");
- for(const c of configs){const products=cachedProducts.filter(p=>String(p.category||"").trim()===c.category),v=stats(products);[ "Total",String(v.open),String(v.sold),String(v.available)].forEach((x,j)=>{const td=document.createElement("td");td.textContent=x;td.style.cssText="padding:10px 7px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(j===0?"text-align:left":"text-align:center");totalRow.append(td);});}
- body.append(totalRow);table.append(body);const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:10px";wrap.append(table);box.innerHTML="";box.append(wrap);
+ for(const c of configs){const products=cachedProducts.filter(p=>String(p.category||"").trim()===c.category),v=stats(products);["Total",String(v.designs),String(v.opening),String(v.sold),String(v.available)].forEach((value,j)=>{const td=document.createElement("td");td.textContent=value;td.style.cssText="padding:10px 7px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(j===0?"text-align:left":"text-align:center");totalRow.append(td);});}
+ body.append(totalRow);
+ const grand=document.createElement("tr"),grandLabel=document.createElement("td");grandLabel.colSpan=5;grandLabel.textContent="TOTAL UNIQUE PRODUCTS";grandLabel.style.cssText="padding:11px;text-align:right;font-weight:700;border:1px solid var(--line)";grand.append(grandLabel);
+ const totalCount=document.createElement("td");totalCount.colSpan=15;totalCount.textContent=String(cachedProducts.length)+" / 191 products";totalCount.style.cssText="padding:11px;text-align:left;font-weight:700;border:1px solid var(--line);background:#f7ead5";grand.append(totalCount);body.append(grand);
+ table.append(body);const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:10px";wrap.append(table);box.innerHTML="";box.append(wrap);
 }
 async function loadStockAdjustments(){
  const select=$("adjustProduct"),previous=select.value;
