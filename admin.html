@@ -735,7 +735,27 @@ async function loadStockOverview(){
    [label,v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);overflow-wrap:anywhere;"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});tbody.append(tr);
   }
   const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&!config.labels.includes(getGroup(p,config.category)));
-  if(unclassified.length){const tr=document.createElement("tr"),v=stats(unclassified);[ "Unclassified",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});tbody.append(tr);categoryProducts.push(...unclassified);}
+  if(unclassified.length){
+   const tr=document.createElement("tr"),v=stats(unclassified);
+   [ "Unclassified",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});
+   const viewCell=document.createElement("td");viewCell.style.cssText="padding:6px 3px;border:1px solid var(--line);text-align:center";
+   const view=document.createElement("button");view.type="button";view.className="btn light";view.textContent="View designs";view.style.cssText="padding:6px 9px;font-size:11px";
+   const detailRow=document.createElement("tr");detailRow.className="unclassified-details hidden";
+   const detailCell=document.createElement("td");detailCell.colSpan=6;detailCell.style.cssText="padding:10px;border:1px solid var(--line);background:#fff8ed";
+   const detailTitle=document.createElement("strong");detailTitle.textContent="Unclassified "+config.category+" · "+unclassified.length+" designs";
+   const hint=document.createElement("p");hint.className="note";hint.textContent="Review the saved product details below. Recorded size is shown as stored; no stock or product information has been changed.";
+   const list=document.createElement("div");list.style.cssText="display:grid;gap:7px";
+   for(const p of [...unclassified].sort((a,b)=>String(a.design_code||"").localeCompare(String(b.design_code||"")))){
+    const item=document.createElement("div");item.style.cssText="padding:8px;border:1px solid var(--line);border-radius:8px;background:#fffdf8";
+    const code=document.createElement("strong");code.style.color="var(--wine)";code.textContent=p.design_code||"No design code";
+    const name=document.createElement("div");name.textContent=p.name||"Unnamed product";
+    const meta=document.createElement("small");meta.className="note";const rawSize=Array.isArray(p.size)?p.size.join(", "):(p.size||"Not specified");meta.textContent=[p.subcategory||"No collection", "Recorded size: "+rawSize, p.stock_is_set?"Opening stock recorded":"Opening stock not set", "Available: "+Number(p.stock_quantity||0)].join(" · ");
+    item.append(code,name,meta);list.append(item);
+   }
+   detailCell.append(detailTitle,hint,list);detailRow.append(detailCell);
+   view.addEventListener("click",()=>{const opening=detailRow.classList.contains("hidden");detailRow.classList.toggle("hidden",!opening);view.textContent=opening?"Hide designs":"View designs";});
+   viewCell.append(view);tr.append(viewCell);tbody.append(tr,detailRow);categoryProducts.push(...unclassified);
+  }
   const v=stats(cachedProducts.filter(p=>String(p.category||"").trim()===config.category)),tr=document.createElement("tr");
   ["Total",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(i===0?"text-align:left":"text-align:center");tr.append(td);});tbody.append(tr);
   table.append(tbody);section.append(table);return section;
