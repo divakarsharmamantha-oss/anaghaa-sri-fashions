@@ -217,7 +217,7 @@ $("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("U
 
 async function loadSalesProducts(){
  const opts=cachedProducts.map(p=>({p,label:(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered")}));
- for(const id of ["saleProduct","stockProduct"]){const el=$(id);el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}}
+ const el=$("stockProduct");el.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;el.append(o);}document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const x of opts){const o=document.createElement("option");o.value=x.p.id;o.textContent=x.label;select.append(o);}select.value=previous;});updateSaleBalancePreview();
 }
 $("saleProduct").addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===$("saleProduct").value);if(p){const regular=Number(p.price??0),selling=p.sale_price==null?regular:Number(p.sale_price);$("saleUnitPrice").value=regular.toFixed(2);$("saleDiscount").value=Math.max(0,regular-selling).toFixed(2);updateSaleBalancePreview();}});
 function addSaleItemRow(){
