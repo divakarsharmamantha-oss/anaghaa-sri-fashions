@@ -238,6 +238,7 @@ function updateSaleBalancePreview(){
 }
 $("addSaleItem").addEventListener("click",addSaleItemRow);
 $("salePaid").addEventListener("input",updateSaleBalancePreview);
+if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();
 async function loadSalesDashboard(){
  const [ordersResult,paymentsResult]=await Promise.all([
   db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,created_at,billing_date").order("billing_date",{ascending:false}).limit(100),
