@@ -493,10 +493,11 @@ async function loadStockOverview(){
  };
  const stats=(products)=>{
   const tracked=products.filter(p=>p.stock_is_set===true);
-  const opening=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??(Number(p.stock_quantity||0)+(sold.get(p.id)||0)-(returned.get(p.id)||0))),0);
   const soldQty=products.reduce((n,p)=>n+(sold.get(p.id)||0),0);
   const returnedQty=products.reduce((n,p)=>n+(returned.get(p.id)||0),0);
-  const available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
+  const opening=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??(Number(p.stock_quantity||0)+(sold.get(p.id)||0)-(returned.get(p.id)||0))),0);
+  // Available is derived consistently from opening balance and recorded movements.
+  const available=opening-soldQty+returnedQty;
   return {designs:products.length,opening,sold:soldQty,returned:returnedQty,available};
  };
  const table=document.createElement("table");table.style.cssText="width:100%;min-width:1120px;border-collapse:collapse;text-align:center;background:#fffdf8";
