@@ -14,8 +14,8 @@ drop policy if exists "Admins manage product purchase costs" on public.product_p
 create policy "Admins manage product purchase costs"
 on public.product_purchase_costs
 for all to authenticated
-using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 grant select, insert, update on public.product_purchase_costs to authenticated;
 revoke all on public.product_purchase_costs from anon;
