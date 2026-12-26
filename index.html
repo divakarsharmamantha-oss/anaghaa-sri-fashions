@@ -1707,23 +1707,24 @@ const id=Number(card.dataset.design);
 if(wishlistOnly)return wishlist.includes(id);
 switch(filter){
 case "all":return true;
-case "nighties":return id>=112&&id<=131;
-
-case "newcotton":return id>=132&&id<=141;
+case "nighties":return id>=109&&id<=128;
+case "newcotton":return id>=129&&id<=138;
 case "georgette":return id>=139&&id<=143;
-case "tops":return id>=144&&id<=159;case "tops-large":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("Large");case "tops-xl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XL");case "tops-xxl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XXL");
-case "apple":return id>=163&&id<=167;
-case "redchilly":return id>=168&&id<=174;
-case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81)||(id>=100&&id<=102);
+case "tops":return id>=144&&id<=159;
+case "tops-large":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("Large");
+case "tops-xl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XL");
+case "tops-xxl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XXL");
+case "apple":return id>=160&&id<=164;
+case "redchilly":return id>=165&&id<=171;
+case "xl":return (id>=16&&id<=30)||(id>=76&&id<=81)||(id>=172&&id<=174);
 case "xxl":return (id>=1&&id<=15)||id===37||(id>=185&&id<=191);
 case "medium":return id>=82&&id<=88;
 case "large":return (id>=70&&id<=75)||(id>=175&&id<=184);
-
 case "digitalworld":return id>=48&&id<=51;
-case "fancy":return id>=55&&id<=59;
+case "fancy":return id>=53&&id<=56;
 case "tissue":return id===57;
 case "brinda":return id>=58&&id<=59;
-case "aranya":return id>=60&&id<=62;
+case "aranya":return id>=60&&id<=63;
 case "seeta":return id===66;
 case "lina":return id===64;
 case "superfast":return id===65;
@@ -1731,9 +1732,9 @@ case "kalyani":return id>=67&&id<=69;
 case "sunflower":return id>=38&&id<=42;
 case "designsaree":return id>=43&&id<=46;
 case "silkpattu":return id>=35&&id<=36;
-case "synthetic":return (id>=92&&id<=99)||(id>=103&&id<=111);
-case "newsaree":return id>=99&&id<=102;
-case "newcollection":return id>=103&&id<=111;
+case "synthetic":return id>=89&&id<=108;
+case "newsaree":return id>=129&&id<=138;
+case "newcollection":return id>=129&&id<=138;
 default:return false;
 }}
 function renderProducts(){
