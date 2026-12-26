@@ -1423,7 +1423,8 @@ function renderInventory(data){
 }
 function renderProductList(){
  const box=$("products"),term=($("productSearch").value||"").trim().toLowerCase();
- const data=cachedProducts.filter(p=>!term||[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
+ const numericTerm=term.replace(/^asf[-\s]*/i,"");
+ const data=cachedProducts.filter(p=>!term||[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term))||(numericTerm&&String(p.design_code||"").toLowerCase().replace(/^asf[-\s]*/,"").includes(numericTerm)));
  if(!data.length){box.innerHTML="<p class='note'>No matching products found.</p>";return;}
  box.innerHTML="";
  for(const p of data){
@@ -1505,6 +1506,7 @@ async function toggleProduct(p){
 }
 // Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
+$("productSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderProductList();const box=$("products");requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"start"}));}});
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
 </script>
 <script>
