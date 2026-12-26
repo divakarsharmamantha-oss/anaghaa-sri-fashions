@@ -26,8 +26,8 @@ drop policy if exists "Admin manages stock adjustments" on public.stock_adjustme
 create policy "Admin manages stock adjustments"
 on public.stock_adjustments
 for all to authenticated
-using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 grant select, insert, update, delete on public.stock_adjustments to authenticated;
 

@@ -265,7 +265,7 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <div><label>Category *</label><select id="category" required><option value="">Choose category</option><option>Sarees</option><option>Dresses</option><option>Tops</option><option>Nighties</option></select></div>
 <div><label>Collection / Subcategory *</label><select id="subcategory" required disabled><option value="">Choose a category first</option></select></div>
 <div id="sizesField"><label>Available sizes (select one or more)</label><div id="sizeChoices" class="size-choices"></div><p class="note">Tap the size filters to select the sizes available for this design.</p></div>
-<div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label>Merchant purchase cost (₹) *</label><input id="purchaseCost" type="number" min="0" step="0.01" required><p class="note">Private admin-only cost; never shown to customers.</p></div><div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
 <div><label>Initial available stock *</label><input id="initialStock" type="number" min="0" step="1" value="0" required><p class="note">Enter the quantity physically available when this new design is added.</p></div>
 <div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
 <div><label>Discount (%) — calculated automatically</label><input id="discount" type="text" readonly aria-readonly="true" placeholder="Enter regular and sale prices"></div>
@@ -316,6 +316,29 @@ textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-column
 <h3 style="margin-top:24px">Enter opening stock</h3>
 <p class="note">Enter the physically counted quantity for each design. Each design can be initialized once here. Existing recorded stock is protected; use Stock Adjustments for later additions or damage.</p>
 <div id="openingStockEntry"><p class="note">Loading products…</p></div>
+</div>
+<div class="panel" data-admin-tab="history" id="polammaOrderDraft">
+<h2>Pending order draft · Polamma</h2>
+<p class="note">Draft only — not posted to the sales database and does not change stock.</p>
+<div class="grid">
+<div class="stat"><b>10 pieces</b><span>One each · 5% discount per item</span></div>
+<div class="stat"><b>₹1,000</b><span>Advance received · balance due January 2027</span></div>
+</div>
+<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;min-width:520px">
+<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Design code</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Product</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">Qty</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">Discount</th></tr></thead>
+<tbody>
+<tr><td>ASF-057</td><td>Tissue Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-036</td><td>Silk Pattu Banarasi Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-058</td><td>Brinda Cotton Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-178</td><td>Large Cotton Dress</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-179</td><td>Large Cotton Dress</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-044</td><td>Design Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-139</td><td>Georgette Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-168</td><td>Red Chilly Saree · Vriddhi NX</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>ASF-056</td><td>Fancy Saree</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+<tr><td>Next ASF code</td><td>Devi Cotton Dress · Large · MRP ₹700 · price ₹650 before discount</td><td style="text-align:right">1</td><td style="text-align:right">5%</td></tr>
+</tbody></table></div>
+<p class="note">Final invoice total and outstanding balance will be calculated after verifying the nine existing product sticker prices and assigning the next unused ASF design code to the Devi Cotton Dress. Advance received: ₹1,000. Balance due: January 2027.</p>
 </div>
 <div class="panel" data-admin-tab="history">
 <h2>Recent orders &amp; balances</h2>
@@ -458,8 +481,9 @@ $("productForm").addEventListener("submit",async e=>{
   for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const sizes=selectedSizes();
   const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:0,stock_quantity:Number($("initialStock").value),stock_is_set:true};
-  const {error}=await db.from("products").insert(row);if(error)throw error;
-  message("status","Product uploaded and saved successfully. Photos are stored in product-images.");$("productForm").reset();refreshCategoryFields();$("name").value="";$("name").dataset.userEdited="";updateDiscount();await loadProducts();await setNextDesignCode();
+  const {data:created,error}=await db.from("products").insert(row).select("id").single();if(error)throw error;
+  const {error:costError}=await db.from("product_purchase_costs").upsert({product_id:created.id,purchase_cost:Number($("purchaseCost").value),updated_at:new Date().toISOString()},{onConflict:"product_id"});if(costError)throw new Error("Product was created, but merchant purchase cost could not be saved: "+costError.message);
+  message("status","Product uploaded and saved successfully. Merchant cost is stored privately.");$("productForm").reset();refreshCategoryFields();$("name").value="";$("name").dataset.userEdited="";updateDiscount();await loadProducts();await setNextDesignCode();
  }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
  finally{productSubmitting=false;btn.disabled=false;btn.textContent="Upload & publish product";}
 });
@@ -676,7 +700,18 @@ async function loadSalesDashboard(){
   const bill=document.createElement("button");bill.className="btn light";bill.type="button";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));item.append(bill);
   if(o.status!=="cancelled"){const pay=document.createElement("button");pay.className="btn light";pay.type="button";pay.textContent="Add payment";pay.addEventListener("click",()=>addSalesPayment(o));item.append(pay);}
   const historyBtn=document.createElement("button");historyBtn.className="btn light";historyBtn.type="button";historyBtn.textContent="Payment history";const paymentBox=document.createElement("div");paymentBox.className="payment-history note";paymentBox.style.cssText="display:none;flex-basis:100%;width:100%;margin-top:10px;padding:12px;background:#fffaf1;border:1px solid #eadcc8;border-radius:10px";historyBtn.addEventListener("click",async()=>{if(paymentBox.style.display==="block"){paymentBox.style.display="none";return;}paymentBox.style.display="block";paymentBox.textContent="Loading payment history…";const {data,error}=await db.from("sales_payments").select("amount,method,reference,paid_at,notes").eq("order_id",o.id).order("paid_at",{ascending:true});if(error){paymentBox.textContent="Could not load payment history: "+error.message;return;}const rows=data||[];if(!rows.length){paymentBox.textContent="No payments recorded for this invoice yet.";return;}paymentBox.innerHTML="<strong>Payment records</strong>";const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;margin-top:8px";const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:7px;border-bottom:1px solid #eadcc8'>Date &amp; time</th><th style='text-align:left;padding:7px;border-bottom:1px solid #eadcc8'>Method</th><th style='text-align:right;padding:7px;border-bottom:1px solid #eadcc8'>Amount</th><th style='text-align:left;padding:7px;border-bottom:1px solid #eadcc8'>Reference / notes</th></tr>";table.append(head);const body=document.createElement("tbody");let sum=0;for(const p of rows){sum+=Number(p.amount||0);const tr=document.createElement("tr");const date=new Date(p.paid_at).toLocaleString("en-IN");for(const [value,align] of [[date,"left"],[String(p.method||"").replaceAll("_"," ").toUpperCase(),"left"],["₹"+Number(p.amount||0).toFixed(2),"right"],[[p.reference,p.notes].filter(Boolean).join(" · ")||"—","left"]]){const td=document.createElement("td");td.textContent=value;td.style.cssText="padding:7px;border-bottom:1px solid #eee;text-align:"+align;tr.append(td);}body.append(tr);}table.append(body);paymentBox.append(table);const total=document.createElement("p");total.style.fontWeight="bold";total.textContent="Total received: ₹"+sum.toFixed(2)+" · Outstanding balance: ₹"+Math.max(0,Number(o.total_amount||0)-sum).toFixed(2);paymentBox.append(total);});item.append(historyBtn,paymentBox);
-  const del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="Delete invoice";del.addEventListener("click",async()=>{const invoice="INV-"+String(o.order_number).padStart(5,"0");const ok=confirm("Permanently delete "+invoice+" for "+(o.customer_name||"this customer")+"? Its invoice items and payment records will also be deleted. "+(["confirmed","completed"].includes(o.status)?"The sold quantities will be returned to stock.":"No stock adjustment is needed.")+" This cannot be undone.");if(!ok)return;del.disabled=true;del.textContent="Deleting…";const result=await db.rpc("delete_sales_order",{p_order_id:o.id});if(result.error){message("status","Could not delete "+invoice+": "+result.error.message,true);del.disabled=false;del.textContent="Delete invoice";return;}message("status","✓ "+invoice+" deleted. Related payment history removed and stock restored where applicable.");await loadProducts();await loadSalesDashboard();await loadSalesProducts();});item.append(del);
+  if(["confirmed","completed"].includes(o.status)){
+   const cancel=document.createElement("button");cancel.className="btn light";cancel.type="button";cancel.textContent="Cancel invoice";
+   cancel.addEventListener("click",async()=>{
+    const invoice="INV-"+String(o.order_number).padStart(5,"0");
+    if(!confirm("Cancel "+invoice+"? The invoice and payment history will be retained. Stock will be restored automatically. Record any customer refund separately."))return;
+    cancel.disabled=true;cancel.textContent="Cancelling…";
+    const {error}=await db.from("sales_orders").update({status:"cancelled"}).eq("id",o.id).in("status",["confirmed","completed"]);
+    if(error){message("status","Could not cancel "+invoice+": "+error.message,true);cancel.disabled=false;cancel.textContent="Cancel invoice";return;}
+    message("status",invoice+" cancelled. Invoice and payment history retained; stock restoration processed.");
+    await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+   });item.append(cancel);
+  }
   box.append(item);
  }
 }
@@ -729,7 +764,7 @@ function renderOpeningStockEntry(){
     if(!confirm("Set opening stock for "+p.design_code+" · "+p.name+" to "+quantity+" pieces? This will not create a sale."))return;
     save.disabled=true;save.textContent="Saving…";
     try{
-     const {data,error}=await db.from("products").update({stock_quantity:quantity,stock_is_set:true}).eq("id",p.id).eq("stock_is_set",false).select("id").maybeSingle();
+     const {data,error}=await db.rpc("set_product_opening_stock",{p_product_id:p.id,p_quantity:quantity});
      if(error)throw error;
      if(!data)throw new Error("This design's stock was already recorded or changed. Refreshing the inventory.");
      message("status","Opening stock recorded for "+p.design_code+": "+quantity+" pieces.");
@@ -743,15 +778,25 @@ function renderOpeningStockEntry(){
 }
 async function loadStockOverview(){
  const box=$("stockOverview");if(!box)return;box.innerHTML='<p class="note">Loading stock inventory…</p>';
- const [itemsResult,ordersResult,returnsResult]=await Promise.all([
-  db.from("sales_order_items").select("product_id,quantity,order_id"),
-  db.from("sales_orders").select("id,status").in("status",["confirmed","completed"]),
-  db.from("sales_returns").select("returned_product_id,returned_quantity")
- ]);
- if(itemsResult.error||ordersResult.error||returnsResult.error){box.textContent="Could not load stock inventory: "+(itemsResult.error||ordersResult.error||returnsResult.error).message;return;}
- const validOrders=new Set((ordersResult.data||[]).map(x=>x.id)),sold=new Map(),returned=new Map();
- for(const x of itemsResult.data||[])if(validOrders.has(x.order_id))sold.set(x.product_id,(sold.get(x.product_id)||0)+Number(x.quantity||0));
- for(const x of returnsResult.data||[])returned.set(x.returned_product_id,(returned.get(x.returned_product_id)||0)+Number(x.returned_quantity||0));
+ let items,orders,returns,adjustments;
+ try{
+  [items,orders,returns,adjustments]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_order_items").select("product_id,quantity,order_id")),
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,status").in("status",["confirmed","completed"])),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("returned_product_id,returned_quantity,replacement_product_id,replacement_quantity")),
+   fetchAllSalesRows(()=>db.from("stock_adjustments").select("product_id,adjustment_type,quantity"))
+  ]);
+ }catch(error){box.textContent="Could not load stock inventory: "+error.message;return;}
+ const validOrders=new Set(orders.map(x=>x.id)),sold=new Map(),returned=new Map(),replacement=new Map(),added=new Map(),damaged=new Map(),manualReturned=new Map();
+ const addQty=(map,id,qty)=>{if(id)map.set(id,(map.get(id)||0)+Number(qty||0));};
+ for(const x of items)if(validOrders.has(x.order_id))addQty(sold,x.product_id,x.quantity);
+ for(const x of returns){addQty(returned,x.returned_product_id,x.returned_quantity);addQty(replacement,x.replacement_product_id,x.replacement_quantity);}
+ for(const x of adjustments){
+  if(x.adjustment_type==="additional_stock")addQty(added,x.product_id,x.quantity);
+  else if(x.adjustment_type==="damaged")addQty(damaged,x.product_id,x.quantity);
+  else if(x.adjustment_type==="customer_return")addQty(manualReturned,x.product_id,x.quantity);
+ }
+ for(const [id,qty] of manualReturned)addQty(returned,id,qty);
  const configs=[
   {category:"Dresses",labels:["Medium","Large","XL","XXL"]},
   {category:"Sarees",labels:["Cotton Sarees","Other Sarees"]},
@@ -798,25 +843,29 @@ async function loadStockOverview(){
  };
  const stats=products=>{
   const tracked=products.filter(p=>p.stock_is_set===true);
-  const soldQty=products.reduce((n,p)=>n+(sold.get(p.id)||0),0);
+  const soldQty=products.reduce((n,p)=>n+(sold.get(p.id)||0)+(replacement.get(p.id)||0),0);
   const returnedQty=products.reduce((n,p)=>n+(returned.get(p.id)||0),0);
+  const addedQty=products.reduce((n,p)=>n+(added.get(p.id)||0),0);
+  const damagedQty=products.reduce((n,p)=>n+(damaged.get(p.id)||0),0);
   const available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
-  const opening=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??(Number(p.stock_quantity||0)+(sold.get(p.id)||0)-(returned.get(p.id)||0))),0);
-  return {designs:products.length,opening,sold:soldQty,returned:returnedQty,available};
+  const opening=tracked.reduce((n,p)=>n+Number(p.opening_stock_quantity??0),0);
+  const expected=opening+addedQty+returnedQty-soldQty-damagedQty;
+  const difference=available-expected;
+  return {designs:products.length,opening,sold:soldQty,returned:returnedQty,added:addedQty,damaged:damagedQty,available,expected,difference};
  };
  const makeTable=(config)=>{
   const section=document.createElement("section");section.style.cssText="margin:14px 0 18px";
   const heading=document.createElement("h3");heading.textContent=config.category;heading.style.cssText="margin:0 0 7px;padding:10px 12px;background:#f7ead5;border:1px solid var(--line);border-radius:9px;text-align:left;color:#65091e";section.append(heading);
   const table=document.createElement("table");table.style.cssText="width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;background:#fffdf8;font-size:13px";
-  const headers=["Type","Designs","Opening","Sold","Returned","Available"];
-  const widths=["24%","13%","15%","12%","16%","20%"];
+  const headers=["Type","Designs","Opening","Added","Sold*","Returned","Damaged","Available","Diff."];
+  const widths=["20%","9%","11%","10%","10%","11%","10%","11%","8%"];
   const thead=document.createElement("thead"),hr=document.createElement("tr");
   headers.forEach((h,i)=>{const th=document.createElement("th");th.textContent=h;th.style.cssText="padding:8px 3px;border:1px solid var(--line);background:#f7ead5;overflow-wrap:anywhere;width:"+widths[i];hr.append(th);});thead.append(hr);table.append(thead);
   const tbody=document.createElement("tbody");let categoryProducts=[];
   for(const label of config.labels){
    const products=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).includes(label));categoryProducts.push(...products);
    const v=stats(products),tr=document.createElement("tr");
-   [label,v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);overflow-wrap:anywhere;"+(i===0?"text-align:left;font-weight:700":"text-align:center");tr.append(td);});tbody.append(tr);
+   [label,v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);overflow-wrap:anywhere;"+(i===0?"text-align:left;font-weight:700":"text-align:center")+(i===8&&Number(value)!==0?"color:#b42318;font-weight:700":"");tr.append(td);});tbody.append(tr);
   }
   const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).length===0);
   if(unclassified.length){
@@ -825,9 +874,9 @@ async function loadStockOverview(){
    const labelText=document.createElement("div");labelText.textContent="Unclassified";
    const view=document.createElement("button");view.type="button";view.className="btn light";view.textContent="View designs";view.style.cssText="padding:5px 8px;font-size:11px;margin-top:5px;white-space:nowrap";
    labelCell.append(labelText,view);tr.append(labelCell);
-   [v.designs,v.opening,v.sold,v.returned,v.available].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);text-align:center";tr.append(td);});
+   [v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);text-align:center"+(i===7&&Number(value)!==0?";color:#b42318;font-weight:700":"");tr.append(td);});
    const detailRow=document.createElement("tr");detailRow.className="unclassified-details hidden";
-   const detailCell=document.createElement("td");detailCell.colSpan=6;detailCell.style.cssText="padding:10px;border:1px solid var(--line);background:#fff8ed";
+   const detailCell=document.createElement("td");detailCell.colSpan=9;detailCell.style.cssText="padding:10px;border:1px solid var(--line);background:#fff8ed";
    const detailTitle=document.createElement("strong");detailTitle.textContent="Unclassified "+config.category+" · "+unclassified.length+" designs";
    const hint=document.createElement("p");hint.className="note";hint.textContent="Review the saved product details below. Recorded size is shown as stored; no stock or product information has been changed.";
    const list=document.createElement("div");list.style.cssText="display:grid;gap:7px";
@@ -843,7 +892,7 @@ async function loadStockOverview(){
    tbody.append(tr,detailRow);categoryProducts.push(...unclassified);
   }
   const v=stats(cachedProducts.filter(p=>String(p.category||"").trim()===config.category)),tr=document.createElement("tr");
-  ["Total",v.designs,v.opening,v.sold,v.returned,v.available].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(i===0?"text-align:left":"text-align:center");tr.append(td);});tbody.append(tr);
+  ["Total",v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(i===0?"text-align:left":"text-align:center")+(i===8&&Number(value)!==0?";color:#b42318":"");tr.append(td);});tbody.append(tr);
   table.append(tbody);section.append(table);return section;
  };
  box.innerHTML="";
@@ -1069,13 +1118,14 @@ async function loadSalesReport(){
  if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
  if(from>to){box.innerHTML='<p class="note">From date cannot be after To date.</p>';return;}
  box.innerHTML='<p class="note">Generating report…</p>';
- let orders,expenses,payments,returnRows;
+ let orders,expenses,payments,returnRows,profitItems;
  try{
-  [orders,expenses,payments,returnRows]=await Promise.all([
+  [orders,expenses,payments,returnRows,profitItems]=await Promise.all([
    fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date",{ascending:true}).order("order_number",{ascending:true})),
    fetchAllSalesRows(()=>db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).order("expense_date",{ascending:true})),
    fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
-   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,refund_amount"))
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,refund_amount")),
+   fetchAllSalesRows(()=>db.from("sales_order_items").select("order_id,quantity,line_total,unit_purchase_cost"))
   ]);
  }catch(error){box.textContent="Could not generate complete report: "+error.message;return;}
  const rows=orders.filter(o=>["confirmed","completed"].includes(o.status));
@@ -1088,6 +1138,11 @@ async function loadSalesReport(){
  const net=gross-refundTotal;
  const received=rows.reduce((s,o)=>s+paidFor(o),0);
  const due=rows.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-(refunds.get(o.id)||0)-paidFor(o)),0);
+ const validOrderIds=new Set(rows.map(o=>o.id)),soldLines=profitItems.filter(i=>validOrderIds.has(i.order_id));
+ const knownCostLines=soldLines.filter(i=>i.unit_purchase_cost!==null&&i.unit_purchase_cost!==undefined);
+ const costOfGoods=knownCostLines.reduce((sum,i)=>sum+Number(i.quantity||0)*Number(i.unit_purchase_cost||0),0);
+ const profitRevenue=knownCostLines.reduce((sum,i)=>sum+Number(i.line_total||0),0);
+ const grossProfit=profitRevenue-costOfGoods,missingCostLines=soldLines.length-knownCostLines.length;
  const daily=new Map();
  for(const o of rows){
   const d=o.billing_date||String(o.created_at||"").slice(0,10);
@@ -1095,14 +1150,14 @@ async function loadSalesReport(){
   const x=daily.get(d),sale=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
   x.count++;x.gross+=sale;x.refund+=refund;x.net+=sale-refund;x.received+=paid;x.due+=Math.max(0,sale-refund-paid);
  }
- currentSalesReport={from,to,summary:{invoices:rows.length,gross,refunds:refundTotal,net,received,due,expenses:expenseTotal,netAfterExpenses:net-expenseTotal},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date))};
+ currentSalesReport={from,to,summary:{invoices:rows.length,gross,refunds:refundTotal,net,received,due,expenses:expenseTotal,netAfterExpenses:net-expenseTotal,costOfGoods,grossProfit,missingCostLines},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date))};
  box.innerHTML="";
  const exportActions=document.createElement("div");exportActions.className="actions";
  const excelBtn=document.createElement("button");excelBtn.type="button";excelBtn.className="btn light";excelBtn.textContent="Download Excel (CSV)";excelBtn.addEventListener("click",downloadSalesReportExcel);
  const pdfBtn=document.createElement("button");pdfBtn.type="button";pdfBtn.className="btn light";pdfBtn.textContent="Download PDF";pdfBtn.addEventListener("click",downloadSalesReportPdf);
  exportActions.append(excelBtn,pdfBtn);box.append(exportActions);
  const cards=document.createElement("div");cards.className="grid";
- for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal)]]){
+ for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Product cost (known)",reportMoney(costOfGoods)],["Gross profit (known)",reportMoney(grossProfit)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal-costOfGoods)]]){
   const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;card.append(b,s);cards.append(card);
  }
  box.append(cards);
@@ -1122,7 +1177,7 @@ async function loadSalesReport(){
   tbody.append(row);
  }
  table.append(tbody);wrap.append(table);box.append(wrap);
- const foot=document.createElement("p");foot.className="note";foot.textContent="Only confirmed and completed invoices are included. Refunds are shown separately and deducted from gross sales to calculate net sales. Outstanding balance is calculated as net invoice value less recorded payments. *Net after expenses excludes product purchase cost, taxes and other unrecorded costs.";box.append(foot);
+ const foot=document.createElement("p");foot.className="note";foot.textContent="Only confirmed and completed invoices are included. Product cost and gross profit use the purchase-cost snapshot saved on each sold line. "+missingCostLines+" sold line(s) have no recorded purchase cost and are excluded from the profit calculation. Net after expenses subtracts known product cost and recorded business expenses; it is not a tax or statutory profit figure.";box.append(foot);
 }
 $("runSalesReport").addEventListener("click",loadSalesReport);
 $("todaySalesReport").addEventListener("click",()=>{const d=new Date();const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("reportFrom").value=v;$("reportTo").value=v;loadSalesReport();});
@@ -1246,13 +1301,23 @@ function renderProductList(){
   const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name||p.design_code;
   const info=document.createElement("div");info.className="product-info";
   const title=document.createElement("strong");title.textContent=(p.design_code||"")+" · "+(p.name||"");
-  const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "₹"+(p.sale_price||p.price),p.is_active===false?"Hidden":"Active"].filter(Boolean).join(" · ");
+  const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "MRP ₹"+p.price,"Offer ₹"+(p.sale_price??p.price),p.purchase_cost==null?"Purchase cost not set":"Buy ₹"+p.purchase_cost,p.is_active===false?"Hidden":"Active"].filter(Boolean).join(" · ");
   const actions=document.createElement("div");actions.className="product-actions";
+  const barcode=document.createElement("button");barcode.type="button";barcode.textContent="Print barcode";barcode.addEventListener("click",()=>printBarcodeSticker(p));
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=p.is_active===false?"Show":"Hide";toggle.addEventListener("click",()=>toggleProduct(p));
-  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.addEventListener("click",()=>deleteProduct(p));
-  actions.append(edit,toggle,del);info.append(title,detail,actions);item.append(img,info);box.append(item);
+  actions.append(barcode,edit,toggle);info.append(title,detail,actions);item.append(img,info);
  }
+}
+function printBarcodeSticker(product){
+ const quantityText=prompt("How many barcode stickers for "+product.design_code+"?","1");if(quantityText===null)return;
+ const quantity=Number(quantityText);if(!Number.isSafeInteger(quantity)||quantity<1||quantity>500){alert("Enter a whole number from 1 to 500.");return;}
+ const mrp=Number(product.price||0),offer=product.sale_price==null?mrp:Number(product.sale_price);
+ const w=window.open("","_blank","width=700,height=800");if(!w){message("status","Allow pop-ups to print barcode stickers.",true);return;}
+ const safeName=String(product.name||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const sticker='<article class="sticker"><header>ANAGHAA SRI FASHIONS</header><div class="name">'+safeName+'</div><div class="code">'+product.design_code+'</div><div class="prices"><span>MRP ₹'+mrp.toFixed(2)+'</span><strong>OFFER ₹'+offer.toFixed(2)+'</strong></div><svg class="barcode"></svg><small>'+product.design_code+'</small></article>';
+ const wdoc='<!doctype html><html><head><meta charset="utf-8"><title>Barcode stickers</title><style>*{box-sizing:border-box}body{font:11px Arial;margin:8mm;color:#261719}.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}.sticker{height:42mm;border:1px solid #888;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;page-break-inside:avoid;text-align:center}.sticker header{font-weight:800;font-size:12px;color:#65091e}.name{font-size:10px;max-height:8mm;overflow:hidden}.code{font-weight:700}.prices{width:100%;display:flex;justify-content:space-between;gap:4px;font-size:10px}.prices strong{color:#65091e}.barcode{width:90%;height:12mm}.sticker small{font-size:8px}@media print{body{margin:0}.sticker{border:1px solid #aaa}}</style></head><body><div class="sheet">'+Array(quantity).fill(sticker).join("")+'</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>window.addEventListener("load",()=>{document.querySelectorAll("svg.barcode").forEach(el=>JsBarcode(el,'+JSON.stringify(product.design_code)+',{format:"CODE128",displayValue:false,margin:0,height:38}));setTimeout(()=>window.print(),350);});<\/script></body></html>';
+ w.document.write(wdoc);w.document.close();w.focus();
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
@@ -1262,7 +1327,7 @@ async function loadProducts(){
   if(!result.error)(result.data||[]).forEach(p=>p.stock_is_set=false);
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
- cachedProducts=result.data||[];renderInventory(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
+ cachedProducts=result.data||[];const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const name=prompt("Product name:",p.name||"");if(name===null)return;
@@ -1270,26 +1335,22 @@ async function editProduct(p){
  const regular=Number(regularText);if(!Number.isFinite(regular)||regular<=0){alert("Enter a valid regular price.");return;}
  const saleText=prompt("Sale price (₹), leave blank for no sale price:",p.sale_price==null?"":String(p.sale_price));if(saleText===null)return;
  const sale=saleText.trim()===""?null:Number(saleText);if(sale!==null&&(!Number.isFinite(sale)||sale<0||sale>regular)){alert("Sale price must be between ₹0 and the regular price.");return;}
+ const costText=prompt("Merchant purchase cost per piece (₹):",p.purchase_cost==null?"":String(p.purchase_cost));if(costText===null)return;const purchaseCost=Number(costText);if(costText.trim()===""||!Number.isFinite(purchaseCost)||purchaseCost<0){alert("Enter a valid merchant purchase cost.");return;}
  const description=prompt("Description:",p.description||"");if(description===null)return;
  const discount=sale===null?null:Number((((regular-sale)/regular)*100).toFixed(2));
  const {error}=await db.from("products").update({name:name.trim(),price:regular,sale_price:sale,discount_percent:discount,description:description.trim()||null}).eq("id",p.id);
  if(error){message("status","Could not update product: "+error.message,true);return;}
+ const {error:costError}=await db.from("product_purchase_costs").upsert({product_id:p.id,purchase_cost:purchaseCost,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(costError){message("status","Product details saved, but purchase cost update failed: "+costError.message,true);return;}
  message("status",p.design_code+" updated successfully.");await loadProducts();
 }
 async function toggleProduct(p){
  const next=p.is_active===false;
+ if(next&&p.stock_is_set===true&&Number(p.stock_quantity||0)<=0){message("status",p.design_code+" has zero available stock. Record a restock before making it visible.",true);return;}
  const {error}=await db.from("products").update({is_active:next}).eq("id",p.id);
  if(error){message("status","Could not change product visibility: "+error.message,true);return;}
  message("status",p.design_code+(next?" is now visible.":" is now hidden."));await loadProducts();
 }
-async function deleteProduct(p){
- if(!confirm("Permanently delete "+p.design_code+" · "+p.name+"? This removes its product record and stored photos."))return;
- const paths=(p.image_urls||[]).map(url=>{try{return new URL(url).pathname.split("/storage/v1/object/public/product-images/")[1]||"";}catch(e){return ""}}).filter(Boolean);
- if(paths.length){const {error:storageError}=await db.storage.from("product-images").remove(paths);if(storageError){message("status","Photos could not be deleted, so the product record was kept: "+storageError.message,true);return;}}
- const {error}=await db.from("products").delete().eq("id",p.id);
- if(error){message("status","Could not delete product record: "+error.message,true);return;}
- message("status",p.design_code+" deleted.");await loadProducts();
-}
+// Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
 </script>

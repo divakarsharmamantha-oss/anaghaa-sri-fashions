@@ -1384,6 +1384,19 @@ header nav a,header nav button{
   .home-about-strip .about-signoff {font-size:16px!important}
 }
 
+
+/* Tablet catalogue layout: keep category navigation and product photos readable. */
+@media (min-width:701px) and (max-width:1100px){
+ #images .collection-results .gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ #images .collection-results .product img{width:100%!important;height:auto!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important}
+}
+@media (max-width:700px){
+ #images .collection-browser{grid-template-columns:minmax(112px,34%) minmax(0,1fr)!important;gap:8px!important}
+ #images .collection-results .gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #images .collection-results .product img{width:100%!important;height:auto!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important}
+ #images .collection-results .product figcaption{overflow-wrap:anywhere!important}
+}
+
 </style>
 </head>
 <body>

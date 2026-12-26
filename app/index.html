@@ -43,7 +43,20 @@
  .collection-shortcut-grid a{font-size:15px;min-height:66px}
  .bottom-tabs button .tab-icon{font-size:25px}
  .bottom-tabs button .tab-label{font-size:13px}
-}</style></head><body>
+}
+/* Tablet catalogue layout: keep category navigation and product photos readable. */
+@media (min-width:701px) and (max-width:1100px){
+ #images .collection-results .gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ #images .collection-results .product img{width:100%!important;height:auto!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important}
+}
+@media (max-width:700px){
+ #images .collection-browser{grid-template-columns:minmax(112px,34%) minmax(0,1fr)!important;gap:8px!important}
+ #images .collection-results .gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #images .collection-results .product img{width:100%!important;height:auto!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important}
+ #images .collection-results .product figcaption{overflow-wrap:anywhere!important}
+}
+
+</style></head><body>
 <div class="top">Pendurthi, Visakhapatnam · WhatsApp orders: +91 90596 25932</div>
 <header id="home"><img src="../images/1000046828(3).webp" alt="ASF logo"><div><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div></header>
 <a class="back-website" href="../index.html">← Back to Website</a><main class="wrap"><section class="hero"><h2>Shop Your Favourite Styles</h2><p>Browse our photo collections, choose the design and quantity, and send your order directly to us. We will confirm availability and price on WhatsApp.</p><a class="btn gold" href="#products">Browse Designs</a></section>

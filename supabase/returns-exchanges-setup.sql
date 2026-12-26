@@ -35,8 +35,8 @@ create policy "Admins manage sales returns"
 on public.sales_returns
 for all
 to authenticated
-using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 create or replace function public.record_sales_return(
   p_order_id uuid,
@@ -149,7 +149,7 @@ begin
       v_new_replacement_stock := v_new_returned_stock;
     else
       if v_replacement_product.stock_quantity < p_replacement_quantity then
-        raise exception 'Insufficient replacement stock. Available: ' || v_replacement_product.stock_quantity;
+        raise exception using message = 'Insufficient replacement stock. Available: ' || v_replacement_product.stock_quantity::text;
       end if;
       v_new_returned_stock := v_returned_product.stock_quantity + p_returned_quantity;
       v_new_replacement_stock := v_replacement_product.stock_quantity - p_replacement_quantity;
