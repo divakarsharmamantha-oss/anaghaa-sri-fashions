@@ -15,21 +15,21 @@ on public.products for select
 to anon, authenticated
 using (
   is_active = true
-  or (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  or ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'
 );
 create policy "Admins can insert products"
 on public.products for insert
 to authenticated
-with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 create policy "Admins can update products"
 on public.products for update
 to authenticated
-using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 create policy "Admins can delete products"
 on public.products for delete
 to authenticated
-using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
 
