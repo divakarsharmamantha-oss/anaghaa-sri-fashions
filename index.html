@@ -1717,7 +1717,7 @@ function matches(card){
 const id=Number(card.dataset.design),liveRow=dbCatalogByOrder.get(id);
 if(liveCategoryRows.length&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
 if(wishlistOnly)return wishlist.includes(id);
-if(dynamicFilter){if(!liveRow)return false;return dynamicFilter.type==="category"?liveRow.category===dynamicFilter.name:liveRow.subcategory===dynamicFilter.name;}
+if(dynamicFilter){if(!liveRow)return false;return dynamicFilter.type==="category"?liveRow.category===dynamicFilter.name:(liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name);}
 switch(filter){
 case "all":return true;
 case "nighties":return id>=109&&id<=128;
@@ -1818,15 +1818,15 @@ document.querySelectorAll("#images .catalog-group[data-catalog-group] .catalog-g
 });
 const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTopsLarge","tops-large"],["webTopsXL","tops-xl"],["webTopsXXL","tops-xxl"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
-function selectDynamicCollection(type,name,button){
- dynamicFilter={type,name};filter="all";wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
+function selectDynamicCollection(type,name,category,button){
+ dynamicFilter={type,name,category};filter="all";wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
  document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function addDynamicCatalogButton(panel,label,type,name){
+function addDynamicCatalogButton(panel,label,type,name,category){
  if([...panel.querySelectorAll("button")].some(b=>b.textContent.trim().toLowerCase()===label.toLowerCase()))return;
  const button=document.createElement("button");button.type="button";button.textContent=label;
- button.addEventListener("click",()=>selectDynamicCollection(type,name,button));panel.append(button);
+ button.addEventListener("click",()=>selectDynamicCollection(type,name,category,button));panel.append(button);
 }
 function renderDynamicWebCategories(){
  const sidebar=document.querySelector("#images .web-cart-tools");if(!sidebar)return;
@@ -1842,14 +1842,14 @@ function renderDynamicWebCategories(){
    title.addEventListener("click",()=>{const willOpen=panel.hidden;sidebar.querySelectorAll(".catalog-group .catalog-subcategories").forEach(p=>p.hidden=true);sidebar.querySelectorAll(".catalog-group-title").forEach(t=>t.setAttribute("aria-expanded","false"));panel.hidden=!willOpen;title.setAttribute("aria-expanded",String(willOpen));});
   }
   const panel=group.querySelector(".catalog-subcategories");
-  addDynamicCatalogButton(panel,"All "+category.name,"category",category.name);
-  liveSubcategoryRows.filter(sub=>sub.category===category.name).forEach(sub=>addDynamicCatalogButton(panel,sub.name,"subcategory",sub.name));
+  addDynamicCatalogButton(panel,"All "+category.name,"category",category.name,category.name);
+  liveSubcategoryRows.filter(sub=>sub.category===category.name).forEach(sub=>addDynamicCatalogButton(panel,sub.name,"subcategory",sub.name,sub.category));
  });
 }
 renderDynamicWebCategories();
 const homeCategoryGrid=document.querySelector(".home-category-grid");
 liveCategoryRows.forEach(category=>{
- if([...homeCategoryGrid.querySelectorAll(".home-category span")].some(x=>x.textContent.replace(" →","").trim().toLowerCase()===category.name.toLowerCase()))return;
+ if([...homeCategoryGrid.querySelectorAll(".home-category span")].some(x=>{const label=x.textContent.replace(" →","").trim().toLowerCase();return label===category.name.toLowerCase()||(category.name.toLowerCase()==="nighties"&&label==="nightwear");}))return;
  const link=document.createElement("a");link.className="home-category dynamic-category";link.href="app/index.html?collection="+encodeURIComponent("category:"+category.name);
  const label=document.createElement("span");label.textContent=category.name+" →";link.append(label);homeCategoryGrid.append(link);
 });
