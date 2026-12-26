@@ -1797,7 +1797,7 @@ const wish=document.createElement("button");wish.type="button";wish.className="w
 actions.append(add,wish);card.append(price,actions);
 });
 function selectCollection(buttonId,nextFilter){
-dynamicFilter=null;filter=nextFilter;wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
+dynamicFilter=null;updateCollectionHeading(nextFilter==="all"?"All Designs":({sarees:"All Sarees",dresses:"All Dresses",tops:"All Tops",nighties:"All Nighties",latest:"Latest Collection",cotton:"Cotton Sarees"}[nextFilter]||nextFilter.replace(/\b\w/g,c=>c.toUpperCase())));filter=nextFilter;wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
 const sidebar=document.querySelector("#images .collection-sidebar");if(sidebar)sidebar.scrollTop=0;
 document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
 const selected=document.getElementById(buttonId);if(selected)selected.classList.add("active");
@@ -1819,8 +1819,9 @@ document.querySelectorAll("#images .catalog-group[data-catalog-group] .catalog-g
 });
 const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTopsLarge","tops-large"],["webTopsXL","tops-xl"],["webTopsXXL","tops-xxl"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
 bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
+function updateCollectionHeading(label){const heading=document.getElementById("allSareesTopButton");if(heading)heading.textContent=label;}
 function selectDynamicCollection(type,name,category,button){
- dynamicFilter={type,name,category};filter="all";wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
+ dynamicFilter={type,name,category};updateCollectionHeading(type==="category"?(name==="Sarees"?"All Sarees":"All "+name):type==="size"?name+" "+category:name);filter="all";wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
  document.querySelectorAll("#images .web-cart-tools button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");renderProducts();imageSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1865,9 +1866,9 @@ renderDynamicWebCategories();
 const resultsPanel=document.querySelector("#images .collection-results");
 if(resultsPanel&&!document.getElementById("allSareesTopButton")){
  const bar=document.createElement("div");bar.style.cssText="display:flex;justify-content:flex-end;align-items:center;margin:0 0 12px;width:100%;";
- const button=document.createElement("button");button.id="allSareesTopButton";button.type="button";button.textContent="View All Sarees";
+ const button=document.createElement("button");button.id="allSareesTopButton";button.type="button";button.textContent="All Designs";
  button.style.cssText="border:0;border-radius:22px;background:#8d0030;color:#fff;padding:10px 20px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(80,0,25,.15);";
- button.addEventListener("click",()=>selectDynamicCollection("category","Sarees","Sarees",button));
+ button.addEventListener("click",()=>selectCollection("webAll","all"));
  bar.append(button);resultsPanel.insertBefore(bar,resultsPanel.firstChild);
 }
 const homeCategoryGrid=document.querySelector(".home-category-grid");
