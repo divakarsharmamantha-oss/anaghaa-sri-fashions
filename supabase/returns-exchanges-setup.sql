@@ -35,8 +35,8 @@ create policy "Admins manage sales returns"
 on public.sales_returns
 for all
 to authenticated
-using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 create or replace function public.record_sales_return(
   p_order_id uuid,
