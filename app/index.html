@@ -96,7 +96,7 @@ function addDynamicAppShortcut(label,key){
 }
 function renderDynamicAppShortcuts(){
  liveAppActiveCategories.forEach(row=>addDynamicAppShortcut(row.name,"category:"+row.name));
- liveAppActiveSubcategories.forEach(row=>addDynamicAppShortcut(row.name,"subcategory:"+row.name));
+ liveAppActiveSubcategories.forEach(row=>addDynamicAppShortcut(row.name,"subcategory:"+row.category+"::"+row.name));
 }
 async function loadLiveAppCatalog(){
  try{
@@ -206,7 +206,7 @@ case "newcotton":return n>=129&&n<=138;
 case "georgette":return n>=139&&n<=143;
 case "apple":return n>=160&&n<=164;
 case "redchilly":return n>=165&&n<=171;
-default:if(selectedCategory.startsWith("category:"))return (liveAppCatalog.get(n)?.category||"")===selectedCategory.slice(9);if(selectedCategory.startsWith("subcategory:"))return (liveAppCatalog.get(n)?.subcategory||"")===selectedCategory.slice(12);return false;
+default:if(selectedCategory.startsWith("category:"))return (liveAppCatalog.get(n)?.category||"")===selectedCategory.slice(9);if(selectedCategory.startsWith("subcategory:")){const [parent,name]=selectedCategory.slice(12).split("::");return (liveAppCatalog.get(n)?.category||"")===parent&&(liveAppCatalog.get(n)?.subcategory||"")===name;}return false;
 }
 })
 const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));
