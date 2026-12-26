@@ -486,7 +486,7 @@ async function showSession(session){
  $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();await setNextDesignCode();
 }
 // Password visibility is handled by the button inline so it remains usable even if another admin script fails.
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("signInButton");button.disabled=true;button.textContent="Signing in…";hide("loginStatus");try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginStatus",error.message==="Invalid login credentials"?"Email or password is incorrect. Please check and try again.":error.message,true);return;}await showSession(data.session);if(data.session&&isAdmin(data.session))$("password").value="";}catch(error){message("loginStatus","Unable to sign in right now. Please check your internet connection and try again. "+(error?.message||""),true);}finally{button.disabled=false;button.textContent="Sign in";}});
+// Login is handled by the isolated login script at the end of the document.
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();if(productSubmitting)return;productSubmitting=true;const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Checking design code…");
