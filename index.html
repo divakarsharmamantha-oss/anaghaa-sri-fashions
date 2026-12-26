@@ -1667,7 +1667,7 @@ const imageSection=document.getElementById("images");
 const gallery=imageSection.querySelector(".gallery");
 // Remove obsolete standalone catalogue cards left after the cart section; all customer products must render inside the framed gallery.
 imageSection.querySelectorAll(":scope > figure.product").forEach(card=>card.remove());
-const dbCatalogByOrder=new Map();let liveCategoryRows=[];let allCategoryRows=[];let liveSubcategoryRows=[];let allSubcategoryRows=[];let dynamicFilter=null;
+const dbCatalogByOrder=new Map();let liveCategoryRows=[];let allCategoryRows=[];let liveSubcategoryRows=[];let allSubcategoryRows=[];let categoryDataLoaded=false;let subcategoryDataLoaded=false;let dynamicFilter=null;
 try{
  const liveDb=window.supabase.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m");
  const {data:liveRows,error:liveError}=await liveDb.from("products").select("design_code,name,category,subcategory,size,price,sale_price,discount_percent,image_urls,is_active,sort_order,stock_quantity,stock_is_set").eq("is_active",true).or("stock_is_set.eq.false,stock_quantity.gt.0").order("sort_order",{ascending:true});
@@ -1677,8 +1677,8 @@ try{
    liveDb.from("product_categories").select("name,is_active,sort_order").order("sort_order").order("name"),
    liveDb.from("product_subcategories").select("name,category,sort_order,is_active").order("sort_order").order("name")
   ]);
-  if(!catError&&Array.isArray(cats)){allCategoryRows=cats;liveCategoryRows=cats.filter(x=>x.is_active);}
-  if(!subError&&Array.isArray(subs)){allSubcategoryRows=subs;liveSubcategoryRows=subs.filter(x=>x.is_active);}
+  if(!catError&&Array.isArray(cats)){categoryDataLoaded=true;allCategoryRows=cats;liveCategoryRows=cats.filter(x=>x.is_active);}
+  if(!subError&&Array.isArray(subs)){subcategoryDataLoaded=true;allSubcategoryRows=subs;liveSubcategoryRows=subs.filter(x=>x.is_active);}
  }catch(categoryError){console.warn("Dynamic category navigation unavailable",categoryError);}
  if(Array.isArray(liveRows)&&liveRows.length){
   liveRows.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)dbCatalogByOrder.set(n,row);});
@@ -1715,8 +1715,8 @@ const cartItems=document.getElementById("webCartItems");
 const cartSubtotal=document.getElementById("webCartSubtotal");
 function matches(card){
 const id=Number(card.dataset.design),liveRow=dbCatalogByOrder.get(id);
-if(allCategoryRows.length&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
-if(liveRow?.subcategory&&allSubcategoryRows.length&&!liveSubcategoryRows.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
+if(categoryDataLoaded&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
+if(liveRow?.subcategory&&subcategoryDataLoaded&&!liveSubcategoryRows.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
 if(wishlistOnly)return wishlist.includes(id);
 if(dynamicFilter){if(!liveRow)return false;return dynamicFilter.type==="category"?liveRow.category===dynamicFilter.name:(liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name);}
 switch(filter){
@@ -1833,7 +1833,7 @@ function renderDynamicWebCategories(){
  const sidebar=document.querySelector("#images .web-cart-tools");if(!sidebar)return;
  sidebar.querySelectorAll(".catalog-group[data-catalog-group]").forEach(group=>{
   const cat=allCategoryRows.find(x=>x.name.toLowerCase()===group.dataset.catalogGroup.toLowerCase());
-  if(cat&&!cat.is_active)group.hidden=true;
+  if(categoryDataLoaded)group.hidden=!liveCategoryRows.some(x=>x.name.toLowerCase()===group.dataset.catalogGroup.toLowerCase());
   group.querySelectorAll(".catalog-subcategories button").forEach(button=>{const match=allSubcategoryRows.find(x=>x.category.toLowerCase()===group.dataset.catalogGroup.toLowerCase()&&x.name.toLowerCase()===button.textContent.trim().toLowerCase());if(match&&!match.is_active)button.hidden=true;});
  });
  liveCategoryRows.forEach(category=>{
@@ -1854,7 +1854,7 @@ function renderDynamicWebCategories(){
 }
 renderDynamicWebCategories();
 const homeCategoryGrid=document.querySelector(".home-category-grid");
-homeCategoryGrid.querySelectorAll(".home-category").forEach(link=>{const label=link.querySelector("span")?.textContent.replace(" →","").trim().toLowerCase();const cat=allCategoryRows.find(x=>x.name.toLowerCase()===label||(x.name.toLowerCase()==="nighties"&&label==="nightwear"));if(cat&&!cat.is_active)link.hidden=true;});
+homeCategoryGrid.querySelectorAll(".home-category").forEach(link=>{const label=link.querySelector("span")?.textContent.replace(" →","").trim().toLowerCase();const cat=allCategoryRows.find(x=>x.name.toLowerCase()===label||(x.name.toLowerCase()==="nighties"&&label==="nightwear"));if(categoryDataLoaded)link.hidden=!liveCategoryRows.some(x=>x.name.toLowerCase()===cat?.name.toLowerCase());});
 liveCategoryRows.forEach(category=>{
  if([...homeCategoryGrid.querySelectorAll(".home-category span")].some(x=>{const label=x.textContent.replace(" →","").trim().toLowerCase();return label===category.name.toLowerCase()||(category.name.toLowerCase()==="nighties"&&label==="nightwear");}))return;
  const link=document.createElement("a");link.className="home-category dynamic-category";link.href="app/index.html?collection="+encodeURIComponent("category:"+category.name);
