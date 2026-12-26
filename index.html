@@ -1670,10 +1670,10 @@ try{
  const {data:liveRows,error:liveError}=await liveDb.from("products").select("design_code,name,category,subcategory,size,price,sale_price,discount_percent,image_urls,is_active,sort_order,stock_quantity,stock_is_set").eq("is_active",true).or("stock_is_set.eq.false,stock_quantity.gt.0").order("sort_order",{ascending:true});
  if(liveError)throw liveError;
  if(Array.isArray(liveRows)&&liveRows.length){
-  liveRows.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)dbCatalogByOrder.set(n,row);});
+  liveRows.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)dbCatalogByOrder.set(n,row);});
   gallery.innerHTML="";
   liveRows.forEach(row=>{
-   const card=document.createElement("figure");card.className="product";card.dataset.design=String(Number(String(row.design_code||"").match(/(\\d+)$/)?.[1]||0));
+   const card=document.createElement("figure");card.className="product";card.dataset.design=String(Number(String(row.design_code||"").match(/(\d+)$/)?.[1]||0));
    const img=document.createElement("img");img.src=Array.isArray(row.image_urls)?row.image_urls[0]:row.image_urls;img.alt=(row.name||row.category||"Anaghaa Sri Fashions")+" "+row.design_code;img.loading="lazy";
    const cap=document.createElement("figcaption");cap.textContent=(row.name||row.category||"Design")+" · "+row.design_code;
    card.append(img,cap);gallery.appendChild(card);
