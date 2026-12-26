@@ -1437,7 +1437,7 @@ function renderProductList(){
   const barcode=document.createElement("button");barcode.type="button";barcode.textContent="Print barcode";barcode.addEventListener("click",()=>printBarcodeSticker(p));
   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=p.is_active===false?"Show":"Hide";toggle.addEventListener("click",()=>toggleProduct(p));
-  actions.append(barcode,edit,toggle);info.append(title,detail,actions);item.append(img,info);
+  actions.append(barcode,edit,toggle);info.append(title,detail,actions);item.append(img,info);box.append(item);
  }
 }
 function printBarcodeSticker(product){
