@@ -1664,6 +1664,8 @@ header nav a,header nav button{
 "use strict";
 const imageSection=document.getElementById("images");
 const gallery=imageSection.querySelector(".gallery");
+// Remove obsolete standalone catalogue cards left after the cart section; all customer products must render inside the framed gallery.
+imageSection.querySelectorAll(":scope > figure.product").forEach(card=>card.remove());
 const dbCatalogByOrder=new Map();
 try{
  const liveDb=window.supabase.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m");
