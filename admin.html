@@ -249,7 +249,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <main>
 <section id="loginPanel" class="panel">
 <h1>Administrator Login</h1><p class="note">Sign in with the administrator account created in Supabase Authentication.</p>
-<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="togglePassword" class="password-toggle" aria-controls="password" aria-pressed="false">Show</button></div><div class="actions"><button id="signInButton" class="btn" type="submit">Sign in</button></div></form>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="togglePassword" class="password-toggle" aria-controls="password" aria-pressed="false" onclick="var p=document.getElementById(\'password\');var v=p.type===\'password\';p.type=v?\'text\':\'password\';this.textContent=v?\'Hide\':\'Show\';this.setAttribute(\'aria-pressed\',v?\'true\':\'false\')">Show</button></div><div class="actions"><button id="signInButton" class="btn" type="submit">Sign in</button></div></form>
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <section id="adminPanel" class="hidden">
@@ -485,7 +485,7 @@ async function showSession(session){
  if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
  $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProducts();await setNextDesignCode();
 }
-$("togglePassword").addEventListener("click",()=>{const field=$("password"),button=$("togglePassword"),show=field.type==="password";field.type=show?"text":"password";button.textContent=show?"Hide":"Show";button.setAttribute("aria-pressed",String(show));});
+// Password visibility is handled by the button inline so it remains usable even if another admin script fails.
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("signInButton");button.disabled=true;button.textContent="Signing in…";hide("loginStatus");try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginStatus",error.message==="Invalid login credentials"?"Email or password is incorrect. Please check and try again.":error.message,true);return;}await showSession(data.session);if(data.session&&isAdmin(data.session))$("password").value="";}catch(error){message("loginStatus","Unable to sign in right now. Please check your internet connection and try again. "+(error?.message||""),true);}finally{button.disabled=false;button.textContent="Sign in";}});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
 $("productForm").addEventListener("submit",async e=>{
@@ -1395,5 +1395,47 @@ async function toggleProduct(p){
 // Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
 db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
+</script>
+<script>
+(function(){
+ const form=document.getElementById("loginForm");
+ const email=document.getElementById("email");
+ const password=document.getElementById("password");
+ const status=document.getElementById("loginStatus");
+ const submit=document.getElementById("signInButton");
+ if(!form||!email||!password||!submit)return;
+ form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  submit.disabled=true;submit.textContent="Signing in…";
+  status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
+  try{
+   if(typeof db==="undefined"||!db.auth)throw new Error("The authentication service did not load. Please refresh the page and try again.");
+   const result=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+   if(result.error)throw result.error;
+   const session=result.data&&result.data.session;
+   if(!session)throw new Error("Sign-in completed but no session was returned. Please try again.");
+   if(!session.user||!session.user.app_metadata||session.user.app_metadata.role!=="admin"){
+    await db.auth.signOut();
+    throw new Error("This account is not assigned the administrator role. Please contact the site administrator.");
+   }
+   status.textContent="Login successful. Opening your dashboard…";
+   document.getElementById("loginPanel").classList.add("hidden");
+   document.getElementById("adminPanel").classList.remove("hidden");
+   document.getElementById("logout").classList.remove("hidden");
+   if(typeof loadProducts==="function")await loadProducts();
+   if(typeof setNextDesignCode==="function")await setNextDesignCode();
+   password.value="";
+   status.classList.add("hidden");
+  }catch(error){
+   status.textContent=error.message==="Invalid login credentials"?"Email or password is incorrect. Please check and try again.":(error.message||"Unable to sign in. Please refresh and try again.");
+   status.style.background="#fbe4e4";
+   status.classList.remove("hidden");
+  }finally{submit.disabled=false;submit.textContent="Sign in";}
+ });
+ window.addEventListener("error",function(event){
+  if(status&&!status.classList.contains("hidden"))return;
+  if(status){status.textContent="Admin page script error: "+(event.message||"Please refresh the page.");status.style.background="#fbe4e4";status.classList.remove("hidden");}
+ });
+})();
 </script>
 </body></html>
