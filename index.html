@@ -1718,7 +1718,7 @@ const id=Number(card.dataset.design),liveRow=dbCatalogByOrder.get(id);
 if(categoryDataLoaded&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
 if(liveRow?.subcategory&&subcategoryDataLoaded&&!liveSubcategoryRows.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
 if(wishlistOnly)return wishlist.includes(id);
-if(dynamicFilter){if(!liveRow)return false;return dynamicFilter.type==="category"?liveRow.category===dynamicFilter.name:(liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name);}
+if(dynamicFilter){if(!liveRow)return false;if(dynamicFilter.type==="category")return liveRow.category===dynamicFilter.name;if(dynamicFilter.type==="subcategory")return liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name;if(dynamicFilter.type==="size")return liveRow.category===dynamicFilter.category&&Array.isArray(liveRow.size)&&liveRow.size.includes(dynamicFilter.name);return false;}
 switch(filter){
 case "all":return true;
 case "nighties":return id>=109&&id<=128;
@@ -1848,8 +1848,17 @@ function renderDynamicWebCategories(){
    title.addEventListener("click",()=>{const willOpen=panel.hidden;sidebar.querySelectorAll(".catalog-group .catalog-subcategories").forEach(p=>p.hidden=true);sidebar.querySelectorAll(".catalog-group-title").forEach(t=>t.setAttribute("aria-expanded","false"));panel.hidden=!willOpen;title.setAttribute("aria-expanded",String(willOpen));});
   }
   const panel=group.querySelector(".catalog-subcategories");
-  addDynamicCatalogButton(panel,"All "+category.name,"category",category.name,category.name);
-  liveSubcategoryRows.filter(sub=>sub.category===category.name).forEach(sub=>addDynamicCatalogButton(panel,sub.name,"subcategory",sub.name,sub.category));
+  if(["Dresses","Tops","Nighties"].includes(category.name)){
+   panel.innerHTML="";
+   const sizes=category.name==="Nighties"?["XL","XXL","Free Size"]:["Medium","Large","XL","XXL"];
+   sizes.forEach(size=>{
+    const button=document.createElement("button");button.type="button";button.textContent=category.name==="Nighties"?size:size+" "+category.name;
+    button.addEventListener("click",()=>selectDynamicCollection("size",size,category.name,button));panel.append(button);
+   });
+  }else{
+   addDynamicCatalogButton(panel,"All "+category.name,"category",category.name,category.name);
+   liveSubcategoryRows.filter(sub=>sub.category===category.name).forEach(sub=>addDynamicCatalogButton(panel,sub.name,"subcategory",sub.name,sub.category));
+  }
  });
 }
 renderDynamicWebCategories();
