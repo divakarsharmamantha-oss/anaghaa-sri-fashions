@@ -1856,7 +1856,7 @@ function renderDynamicWebCategories(){
     button.addEventListener("click",()=>selectDynamicCollection("size",size,category.name,button));panel.append(button);
    });
   }else{
-   addDynamicCatalogButton(panel,"All "+category.name,"category",category.name,category.name);
+   if(category.name!=="Sarees")addDynamicCatalogButton(panel,"All "+category.name,"category",category.name,category.name);
    liveSubcategoryRows.filter(sub=>sub.category===category.name).forEach(sub=>addDynamicCatalogButton(panel,sub.name,"subcategory",sub.name,sub.category));
   }
  });
