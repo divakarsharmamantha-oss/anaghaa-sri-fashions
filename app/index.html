@@ -175,6 +175,7 @@ function renderProducts(){const backButton=document.getElementById("backToCollec
 const shown=designs.map((file,i)=>{const design=liveAppDesignCodes[i]||i+1;return {file,design,category:categoryFor(design),price:priceFor(design)};}).filter(x=>{
 const n=x.design,liveRow=liveAppCatalog.get(n);
 if(liveAppActiveCategories.length&&liveRow&&!liveAppActiveCategories.some(c=>c.name===liveRow.category))return false;
+if(liveRow?.subcategory&&liveAppActiveSubcategories.length&&!liveAppActiveSubcategories.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
 if(wishlistOnly)return wishlist.includes(n);
 switch(selectedCategory){
 case "all":return true;
