@@ -1853,6 +1853,14 @@ function renderDynamicWebCategories(){
  });
 }
 renderDynamicWebCategories();
+const resultsPanel=document.querySelector("#images .collection-results");
+if(resultsPanel&&!document.getElementById("allSareesTopButton")){
+ const bar=document.createElement("div");bar.style.cssText="display:flex;justify-content:flex-end;align-items:center;margin:0 0 12px;width:100%;";
+ const button=document.createElement("button");button.id="allSareesTopButton";button.type="button";button.textContent="View All Sarees";
+ button.style.cssText="border:0;border-radius:22px;background:#8d0030;color:#fff;padding:10px 20px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(80,0,25,.15);";
+ button.addEventListener("click",()=>selectDynamicCollection("category","Sarees","Sarees",button));
+ bar.append(button);resultsPanel.insertBefore(bar,resultsPanel.firstChild);
+}
 const homeCategoryGrid=document.querySelector(".home-category-grid");
 homeCategoryGrid.querySelectorAll(".home-category").forEach(link=>{const label=link.querySelector("span")?.textContent.replace(" →","").trim().toLowerCase();const cat=allCategoryRows.find(x=>x.name.toLowerCase()===label||(x.name.toLowerCase()==="nighties"&&label==="nightwear"));if(categoryDataLoaded)link.hidden=!liveCategoryRows.some(x=>x.name.toLowerCase()===cat?.name.toLowerCase());});
 liveCategoryRows.forEach(category=>{
