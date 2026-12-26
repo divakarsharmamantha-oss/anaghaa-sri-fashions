@@ -1,15 +1,24 @@
 -- Anaghaa Sri Fashions: purchase cost, profit snapshots and barcode support
 -- Additive migration. Apply after sales/order and stock setup migrations.
--- Purchase costs remain private in the admin database; never expose them through public product queries.
+-- Merchant costs live in a separate admin-only table and are never exposed by
+-- the public products catalogue API.
 
-alter table public.products
-  add column if not exists purchase_cost numeric(12,2);
+create table if not exists public.product_purchase_costs (
+  product_id uuid primary key references public.products(id) on delete restrict,
+  purchase_cost numeric(12,2) not null check (purchase_cost >= 0),
+  updated_at timestamptz not null default now()
+);
 
-alter table public.products
-  drop constraint if exists products_purchase_cost_nonnegative;
-alter table public.products
-  add constraint products_purchase_cost_nonnegative
-  check (purchase_cost is null or purchase_cost >= 0);
+alter table public.product_purchase_costs enable row level security;
+drop policy if exists "Admins manage product purchase costs" on public.product_purchase_costs;
+create policy "Admins manage product purchase costs"
+on public.product_purchase_costs
+for all to authenticated
+using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+grant select, insert, update on public.product_purchase_costs to authenticated;
+revoke all on public.product_purchase_costs from anon;
 
 alter table public.sales_order_items
   add column if not exists unit_purchase_cost numeric(12,2);
@@ -20,8 +29,8 @@ alter table public.sales_order_items
   add constraint sales_order_items_unit_purchase_cost_nonnegative
   check (unit_purchase_cost is null or unit_purchase_cost >= 0);
 
--- Preserve purchase cost at the time of sale. Updating a product's current
--- merchant cost later must never rewrite historical invoice profitability.
+-- Preserve purchase cost at the time of sale. Updating the current merchant
+-- cost later must never rewrite historical invoice profitability.
 create or replace function public.snapshot_sales_item_purchase_cost()
 returns trigger
 language plpgsql
@@ -33,8 +42,8 @@ declare
 begin
   if new.unit_purchase_cost is null then
     select purchase_cost into current_cost
-    from public.products
-    where id = new.product_id;
+    from public.product_purchase_costs
+    where product_id = new.product_id;
     new.unit_purchase_cost := current_cost;
   end if;
   return new;
