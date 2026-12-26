@@ -500,9 +500,10 @@ function renderCategoryManagement(){
   });
   info.append(subList);
   const actions=document.createElement("div");actions.className="product-actions";
+  const addSub=document.createElement("button");addSub.type="button";addSub.textContent="+ Collection";addSub.disabled=!row.is_active;addSub.addEventListener("click",()=>addSubcategory(row.name,null,loadManagedCategories));
   const rename=document.createElement("button");rename.type="button";rename.textContent="Rename";rename.addEventListener("click",()=>renameCategory(row));
   const toggle=document.createElement("button");toggle.type="button";toggle.className=row.is_active?"danger":"";toggle.textContent=row.is_active?"Deactivate":"Restore";toggle.addEventListener("click",()=>toggleCategory(row));
-  actions.append(rename,toggle);card.append(info,actions);host.append(card);
+  actions.append(addSub,rename,toggle);card.append(info,actions);host.append(card);
  });
 }
 async function renameCategory(row){
