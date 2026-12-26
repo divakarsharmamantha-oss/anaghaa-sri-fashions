@@ -1670,7 +1670,7 @@ try{
  const {data:liveRows,error:liveError}=await liveDb.from("products").select("design_code,name,category,subcategory,size,price,sale_price,discount_percent,image_urls,is_active,sort_order,stock_quantity,stock_is_set").eq("is_active",true).or("stock_is_set.eq.false,stock_quantity.gt.0").order("sort_order",{ascending:true});
  if(liveError)throw liveError;
  if(Array.isArray(liveRows)&&liveRows.length){
-  liveRows.forEach(row=>{const n=Number(row.sort_order);if(n>=1&&n<=191){const sizeByDesign=n>=1&&n<=15||n===37||n>=185&&n<=191?["XXL"]:n>=16&&n<=30||n>=76&&n<=81||n>=172&&n<=174?["XL"]:n>=70&&n<=75||n>=175&&n<=184?["Large"]:n>=82&&n<=88?["Medium"]:n>=144&&n<=150?["XXL"]:n>=151&&n<=159?["Large"]:[];if(sizeByDesign.length)row.size=sizeByDesign;}dbCatalogByOrder.set(n,row);});
+  liveRows.forEach(row=>{const n=Number(row.sort_order);dbCatalogByOrder.set(n,row);});
   gallery.innerHTML="";
   liveRows.forEach(row=>{
    const card=document.createElement("figure");card.className="product";
@@ -1710,7 +1710,7 @@ case "all":return true;
 case "nighties":return id>=112&&id<=131;
 
 case "newcotton":return id>=132&&id<=141;
-case "georgette":return id>=142&&id<=146;
+case "georgette":return id>=139&&id<=143;
 case "tops":return id>=144&&id<=159;case "tops-large":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("Large");case "tops-xl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XL");case "tops-xxl":return id>=144&&id<=159&&dbCatalogByOrder.get(id)?.size?.includes("XXL");
 case "apple":return id>=163&&id<=167;
 case "redchilly":return id>=168&&id<=174;
