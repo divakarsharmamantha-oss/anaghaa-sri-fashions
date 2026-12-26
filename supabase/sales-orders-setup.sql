@@ -53,20 +53,20 @@ alter table public.sales_payments enable row level security;
 drop policy if exists "Admin manages sales orders" on public.sales_orders;
 create policy "Admin manages sales orders" on public.sales_orders
   for all to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "Admin manages sales order items" on public.sales_order_items;
 create policy "Admin manages sales order items" on public.sales_order_items
   for all to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "Admin manages sales payments" on public.sales_payments;
 create policy "Admin manages sales payments" on public.sales_payments
   for all to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
 create or replace function public.refresh_sales_order_totals()
 returns trigger language plpgsql security definer set search_path = public as $$
