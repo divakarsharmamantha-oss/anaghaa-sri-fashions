@@ -1716,6 +1716,7 @@ const cartSubtotal=document.getElementById("webCartSubtotal");
 function matches(card){
 const id=Number(card.dataset.design),liveRow=dbCatalogByOrder.get(id);
 if(liveCategoryRows.length&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
+if(liveRow?.subcategory&&liveSubcategoryRows.length&&!liveSubcategoryRows.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
 if(wishlistOnly)return wishlist.includes(id);
 if(dynamicFilter){if(!liveRow)return false;return dynamicFilter.type==="category"?liveRow.category===dynamicFilter.name:(liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name);}
 switch(filter){
