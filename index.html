@@ -1753,7 +1753,7 @@ case "digitalworld":return id>=48&&id<=51;
 case "fancy":return id>=53&&id<=56;
 case "tissue":return id===57;
 case "brinda":return id>=58&&id<=59;
-case "aranya":return id>=60&&id<=63;
+case "aranya":return (dbCatalogByOrder.get(id)?.subcategory||"").toLowerCase().includes("aranya");
 case "seeta":return (dbCatalogByOrder.get(id)?.subcategory||"").toLowerCase().includes("seeta");
 case "lina":return id===64;
 case "superfast":return (dbCatalogByOrder.get(id)?.subcategory||"").toLowerCase().includes("superfast");
