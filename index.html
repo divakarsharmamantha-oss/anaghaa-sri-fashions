@@ -70,6 +70,9 @@ body{padding-bottom:12px}
 #images .catalog-subcategories{display:flex;flex-direction:column;gap:7px;padding-top:5px;border-top:1px solid #ead8b7}
 #images .catalog-subcategories[hidden]{display:none!important}
 #images .catalog-subcategories button{width:100%;border:1px solid #eadcc8;background:#fff;color:#65313a;text-align:left;justify-content:flex-start;border-radius:10px;padding:9px 11px;min-height:38px;font-size:13px}
+#images .catalog-subcategories button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#images .catalog-count{flex:0 0 auto;min-width:22px;padding:2px 7px;border-radius:20px;background:#f5e8d7;color:#7a1730;text-align:center;font:700 11px Arial,sans-serif}
+#images .catalog-subcategories button.active .catalog-count,#images .catalog-subcategories button:hover .catalog-count{background:#fff;color:#790b25}
 #images .catalog-subcategories button:hover,#images .catalog-subcategories button.active{background:linear-gradient(110deg,#790b25,#a51b3d);border-color:#790b25;color:#fff}
 #images .catalog-all{background:linear-gradient(135deg,#fff0d8,#fffaf0);border-color:#d8b66d}
 #images .catalog-all button{background:#790b25;color:#fff;border-color:#790b25;font-weight:700}
@@ -1863,6 +1866,31 @@ function renderDynamicWebCategories(){
  });
 }
 renderDynamicWebCategories();
+function updateWebCollectionCounts(){
+ const sidebar=document.querySelector("#images .web-cart-tools");if(!sidebar)return;
+ const rows=[...dbCatalogByOrder.values()];
+ sidebar.querySelectorAll(".catalog-group[data-catalog-group]").forEach(group=>{
+  const category=group.dataset.catalogGroup;
+  group.querySelectorAll(".catalog-subcategories button").forEach(button=>{
+   const label=button.dataset.countLabel||button.textContent.trim();
+   button.dataset.countLabel=label;
+   const sub=allSubcategoryRows.find(x=>x.category.toLowerCase()===category.toLowerCase()&&x.name.toLowerCase()===label.toLowerCase());
+   let count=0;
+   if(sub)count=rows.filter(x=>x.category===sub.category&&x.subcategory===sub.name).length;
+   else{
+    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)(?:\s|$)/i)||label.match(/^(Medium|Large|XL|XXL|Free Size)$/i);
+    if(sizeMatch)count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()&&Array.isArray(x.size)&&x.size.includes(sizeMatch[1])).length;
+    else count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()).length;
+   }
+   let badge=button.querySelector(".catalog-count");
+   if(!badge){badge=document.createElement("span");badge.className="catalog-count";button.append(badge);}
+   badge.textContent=String(count);
+   badge.setAttribute("aria-label",count+" available designs");
+  });
+ });
+}
+updateWebCollectionCounts();
+
 const resultsPanel=document.querySelector("#images .collection-results");
 if(resultsPanel&&!document.getElementById("allSareesTopButton")){
  const bar=document.createElement("div");bar.style.cssText="display:flex;justify-content:flex-end;align-items:center;margin:0 0 12px;width:100%;";
