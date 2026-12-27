@@ -112,11 +112,16 @@ function renderDynamicAppShortcuts(){
   const matches=allSub.filter(x=>String(x.name||"").trim().toLowerCase()===name.toLowerCase()&&String(x.category||"").trim().toLowerCase()==="sarees");
   return !matches.length||matches.some(x=>x.is_active);
  };
- const sareeCollections=[
-  ["Latest Cotton Sarees","newcotton"],["Georgette Sarees","georgette"],["Apple Digital Sarees","apple"],["Red Chilly Sarees","redchilly"],["Fancy Sarees","fancy"],["Tissue Sarees","tissue"],["Brinda Cotton Sarees","brinda"],["Aranya Netted Cotton Sarees","aranya"],["Lina Cotton Sarees","lina"],["Superfast Cotton Sarees","superfast"],["Brindha Kalyani Cotton Sarees","kalyani"],["Sunflower Design Sarees","sunflower"],["Design Sarees","designsaree"],["Silk Pattu Banarasi Sarees","silkpattu"],["Synthetic Sarees","syntheticnew"]
- ];
  if(activeCategorySet.has("sarees")){
-  sareeCollections.forEach(([label,key])=>{if(subIsActive(label))addDynamicAppShortcut(label,key);});
+  // Build shortcuts from the active Supabase subcategory list so new collections
+  // (including Seeta, Cotton Sarees and Digital Print Sarees) appear automatically.
+  const liveSareeCollections=liveAppActiveSubcategories
+   .filter(sub=>String(sub.category||"").trim().toLowerCase()==="sarees"&&String(sub.name||"").trim())
+   .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||String(a.name).localeCompare(String(b.name)));
+  liveSareeCollections.forEach(sub=>{
+   const label=String(sub.name).trim();
+   addDynamicAppShortcut(label,"subcategory:Sarees::"+label);
+  });
  }
  if(activeCategorySet.has("dresses")){
   ["Medium","Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Dresses",size.toLowerCase()));
