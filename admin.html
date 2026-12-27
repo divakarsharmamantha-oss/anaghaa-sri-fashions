@@ -1413,12 +1413,15 @@ $("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
 function localBillingDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 
 function renderInventory(data){
- const total=data.length,active=data.filter(p=>p.is_active!==false).length;
+ const total=data.length;
+ const uniqueCodes=new Set(data.map(p=>String(p.design_code||"").trim()).filter(Boolean)).size;
+ const visible=data.filter(p=>p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0)).length;
+ const hidden=total-visible;
  $("inventorySummary").innerHTML="";
- for(const [label,value] of [["Total designs",total],["Active designs",active],["Hidden designs",total-active]]){
+ for(const [label,value] of [["Total product records",total],["Unique design codes",uniqueCodes],["Customer-visible designs",visible],["Hidden / sold-out records",hidden]]){
   const card=document.createElement("div");card.className="stat";const n=document.createElement("b");n.textContent=value;const t=document.createElement("span");t.textContent=label;card.append(n,t);$("inventorySummary").append(card);
  }
- const counts={};for(const p of data){const key=p.category||"Uncategorised";counts[key]=(counts[key]||0)+1;}
+ const counts={};for(const p of data.filter(p=>p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0))){const key=p.category||"Uncategorised";counts[key]=(counts[key]||0)+1;}
  $("categorySummary").textContent=Object.entries(counts).map(([k,v])=>k+": "+v).join("  ·  ")||"No category data yet.";
 }
 async function renderPurchaseCostManager(data){
