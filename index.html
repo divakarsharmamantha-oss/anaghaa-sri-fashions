@@ -1869,18 +1869,48 @@ renderDynamicWebCategories();
 function updateWebCollectionCounts(){
  const sidebar=document.querySelector("#images .web-cart-tools");if(!sidebar)return;
  const rows=[...dbCatalogByOrder.values()];
+ const nameCount=test=>rows.filter(test).length;
+ const categoryCount=name=>nameCount(r=>(r.category||"").toLowerCase()===name.toLowerCase());
+ const subcategoryCount=name=>nameCount(r=>(r.subcategory||"").toLowerCase()===name.toLowerCase());
+ const namedCounts={
+  webNewCotton:()=>nameCount(r=>(r.name||"").toLowerCase()==="new cotton saree"),
+  webGeorgette:()=>subcategoryCount("Georgette Sarees"),
+  webApple:()=>subcategoryCount("Apple Digital Sarees"),
+  webRedChilly:()=>subcategoryCount("Red Chilly Sarees"),
+  webFancy:()=>subcategoryCount("Fancy Sarees"),
+  webTissue:()=>subcategoryCount("Tissue Sarees"),
+  webBrinda:()=>nameCount(r=>(r.name||"").toLowerCase()==="brinda cotton saree"),
+  webAranya:()=>nameCount(r=>(r.name||"").toLowerCase()==="aranya netted cotton saree"),
+  webLina:()=>nameCount(r=>(r.name||"").toLowerCase()==="lina cotton saree"),
+  webSuperfast:()=>subcategoryCount("Superfast Cotton Sarees"),
+  webKalyani:()=>nameCount(r=>(r.name||"").toLowerCase()==="brindha kalyani cotton saree"),
+  webSunflower:()=>nameCount(r=>(r.name||"").toLowerCase()==="sunflower design saree"),
+  webDesignSaree:()=>nameCount(r=>(r.name||"").toLowerCase()==="design saree"),
+  webSilkPattu:()=>nameCount(r=>(r.name||"").toLowerCase()==="silk pattu banarasi saree"),
+  webSyntheticNew:()=>subcategoryCount("Synthetic Sarees"),
+  webNighties:()=>categoryCount("Nighties"),
+  webTopsLarge:()=>nameCount(r=>r.category==="Tops"&&Array.isArray(r.size)&&r.size.includes("Large")),
+  webTopsXL:()=>nameCount(r=>r.category==="Tops"&&Array.isArray(r.size)&&r.size.includes("XL")),
+  webTopsXXL:()=>nameCount(r=>r.category==="Tops"&&Array.isArray(r.size)&&r.size.includes("XXL")),
+  webMedium:()=>nameCount(r=>r.category==="Dresses"&&Array.isArray(r.size)&&r.size.includes("Medium")),
+  webLarge:()=>nameCount(r=>r.category==="Dresses"&&Array.isArray(r.size)&&r.size.includes("Large")),
+  webXL:()=>nameCount(r=>r.category==="Dresses"&&Array.isArray(r.size)&&r.size.includes("XL")),
+  webXXL:()=>nameCount(r=>r.category==="Dresses"&&Array.isArray(r.size)&&r.size.includes("XXL"))
+ };
  sidebar.querySelectorAll(".catalog-group[data-catalog-group]").forEach(group=>{
   const category=group.dataset.catalogGroup;
   group.querySelectorAll(".catalog-subcategories button").forEach(button=>{
    const label=button.dataset.countLabel||button.textContent.trim();
    button.dataset.countLabel=label;
    const sub=allSubcategoryRows.find(x=>x.category.toLowerCase()===category.toLowerCase()&&x.name.toLowerCase()===label.toLowerCase());
-   let count=0;
-   if(sub)count=rows.filter(x=>x.category===sub.category&&x.subcategory===sub.name).length;
+   let count;
+   if(namedCounts[button.id])count=namedCounts[button.id]();
+   else if(sub)count=subcategoryCount(sub.name);
    else{
-    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)(?:\s|$)/i)||label.match(/^(Medium|Large|XL|XXL|Free Size)$/i);
-    if(sizeMatch)count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()&&Array.isArray(x.size)&&x.size.includes(sizeMatch[1])).length;
-    else count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()).length;
+    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)\s+(Dresses|Tops)$/i);
+    if(sizeMatch)count=nameCount(r=>(r.category||"").toLowerCase()===sizeMatch[2].toLowerCase()&&Array.isArray(r.size)&&r.size.some(v=>String(v).toLowerCase()===sizeMatch[1].toLowerCase()));
+    else if(["XL","XXL","Free Size"].includes(label)&&category.toLowerCase()==="nighties")count=nameCount(r=>r.category==="Nighties"&&Array.isArray(r.size)&&r.size.some(v=>String(v).toLowerCase()===label.toLowerCase()));
+    else count=categoryCount(category);
    }
    let badge=button.querySelector(".catalog-count");
    if(!badge){badge=document.createElement("span");badge.className="catalog-count";button.append(badge);}
@@ -1889,6 +1919,7 @@ function updateWebCollectionCounts(){
   });
  });
 }
+
 updateWebCollectionCounts();
 
 const resultsPanel=document.querySelector("#images .collection-results");
