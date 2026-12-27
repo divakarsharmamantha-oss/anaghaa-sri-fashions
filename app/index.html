@@ -103,11 +103,11 @@ function appShortcutCount(key){
  }
  if(["medium","large","xl","xxl"].includes(key)){
   const size=key.toLowerCase();
-  return rows.filter(row=>String(row.category||"").trim().toLowerCase()==="dresses"&&String(row.size||"").toLowerCase().includes(size)).length;
+  return rows.filter(row=>String(row.category||"").trim().toLowerCase()==="dresses"&&[].concat(row.size||[]).some(value=>String(value).trim().toLowerCase()===size)).length;
  }
  if(key.startsWith("tops-")){
   const size=key.slice(5).toLowerCase();
-  return rows.filter(row=>String(row.category||"").trim().toLowerCase()==="tops"&&String(row.size||"").toLowerCase().includes(size)).length;
+  return rows.filter(row=>String(row.category||"").trim().toLowerCase()==="tops"&&[].concat(row.size||[]).some(value=>String(value).trim().toLowerCase()===size)).length;
  }
  if(key==="nighties")return rows.filter(row=>String(row.category||"").trim().toLowerCase()==="nighties").length;
  return rows.filter(row=>String(row.category||"").trim().toLowerCase()===key.toLowerCase()).length;
@@ -146,10 +146,11 @@ function renderDynamicAppShortcuts(){
    .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||String(a.name).localeCompare(String(b.name)))
    .forEach(sub=>{const label=String(sub.name).trim();addDynamicAppShortcut(label,"subcategory:Sarees::"+label,sarees);});
  }
+ const availableSizes=(category)=>[...new Set([...liveAppCatalog.values()].filter(row=>String(row.category||"").trim().toLowerCase()===category.toLowerCase()).flatMap(row=>[].concat(row.size||[]).map(value=>String(value).trim())).filter(Boolean))].sort((a,b)=>["Medium","Large","XL","XXL","Free Size"].indexOf(a)-["Medium","Large","XL","XXL","Free Size"].indexOf(b));
  const dresses=makeGroup("Dresses","👗","dresses");
- if(dresses)["Medium","Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Dresses",size.toLowerCase(),dresses));
+ if(dresses)availableSizes("Dresses").forEach(size=>addDynamicAppShortcut(size+" Dresses",size.toLowerCase(),dresses));
  const tops=makeGroup("Tops","👚","tops");
- if(tops)["Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Tops","tops-"+size.toLowerCase(),tops));
+ if(tops)availableSizes("Tops").forEach(size=>addDynamicAppShortcut(size+" Tops","tops-"+size.toLowerCase(),tops));
  const nighties=makeGroup("Nighties","🌙","nighties");
  if(nighties)addDynamicAppShortcut("All Nighties","nighties",nighties);
 }
