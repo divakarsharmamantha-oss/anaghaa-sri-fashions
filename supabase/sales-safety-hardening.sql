@@ -101,56 +101,68 @@ security definer
 set search_path = public
 as $$
 declare
-  item record;
+  v_item record;
 begin
   if old.status is distinct from new.status then
-    if old.status = 'cancelled' and new.status in ('confirmed','completed') then
+    if old.status = 'cancelled' and new.status <> 'cancelled' then
       raise exception 'A cancelled invoice cannot be reactivated. Create a new invoice instead.';
+    end if;
+    if old.status in ('confirmed','completed') and new.status = 'pending' then
+      raise exception 'A confirmed invoice cannot be changed back to pending.';
     end if;
 
     if new.status in ('confirmed','completed')
        and old.status not in ('confirmed','completed') then
-      for item in
+      for v_item in
         select product_id, sum(quantity)::integer as quantity
         from public.sales_order_items
         where order_id = new.id
         group by product_id
       loop
         update public.products
-        set stock_quantity = stock_quantity - item.quantity
-        where id = item.product_id
+        set stock_quantity = stock_quantity - v_item.quantity
+        where id = v_item.product_id
           and stock_is_set = true
-          and stock_quantity >= item.quantity;
+          and stock_quantity >= v_item.quantity;
         if not found then
           raise exception 'Insufficient or uninitialized stock for one or more products. Invoice was not confirmed.';
         end if;
       end loop;
     elsif old.status in ('confirmed','completed')
        and new.status = 'cancelled' then
-      -- Reverse the net stock effect of the invoice and its recorded returns /
-      -- exchanges, avoiding double-restoring items already returned.
-      for item in
+      -- Reverse the net invoice + return + exchange stock movement.
+      for v_item in
         with movements as (
-          select product_id, sum(quantity)::integer as sold_qty, 0::integer as returned_qty, 0::integer as replacement_qty
+          select product_id, sum(quantity)::integer as sold_qty,
+                 0::integer as returned_qty, 0::integer as replacement_qty
           from public.sales_order_items
           where order_id = new.id
           group by product_id
           union all
-          select returned_product_id, 0, sum(returned_quantity)::integer, 0
+          select returned_product_id, 0,
+                 sum(returned_quantity)::integer, 0
           from public.sales_returns
           where sales_order_id = new.id
           group by returned_product_id
+          union all
+          select replacement_product_id, 0, 0,
+                 sum(replacement_quantity)::integer
+          from public.sales_returns
+          where sales_order_id = new.id
+            and replacement_product_id is not null
+          group by replacement_product_id
         )
         select product_id,
-          sum(sold_qty - returned_qty)::integer as quantity
+               sum(sold_qty - returned_qty + replacement_qty)::integer as quantity
         from movements
         group by product_id
-        having sum(sold_qty - returned_qty) <> 0
+        having sum(sold_qty - returned_qty + replacement_qty) <> 0
       loop
         update public.products
-        set stock_quantity = stock_quantity + item.quantity
-        where id = item.product_id
-          and stock_quantity + item.quantity >= 0;
+        set stock_quantity = stock_quantity + v_item.quantity
+        where id = v_item.product_id
+          and stock_is_set = true
+          and stock_quantity + v_item.quantity >= 0;
         if not found then
           raise exception 'Stock could not be safely restored while cancelling this invoice.';
         end if;
@@ -171,14 +183,16 @@ revoke all on function public.apply_sales_order_stock() from public, anon, authe
 create or replace function public.enforce_sales_payment_limit()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
   invoice_total numeric(12,2);
   already_paid numeric(12,2);
+  refunded numeric(12,2);
+  invoice_status text;
 begin
-  select total_amount into invoice_total
+  select total_amount, status into invoice_total, invoice_status
   from public.sales_orders
   where id = new.order_id
   for update;
@@ -186,14 +200,21 @@ begin
   if not found then
     raise exception 'Invoice not found.';
   end if;
+  if invoice_status = 'cancelled' then
+    raise exception 'Payments cannot be added to a cancelled invoice.';
+  end if;
 
   select coalesce(sum(amount),0) into already_paid
   from public.sales_payments
   where order_id = new.order_id
     and (tg_op = 'INSERT' or id <> new.id);
 
-  if already_paid + new.amount > invoice_total then
-    raise exception 'Payment exceeds the remaining invoice balance.';
+  select coalesce(sum(refund_amount),0) into refunded
+  from public.sales_returns
+  where sales_order_id = new.order_id;
+
+  if already_paid + new.amount + refunded > invoice_total then
+    raise exception 'Payment exceeds the remaining invoice balance after refunds.';
   end if;
   return new;
 end;
