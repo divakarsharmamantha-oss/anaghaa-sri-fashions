@@ -1943,6 +1943,7 @@ function updateWebCollectionCounts(){
    if(!badge){badge=document.createElement("span");badge.className="catalog-count";button.append(badge);}
    badge.textContent=String(count);
    badge.setAttribute("aria-label",count+" available designs");
+   button.hidden=count===0;
   });
  });
 }
