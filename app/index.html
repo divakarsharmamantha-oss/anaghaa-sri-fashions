@@ -104,18 +104,14 @@ function addDynamicAppShortcut(label,key){
 function renderDynamicAppShortcuts(){
  const host=document.querySelector(".collection-shortcut-grid");if(!host)return;
  host.replaceChildren();
- // Keep the customer app collection names and order identical to the main website navigation.
+ // Mirror the main website's collection labels, sequence, and filter keys exactly.
  const websiteCollections=[
-  ["Latest Cotton Sarees","Sarees"],["Georgette Sarees","Sarees"],["Apple Digital Sarees","Sarees"],["Red Chilly Sarees","Sarees"],["Fancy Sarees","Sarees"],["Tissue Sarees","Sarees"],["Brinda Cotton Sarees","Sarees"],["Aranya Netted Cotton Sarees","Sarees"],["Lina Cotton Sarees","Sarees"],["Superfast Cotton Sarees","Sarees"],["Brindha Kalyani Cotton Sarees","Sarees"],["Sunflower Design Sarees","Sarees"],["Design Sarees","Sarees"],["Silk Pattu Banarasi Sarees","Sarees"],["Synthetic Sarees","Sarees"],
-  ["Medium Dresses","Dresses"],["Large Dresses","Dresses"],["XL Dresses","Dresses"],["XXL Dresses","Dresses"],
-  ["Large Tops","Tops"],["XL Tops","Tops"],["XXL Tops","Tops"],
-  ["All Nighties","Nighties"]
+  ["Latest Cotton Sarees","newcotton"],["Georgette Sarees","georgette"],["Apple Digital Sarees","apple"],["Red Chilly Sarees","redchilly"],["Fancy Sarees","fancy"],["Tissue Sarees","tissue"],["Brinda Cotton Sarees","brinda"],["Aranya Netted Cotton Sarees","aranya"],["Lina Cotton Sarees","lina"],["Superfast Cotton Sarees","superfast"],["Brindha Kalyani Cotton Sarees","kalyani"],["Sunflower Design Sarees","sunflower"],["Design Sarees","designsaree"],["Silk Pattu Banarasi Sarees","silkpattu"],["Synthetic Sarees","syntheticnew"],
+  ["Medium Dresses","medium"],["Large Dresses","large"],["XL Dresses","xl"],["XXL Dresses","xxl"],
+  ["Large Tops","tops-large"],["XL Tops","tops-xl"],["XXL Tops","tops-xxl"],
+  ["All Nighties","nighties"]
  ];
- const activeNames=new Set(liveAppActiveSubcategories.map(row=>String(row.name||"").trim().toLocaleLowerCase()));
- websiteCollections.forEach(([label,parent])=>{
-  if(label==="All Nighties"){addDynamicAppShortcut(label,"category:"+parent);return;}
-  if(activeNames.has(label.toLocaleLowerCase()))addDynamicAppShortcut(label,"subcategory:"+parent+"::"+label);
- });
+ websiteCollections.forEach(([label,key])=>addDynamicAppShortcut(label,key));
 }
 async function loadLiveAppCatalog(){
  try{
