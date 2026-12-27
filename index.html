@@ -1666,6 +1666,18 @@ header nav a,header nav button{
 <script>
 (async function(){
 "use strict";
+// Version image URLs so updated collection photos are fetched instead of stale browser/CDN cache entries.
+const ASF_IMAGE_CACHE_VERSION="20261227-1";
+function asfFreshImageUrl(value){
+ if(typeof value!=="string"||!value.trim())return value;
+ try{
+  const url=new URL(value,document.baseURI);
+  if(url.searchParams.has("token")||url.searchParams.has("signature"))return value;
+  url.searchParams.set("asf_img_v",ASF_IMAGE_CACHE_VERSION);
+  return url.origin===location.origin?url.pathname+url.search+url.hash:url.toString();
+ }catch(e){return value;}
+}
+document.querySelectorAll("img[src]").forEach(img=>{img.src=asfFreshImageUrl(img.getAttribute("src"));});
 const imageSection=document.getElementById("images");
 const gallery=imageSection.querySelector(".gallery");
 // Remove obsolete standalone catalogue cards left after the cart section; all customer products must render inside the framed gallery.
@@ -1688,7 +1700,7 @@ try{
   gallery.innerHTML="";
   liveRows.forEach(row=>{
    const card=document.createElement("figure");card.className="product";card.dataset.design=String(Number(String(row.design_code||"").match(/(\d+)$/)?.[1]||0));
-   const img=document.createElement("img");img.src=Array.isArray(row.image_urls)?row.image_urls[0]:row.image_urls;img.alt=(row.name||row.category||"Anaghaa Sri Fashions")+" "+row.design_code;img.loading="lazy";
+   const img=document.createElement("img");img.src=asfFreshImageUrl(Array.isArray(row.image_urls)?row.image_urls[0]:row.image_urls);img.alt=(row.name||row.category||"Anaghaa Sri Fashions")+" "+row.design_code;img.loading="lazy";
    const cap=document.createElement("figcaption");cap.textContent=(row.name||row.category||"Design")+" · "+row.design_code;
    card.append(img,cap);gallery.appendChild(card);
   });
@@ -1778,7 +1790,7 @@ if(!cart.length){cartItems.textContent="Your cart is empty. Add designs to get s
 cartItems.innerHTML="";
 cart.forEach((item,index)=>{
 const row=document.createElement("div");row.className="web-cart-row";
-const img=document.createElement("img");img.src=item.image;img.alt=item.title;
+const img=document.createElement("img");img.src=asfFreshImageUrl(item.image);img.alt=item.title;
 const details=document.createElement("div");const title=document.createElement("b");title.textContent=item.title;
 const line=document.createElement("div");line.textContent="₹"+item.price+" × "+item.qty+" = ₹"+(item.price*item.qty);
 const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.onclick=()=>{item.qty--;if(item.qty<1)cart.splice(index,1);renderCart();};
