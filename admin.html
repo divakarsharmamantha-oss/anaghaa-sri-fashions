@@ -1490,7 +1490,7 @@ async function loadProducts(){
   if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
- cachedProducts=result.data||[];const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
+ cachedProducts=result.data||[];renderCategoryManagement();const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
