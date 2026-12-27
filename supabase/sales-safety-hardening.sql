@@ -33,15 +33,23 @@ using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
 
--- Keep SECURITY DEFINER entry points restricted to authenticated admins;
--- trigger-only functions must not be callable as RPC endpoints.
+-- Admin RPCs run as the caller and are protected by admin-only RLS policies.
+-- Trigger/event functions are not exposed as RPC endpoints.
+alter function public.record_sales_return(uuid,uuid,integer,text,text,numeric,uuid,integer,text) security invoker;
 revoke all on function public.record_sales_return(uuid,uuid,integer,text,text,numeric,uuid,integer,text) from public, anon;
 grant execute on function public.record_sales_return(uuid,uuid,integer,text,text,numeric,uuid,integer,text) to authenticated;
+alter function public.set_product_opening_stock(uuid,integer) security invoker;
 revoke all on function public.set_product_opening_stock(uuid,integer) from public, anon;
 grant execute on function public.set_product_opening_stock(uuid,integer) to authenticated;
+alter function public.adjust_product_stock(uuid,text,integer,text) security invoker;
 revoke all on function public.adjust_product_stock(uuid,text,integer,text) from public, anon;
 grant execute on function public.adjust_product_stock(uuid,text,integer,text) to authenticated;
+revoke all on function public.record_sales_returns_atomic(uuid,text,text,jsonb,uuid,integer,text) from public, anon;
+grant execute on function public.record_sales_returns_atomic(uuid,text,text,jsonb,uuid,integer,text) to authenticated;
+revoke all on function public.delete_sales_order(uuid) from public, anon, authenticated;
+grant select, insert on public.sales_returns to authenticated;
 revoke all on function public.refresh_sales_order_totals() from public, anon, authenticated;
+revoke all on function public.rls_auto_enable() from public, anon, authenticated;
 
 -- Keep payments within invoice value. NOT VALID preserves migration compatibility
 -- with any historical rows; all new/updated rows are enforced immediately.
