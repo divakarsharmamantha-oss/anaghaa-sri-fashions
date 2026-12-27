@@ -1425,9 +1425,9 @@ function renderInventory(data){
 async function renderPurchaseCostManager(data){
  const summary=$("purchaseCostSummary"),box=$("purchaseCostRows"),search=$("purchaseCostSearch"),show=$("showCompletedCosts");
  if(!summary||!box||!search||!show)return;
- const total=data.length,known=data.filter(p=>p.purchase_cost!==null&&p.purchase_cost!==undefined).length,missing=total-known;
- summary.textContent=known+" of "+total+" designs have a recorded purchase cost · "+missing+" still need a cost. Profit reports will clearly mark any missing historical cost.";
  const draw=()=>{
+  const total=data.length,known=data.filter(p=>p.purchase_cost!==null&&p.purchase_cost!==undefined).length,missing=total-known;
+  summary.textContent=known+" of "+total+" designs have a recorded purchase cost · "+missing+" still need a cost. Profit reports will clearly mark any missing historical cost.";
   const term=search.value.trim().toLowerCase(),include=show.checked;
   const rows=data.filter(p=>(include||p.purchase_cost==null)&&[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
   box.innerHTML="";
