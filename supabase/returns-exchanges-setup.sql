@@ -27,6 +27,10 @@ create index if not exists sales_returns_order_idx
   on public.sales_returns(sales_order_id);
 create index if not exists sales_returns_created_idx
   on public.sales_returns(created_at desc);
+create index if not exists sales_returns_returned_product_id_idx
+  on public.sales_returns(returned_product_id);
+create index if not exists sales_returns_replacement_product_id_idx
+  on public.sales_returns(replacement_product_id);
 
 alter table public.sales_returns enable row level security;
 
