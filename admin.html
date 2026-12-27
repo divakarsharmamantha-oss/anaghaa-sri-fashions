@@ -1453,10 +1453,10 @@ function printBarcodeSticker(product){
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
- let result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set").order("created_at",{ascending:false});
- if(result.error&&/stock_is_set|column .* does not exist/i.test(result.error.message||"")){
+ let result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});
+ if(result.error&&/stock_is_set|opening_stock_quantity|sold_out_hidden|column .* does not exist/i.test(result.error.message||"")){
   result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
-  if(!result.error)(result.data||[]).forEach(p=>p.stock_is_set=false);
+  if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
  cachedProducts=result.data||[];const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
