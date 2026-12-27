@@ -117,10 +117,6 @@ function renderDynamicAppShortcuts(){
  ];
  if(activeCategorySet.has("sarees")){
   sareeCollections.forEach(([label,key])=>{if(subIsActive(label))addDynamicAppShortcut(label,key);});
-  activeSub.filter(x=>String(x.category||"").toLowerCase()==="sarees").sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||a.name.localeCompare(b.name)).forEach(x=>{
-   const label=String(x.name||"").trim();
-   if(label&&!sareeCollections.some(([n])=>n.toLowerCase()===label.toLowerCase()))addDynamicAppShortcut(label,"subcategory:Sarees::"+label);
-  });
  }
  if(activeCategorySet.has("dresses")){
   ["Medium","Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Dresses",size.toLowerCase()));
@@ -130,7 +126,6 @@ function renderDynamicAppShortcuts(){
  }
  if(activeCategorySet.has("nighties")){
   addDynamicAppShortcut("All Nighties","nighties");
-  ["XL","XXL","Free Size"].forEach(size=>addDynamicAppShortcut(size,"nighties-size:"+size));
  }
 }
 async function loadLiveAppCatalog(){
