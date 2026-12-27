@@ -104,13 +104,17 @@ function addDynamicAppShortcut(label,key){
 function renderDynamicAppShortcuts(){
  const host=document.querySelector(".collection-shortcut-grid");if(!host)return;
  host.replaceChildren();
- const seen=new Set();
- [...liveAppActiveSubcategories].sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||a.name.localeCompare(b.name)).forEach(row=>{
-  const label=String(row.name||"").trim();
-  const normalized=label.toLocaleLowerCase().replace(/\\s+/g," ");
-  if(!label||seen.has(normalized))return;
-  seen.add(normalized);
-  addDynamicAppShortcut(label,"subcategory:"+row.category+"::"+label);
+ // Keep the customer app collection names and order identical to the main website navigation.
+ const websiteCollections=[
+  ["Latest Cotton Sarees","Sarees"],["Georgette Sarees","Sarees"],["Apple Digital Sarees","Sarees"],["Red Chilly Sarees","Sarees"],["Fancy Sarees","Sarees"],["Tissue Sarees","Sarees"],["Brinda Cotton Sarees","Sarees"],["Aranya Netted Cotton Sarees","Sarees"],["Lina Cotton Sarees","Sarees"],["Superfast Cotton Sarees","Sarees"],["Brindha Kalyani Cotton Sarees","Sarees"],["Sunflower Design Sarees","Sarees"],["Design Sarees","Sarees"],["Silk Pattu Banarasi Sarees","Sarees"],["Synthetic Sarees","Sarees"],
+  ["Medium Dresses","Dresses"],["Large Dresses","Dresses"],["XL Dresses","Dresses"],["XXL Dresses","Dresses"],
+  ["Large Tops","Tops"],["XL Tops","Tops"],["XXL Tops","Tops"],
+  ["All Nighties","Nighties"]
+ ];
+ const activeNames=new Set(liveAppActiveSubcategories.map(row=>String(row.name||"").trim().toLocaleLowerCase()));
+ websiteCollections.forEach(([label,parent])=>{
+  if(label==="All Nighties"){addDynamicAppShortcut(label,"category:"+parent);return;}
+  if(activeNames.has(label.toLocaleLowerCase()))addDynamicAppShortcut(label,"subcategory:"+parent+"::"+label);
  });
 }
 async function loadLiveAppCatalog(){
