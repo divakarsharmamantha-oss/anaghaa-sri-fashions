@@ -225,7 +225,7 @@ case "digitalworld":return n>=48&&n<=51;
 case "fancy":return n>=53&&n<=56;
 case "tissue":return n===57;
 case "brinda":return n>=58&&n<=59;
-case "aranya":return n>=60&&n<=63;
+case "aranya":return (liveAppCatalog.get(n)?.subcategory||"").toLowerCase().includes("aranya");
 case "seeta":return (liveAppCatalog.get(n)?.subcategory||"").toLowerCase().includes("seeta");
 case "lina":return n===64;
 case "superfast":return (liveAppCatalog.get(n)?.subcategory||"").toLowerCase().includes("superfast");
