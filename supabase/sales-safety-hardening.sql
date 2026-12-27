@@ -301,12 +301,22 @@ language plpgsql
 set search_path = public
 as $$
 begin
+  -- Initialize the opening balance for newly-created, stock-tracked products.
+  if tg_op = 'INSERT' and coalesce(new.stock_is_set,false)
+     and new.opening_stock_quantity is null then
+    new.opening_stock_quantity := coalesce(new.stock_quantity,0);
+  end if;
+
+  -- A deliberate manual hide takes precedence over automatic sold-out hiding.
+  if tg_op = 'UPDATE' and new.is_active is distinct from old.is_active
+     and new.is_active = false then
+    new.sold_out_hidden := false;
+  end if;
+
   if coalesce(new.stock_is_set,false) and coalesce(new.stock_quantity,0) <= 0 then
-    if tg_op = 'INSERT' or (tg_op = 'UPDATE' and old.stock_quantity is distinct from new.stock_quantity) then
-      if coalesce(new.is_active,true) then
-        new.is_active := false;
-        new.sold_out_hidden := true;
-      end if;
+    if coalesce(new.is_active,true) then
+      new.is_active := false;
+      new.sold_out_hidden := true;
     end if;
   elsif coalesce(new.stock_is_set,false) and coalesce(new.stock_quantity,0) > 0
         and coalesce(new.sold_out_hidden,false) then
@@ -319,5 +329,5 @@ $$;
 
 drop trigger if exists sync_sold_out_visibility on public.products;
 create trigger sync_sold_out_visibility
-before insert or update of stock_quantity, stock_is_set on public.products
+before insert or update of stock_quantity, stock_is_set, is_active on public.products
 for each row execute function public.sync_sold_out_visibility();
