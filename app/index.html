@@ -122,7 +122,7 @@ async function loadLiveAppCatalog(){
   if(Array.isArray(data)&&data.length){
    liveAppCatalog.clear();liveAppDesignCodes.splice(0,liveAppDesignCodes.length,...data.map(row=>Number(String(row.design_code||"").match(/(\\d+)$/)?.[1])).filter(n=>Number.isFinite(n)&&n>0));
    data.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)liveAppCatalog.set(n,row);});
-   const files=data.map(row=>Array.isArray(row.image_urls)?row.image_urls[0]:row.image_urls).filter(Boolean);if(files.length===data.length)designs.splice(0,designs.length,...files);
+   // Keep the original repository filenames in `designs` for the fallback image path. Live Supabase URLs are read from liveAppCatalog when each card is rendered.
   }
   renderDynamicAppShortcuts();return true;
  }catch(err){console.warn("Live catalogue unavailable; using saved catalogue.",err);return false;}
