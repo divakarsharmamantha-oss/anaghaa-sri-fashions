@@ -1880,7 +1880,7 @@ function renderDynamicWebCategories(){
   const panel=group.querySelector(".catalog-subcategories");
   if(["Dresses","Tops","Nighties"].includes(category.name)){
    panel.innerHTML="";
-   const sizes=category.name==="Nighties"?["XL","XXL","Free Size"]:["Medium","Large","XL","XXL"];
+   const sizes=category.name==="Nighties"?["Free Size"]:["Medium","Large","XL","XXL"];
    sizes.forEach(size=>{
     const button=document.createElement("button");button.type="button";button.textContent=category.name==="Nighties"?size:size+" "+category.name;
     button.addEventListener("click",()=>selectDynamicCollection("size",size,category.name,button));panel.append(button);
