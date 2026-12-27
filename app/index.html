@@ -104,14 +104,34 @@ function addDynamicAppShortcut(label,key){
 function renderDynamicAppShortcuts(){
  const host=document.querySelector(".collection-shortcut-grid");if(!host)return;
  host.replaceChildren();
- // Mirror the main website's collection labels, sequence, and filter keys exactly.
- const websiteCollections=[
-  ["Latest Cotton Sarees","newcotton"],["Georgette Sarees","georgette"],["Apple Digital Sarees","apple"],["Red Chilly Sarees","redchilly"],["Fancy Sarees","fancy"],["Tissue Sarees","tissue"],["Brinda Cotton Sarees","brinda"],["Aranya Netted Cotton Sarees","aranya"],["Lina Cotton Sarees","lina"],["Superfast Cotton Sarees","superfast"],["Brindha Kalyani Cotton Sarees","kalyani"],["Sunflower Design Sarees","sunflower"],["Design Sarees","designsaree"],["Silk Pattu Banarasi Sarees","silkpattu"],["Synthetic Sarees","syntheticnew"],
-  ["Medium Dresses","medium"],["Large Dresses","large"],["XL Dresses","xl"],["XXL Dresses","xxl"],
-  ["Large Tops","tops-large"],["XL Tops","tops-xl"],["XXL Tops","tops-xxl"],
-  ["All Nighties","nighties"]
+ const activeCategories=liveAppActiveCategories.map(x=>String(x.name||"").trim()).filter(Boolean);
+ const activeCategorySet=new Set(activeCategories.map(x=>x.toLowerCase()));
+ const allSub=liveAppAllSubcategories;
+ const activeSub=liveAppActiveSubcategories;
+ const subIsActive=name=>{
+  const matches=allSub.filter(x=>String(x.name||"").trim().toLowerCase()===name.toLowerCase()&&String(x.category||"").trim().toLowerCase()==="sarees");
+  return !matches.length||matches.some(x=>x.is_active);
+ };
+ const sareeCollections=[
+  ["Latest Cotton Sarees","newcotton"],["Georgette Sarees","georgette"],["Apple Digital Sarees","apple"],["Red Chilly Sarees","redchilly"],["Fancy Sarees","fancy"],["Tissue Sarees","tissue"],["Brinda Cotton Sarees","brinda"],["Aranya Netted Cotton Sarees","aranya"],["Lina Cotton Sarees","lina"],["Superfast Cotton Sarees","superfast"],["Brindha Kalyani Cotton Sarees","kalyani"],["Sunflower Design Sarees","sunflower"],["Design Sarees","designsaree"],["Silk Pattu Banarasi Sarees","silkpattu"],["Synthetic Sarees","syntheticnew"]
  ];
- websiteCollections.forEach(([label,key])=>addDynamicAppShortcut(label,key));
+ if(activeCategorySet.has("sarees")){
+  sareeCollections.forEach(([label,key])=>{if(subIsActive(label))addDynamicAppShortcut(label,key);});
+  activeSub.filter(x=>String(x.category||"").toLowerCase()==="sarees").sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||a.name.localeCompare(b.name)).forEach(x=>{
+   const label=String(x.name||"").trim();
+   if(label&&!sareeCollections.some(([n])=>n.toLowerCase()===label.toLowerCase()))addDynamicAppShortcut(label,"subcategory:Sarees::"+label);
+  });
+ }
+ if(activeCategorySet.has("dresses")){
+  ["Medium","Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Dresses",size.toLowerCase()));
+ }
+ if(activeCategorySet.has("tops")){
+  ["Large","XL","XXL"].forEach(size=>addDynamicAppShortcut(size+" Tops","tops-"+size.toLowerCase()));
+ }
+ if(activeCategorySet.has("nighties")){
+  addDynamicAppShortcut("All Nighties","nighties");
+  ["XL","XXL","Free Size"].forEach(size=>addDynamicAppShortcut(size,"nighties-size:"+size));
+ }
 }
 async function loadLiveAppCatalog(){
  try{
