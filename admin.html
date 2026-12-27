@@ -287,7 +287,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 </form>
 </div>
 <div class="panel" data-admin-tab="products"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
-<div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code or product name</label><input id="productSearch" type="search" placeholder="e.g. ASF-002 or Cotton Saree"><div id="products"><p class="note">Loading products…</p></div></div>
+<div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code, product name, category or collection</label><input id="productSearch" type="search" autocomplete="off" placeholder="Search e.g. ASF-002, Cotton Saree, Seeta"><p id="productSearchSummary" class="note" aria-live="polite">All products will appear here.</p><div id="products"><p class="note">Loading products…</p></div></div>
 
 
 <div class="panel" id="salesManagement" data-admin-tab="sales">
@@ -1425,6 +1425,7 @@ function renderProductList(){
  const box=$("products"),term=($("productSearch").value||"").trim().toLowerCase();
  const numericTerm=term.replace(/^asf[-\s]*/i,"");
  const data=cachedProducts.filter(p=>!term||[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term))||(numericTerm&&String(p.design_code||"").toLowerCase().replace(/^asf[-\s]*/,"").includes(numericTerm)));
+ const summary=$("productSearchSummary");if(summary)summary.textContent=term?("Showing "+data.length+" of "+cachedProducts.length+" products for "+term+"."):(cachedProducts.length+" products available. Search by design code, name, category or collection.");
  if(!data.length){box.innerHTML="<p class='note'>No matching products found.</p>";return;}
  box.innerHTML="";
  for(const p of data){
