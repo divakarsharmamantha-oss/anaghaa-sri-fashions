@@ -120,8 +120,8 @@ async function loadLiveAppCatalog(){
   liveAppCategoriesLoaded=!catError;liveAppAllCategories=Array.isArray(cats)?cats:[];liveAppActiveCategories=liveAppAllCategories.filter(x=>x.is_active);
   liveAppSubcategoriesLoaded=!subError;liveAppAllSubcategories=Array.isArray(subs)?subs:[];liveAppActiveSubcategories=liveAppAllSubcategories.filter(x=>x.is_active);
   if(Array.isArray(data)&&data.length){
-   liveAppCatalog.clear();liveAppDesignCodes.splice(0,liveAppDesignCodes.length,...data.map(row=>Number(String(row.design_code||"").match(/(\\d+)$/)?.[1])).filter(n=>Number.isFinite(n)&&n>0));
-   data.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)liveAppCatalog.set(n,row);});
+   liveAppCatalog.clear();liveAppDesignCodes.splice(0,liveAppDesignCodes.length,...data.map(row=>Number(String(row.design_code||"").match(/(\d+)$/)?.[1])).filter(n=>Number.isFinite(n)&&n>0));
+   data.forEach(row=>{const n=Number(String(row.design_code||"").match(/(\d+)$/)?.[1]);if(Number.isFinite(n)&&n>0)liveAppCatalog.set(n,row);});
    // Keep the original repository filenames in `designs` for the fallback image path. Live Supabase URLs are read from liveAppCatalog when each card is rendered.
   }
   renderDynamicAppShortcuts();return true;
