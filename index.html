@@ -1721,7 +1721,7 @@ const id=Number(card.dataset.design),liveRow=dbCatalogByOrder.get(id);
 if(categoryDataLoaded&&liveRow&&!liveCategoryRows.some(c=>c.name===liveRow.category))return false;
 if(liveRow?.subcategory&&subcategoryDataLoaded&&!liveSubcategoryRows.some(c=>c.category===liveRow.category&&c.name===liveRow.subcategory))return false;
 if(wishlistOnly)return wishlist.includes(id);
-if(dynamicFilter){if(!liveRow)return false;if(dynamicFilter.type==="category")return liveRow.category===dynamicFilter.name;if(dynamicFilter.type==="subcategory")return liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name;if(dynamicFilter.type==="size")return liveRow.category===dynamicFilter.category&&Array.isArray(liveRow.size)&&liveRow.size.includes(dynamicFilter.name);return false;}
+if(dynamicFilter){if(!liveRow)return false;if(dynamicFilter.type==="category")return liveRow.category===dynamicFilter.name;if(dynamicFilter.type==="subcategory")return liveRow.category===dynamicFilter.category&&liveRow.subcategory===dynamicFilter.name;if(dynamicFilter.type==="productName")return liveRow.category===dynamicFilter.category&&(liveRow.name||"").trim().toLowerCase()===dynamicFilter.name.toLowerCase();if(dynamicFilter.type==="size")return liveRow.category===dynamicFilter.category&&Array.isArray(liveRow.size)&&liveRow.size.includes(dynamicFilter.name);return false;}
 switch(filter){
 case "all":return true;
 case "nighties":return id>=109&&id<=128;
@@ -1821,7 +1821,7 @@ document.querySelectorAll("#images .catalog-group[data-catalog-group] .catalog-g
   });
 });
 const bindings=[["webNighties","nighties"],["webNewCotton","newcotton"],["webGeorgette","georgette"],["webTopsLarge","tops-large"],["webTopsXL","tops-xl"],["webTopsXXL","tops-xxl"],["webApple","apple"],["webRedChilly","redchilly"],["webXL","xl"],["webXXL","xxl"],["webMedium","medium"],["webLarge","large"],["webDigitalWorld","digitalworld"],["webFancy","fancy"],["webTissue","tissue"],["webBrinda","brinda"],["webAranya","aranya"],["webSeeta","seeta"],["webLina","lina"],["webSuperfast","superfast"],["webKalyani","kalyani"],["webSunflower","sunflower"],["webDesignSaree","designsaree"],["webSilkPattu","silkpattu"],["webSyntheticNew","synthetic"]];
-bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>selectCollection(id,key));});
+bindings.forEach(([id,key])=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>id==="webApple"?selectDynamicCollection("subcategory","Apple Digital Sarees","Sarees",b):selectCollection(id,key));});
 function updateCollectionHeading(label){const heading=document.getElementById("allSareesTopButton");if(heading)heading.textContent=label;}
 function selectDynamicCollection(type,name,category,button){
  dynamicFilter={type,name,category};updateCollectionHeading(type==="category"?(name==="Sarees"?"All Sarees":"All "+name):type==="size"?name+" "+category:name);filter="all";wishlistOnly=false;page=1;cartPanel.hidden=false;cartPanel.style.display="";
@@ -1831,7 +1831,7 @@ function selectDynamicCollection(type,name,category,button){
 function addDynamicCatalogButton(panel,label,type,name,category){
  if([...panel.querySelectorAll("button")].some(b=>b.textContent.trim().toLowerCase()===label.toLowerCase()))return;
  const button=document.createElement("button");button.type="button";button.textContent=label;
- button.addEventListener("click",()=>selectDynamicCollection(type,name,category,button));panel.append(button);
+ button.addEventListener("click",()=>category==="Sarees"&&name==="Cotton Sarees"?selectDynamicCollection("productName","Cotton Saree","Sarees",button):selectDynamicCollection(type,name,category,button));panel.append(button);
 }
 function renderDynamicWebCategories(){
  const sidebar=document.querySelector("#images .web-cart-tools");if(!sidebar)return;
@@ -1905,6 +1905,7 @@ function updateWebCollectionCounts(){
    const sub=allSubcategoryRows.find(x=>x.category.toLowerCase()===category.toLowerCase()&&x.name.toLowerCase()===label.toLowerCase());
    let count;
    if(namedCounts[button.id])count=namedCounts[button.id]();
+   else if(category.toLowerCase()==="sarees"&&label.toLowerCase()==="cotton sarees")count=nameCount(r=>(r.name||"").trim().toLowerCase()==="cotton saree");
    else if(sub)count=subcategoryCount(sub.name);
    else{
     const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)\s+(Dresses|Tops)$/i);
