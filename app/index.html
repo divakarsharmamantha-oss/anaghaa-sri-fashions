@@ -116,7 +116,7 @@ function addDynamicAppShortcut(label,key){
  const host=document.querySelector(".collection-shortcut-grid");if(!host)return;
  if([...host.querySelectorAll("a")].some(a=>a.dataset.collection===key))return;
  const link=document.createElement("a");link.href="#products";link.dataset.collection=key;
- const count=appShortcutCount(key);link.textContent=count===null?label:label+" ("+count+")";
+ const count=appShortcutCount(key);if(count===0)return;link.textContent=count===null?label:label+" ("+count+")";
  link.addEventListener("click",()=>{sessionStorage.setItem("asfSelectedCollection",key);setAppTab("designs");document.querySelectorAll(".bottom-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab==="designs"));wishlistOnly=false;selectedCategory=key;currentPage=1;document.getElementById("allDesigns").classList.remove("active");document.getElementById("showWishlist").classList.remove("active");renderProducts();});
  host.append(link);
 }
