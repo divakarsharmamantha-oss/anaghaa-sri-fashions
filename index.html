@@ -1878,7 +1878,7 @@ function updateWebCollectionCounts(){
    let count=0;
    if(sub)count=rows.filter(x=>x.category===sub.category&&x.subcategory===sub.name).length;
    else{
-    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)(?:\\s|$)/i)||label.match(/^(Medium|Large|XL|XXL|Free Size)$/i);
+    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)(?:\s|$)/i)||label.match(/^(Medium|Large|XL|XXL|Free Size)$/i);
     if(sizeMatch)count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()&&Array.isArray(x.size)&&x.size.includes(sizeMatch[1])).length;
     else count=rows.filter(x=>x.category.toLowerCase()===category.toLowerCase()).length;
    }
