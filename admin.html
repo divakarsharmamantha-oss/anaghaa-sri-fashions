@@ -287,6 +287,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 </form>
 </div>
 <div class="panel" data-admin-tab="products"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
+<div class="panel" data-admin-tab="products"><h2>Purchase cost completion</h2><p class="note">Enter the actual purchase cost for each design. Costs stay private in the admin system and are used for future profit reports. Do not estimate or enter MRP as purchase cost.</p><div id="purchaseCostSummary" class="note">Loading purchase costs…</div><label for="purchaseCostSearch">Find a design</label><input id="purchaseCostSearch" type="search" placeholder="Search design code, product or category"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="showCompletedCosts" type="checkbox" style="width:auto"> Show designs that already have a purchase cost</label><div id="purchaseCostRows"><p class="note">Loading…</p></div></div>
 <div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code, product name, category or collection</label><input id="productSearch" type="search" autocomplete="off" placeholder="Search e.g. ASF-002, Cotton Saree, Seeta"><p id="productSearchSummary" class="note" aria-live="polite">All products will appear here.</p><div id="products"><p class="note">Loading products…</p></div></div>
 
 
@@ -1397,7 +1398,7 @@ $("salesForm").addEventListener("submit",async e=>{
   if(!Number.isFinite(paid)||paid<0||paid>total)throw new Error("Amount received cannot exceed the invoice total.");
   const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,billing_date:billingDate,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",created_at:billingTimestamp,notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
   if(orderError)throw orderError;
-  const itemRows=items.map(x=>({order_id:order.id,product_id:x.product.id,design_code:x.product.design_code,product_name:x.product.name,quantity:x.qty,unit_price:x.final,discount_per_unit:x.discount}));const {error:itemError}=await db.from("sales_order_items").insert(itemRows);
+  const itemRows=items.map(x=>({order_id:order.id,product_id:x.product.id,design_code:x.product.design_code,product_name:x.product.name,quantity:x.qty,unit_price:x.final,discount_per_unit:x.discount,unit_purchase_cost:x.product.purchase_cost==null?null:Number(x.product.purchase_cost)}));const {error:itemError}=await db.from("sales_order_items").insert(itemRows);
   if(itemError){await db.from("sales_orders").delete().eq("id",order.id);throw itemError;}
   if(paid>0){const {error:paymentError}=await db.from("sales_payments").insert({order_id:order.id,amount:paid,method:$("saleMethod").value,reference:$("saleNotes").value.trim()||null});if(paymentError){await db.from("sales_orders").delete().eq("id",order.id);throw paymentError;}}
   const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
@@ -1420,6 +1421,38 @@ function renderInventory(data){
  }
  const counts={};for(const p of data){const key=p.category||"Uncategorised";counts[key]=(counts[key]||0)+1;}
  $("categorySummary").textContent=Object.entries(counts).map(([k,v])=>k+": "+v).join("  ·  ")||"No category data yet.";
+}
+async function renderPurchaseCostManager(data){
+ const summary=$("purchaseCostSummary"),box=$("purchaseCostRows"),search=$("purchaseCostSearch"),show=$("showCompletedCosts");
+ if(!summary||!box||!search||!show)return;
+ const total=data.length,known=data.filter(p=>p.purchase_cost!==null&&p.purchase_cost!==undefined).length,missing=total-known;
+ summary.textContent=known+" of "+total+" designs have a recorded purchase cost · "+missing+" still need a cost. Profit reports will clearly mark any missing historical cost.";
+ const draw=()=>{
+  const term=search.value.trim().toLowerCase(),include=show.checked;
+  const rows=data.filter(p=>(include||p.purchase_cost==null)&&[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
+  box.innerHTML="";
+  if(!rows.length){const empty=document.createElement("p");empty.className="note";empty.textContent=term?"No matching designs found.":"All designs have purchase costs recorded.";box.append(empty);return;}
+  const wrap=document.createElement("div");wrap.style.cssText="display:grid;gap:8px";
+  for(const p of rows){
+   const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,150px) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fffdf8";
+   const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
+   title.textContent=p.design_code+" · "+(p.name||"Unnamed product");meta.className="note";meta.textContent=[p.category,p.subcategory,p.purchase_cost==null?"Cost missing":"Current cost ₹"+Number(p.purchase_cost).toFixed(2)].filter(Boolean).join(" · ");info.append(title,meta);
+   const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.inputMode="decimal";input.placeholder="Cost ₹";input.setAttribute("aria-label","Purchase cost for "+p.design_code);input.value=p.purchase_cost==null?"":String(p.purchase_cost);
+   const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="Save";
+   save.addEventListener("click",async()=>{
+    const value=input.value.trim(),amount=Number(value);
+    if(value===""||!Number.isFinite(amount)||amount<0){message("status","Enter a valid purchase cost for "+p.design_code+".",true);input.focus();return;}
+    save.disabled=true;save.textContent="Saving…";
+    const {error}=await db.from("product_purchase_costs").upsert({product_id:p.id,purchase_cost:amount,updated_at:new Date().toISOString()},{onConflict:"product_id"});
+    if(error){message("status","Could not save purchase cost for "+p.design_code+": "+error.message,true);save.disabled=false;save.textContent="Save";return;}
+    p.purchase_cost=amount;message("status","Purchase cost saved for "+p.design_code+".");renderProductList();draw();
+   });
+   row.append(info,input,save);wrap.append(row);
+  }
+  box.append(wrap);
+ };
+ if(!search.dataset.bound){search.addEventListener("input",draw);show.addEventListener("change",draw);search.dataset.bound="1";}
+ draw();
 }
 function renderProductList(){
  const box=$("products"),term=($("productSearch").value||"").trim().toLowerCase();
@@ -1459,7 +1492,7 @@ async function loadProducts(){
   if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
- cachedProducts=result.data||[];const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
+ cachedProducts=result.data||[];const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
