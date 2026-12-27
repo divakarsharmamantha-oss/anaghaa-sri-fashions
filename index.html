@@ -1906,7 +1906,12 @@ function updateWebCollectionCounts(){
    let count;
    if(namedCounts[button.id])count=namedCounts[button.id]();
    else if(sub)count=subcategoryCount(sub.name);
-   else count=categoryCount(category);
+   else{
+    const sizeMatch=label.match(/^(Medium|Large|XL|XXL|Free Size)\s+(Dresses|Tops)$/i);
+    if(sizeMatch)count=nameCount(r=>(r.category||"").toLowerCase()===sizeMatch[2].toLowerCase()&&Array.isArray(r.size)&&r.size.some(v=>String(v).toLowerCase()===sizeMatch[1].toLowerCase()));
+    else if(["XL","XXL","Free Size"].includes(label)&&category.toLowerCase()==="nighties")count=nameCount(r=>r.category==="Nighties"&&Array.isArray(r.size)&&r.size.some(v=>String(v).toLowerCase()===label.toLowerCase()));
+    else count=categoryCount(category);
+   }
    let badge=button.querySelector(".catalog-count");
    if(!badge){badge=document.createElement("span");badge.className="catalog-count";button.append(badge);}
    badge.textContent=String(count);
