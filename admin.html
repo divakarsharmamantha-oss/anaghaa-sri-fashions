@@ -467,11 +467,14 @@ function renderCategoryManagement(){
   const card=document.createElement("div");card.className="product";card.style.alignItems="flex-start";
   const info=document.createElement("div");info.className="product-info";
   const title=document.createElement("strong");title.textContent=row.name;
-  const meta=document.createElement("small");meta.textContent=(row.is_active?"Active":"Inactive")+" · "+managedSubcategoryRows.filter(x=>x.category===row.name&&x.is_active).length+" active collections";
+  const categoryProducts=cachedProducts.filter(p=>p.category===row.name&&p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0));
+  const activeCollections=managedSubcategoryRows.filter(x=>x.category===row.name&&x.is_active);
+  const meta=document.createElement("small");meta.textContent=(row.is_active?"Active":"Inactive")+" · "+categoryProducts.length+" visible designs · "+activeCollections.length+" active collections";
   info.append(title,meta);
   const subList=document.createElement("div");subList.style.marginTop="8px";subList.style.display="flex";subList.style.flexWrap="wrap";subList.style.gap="6px";
   managedSubcategoryRows.filter(x=>x.category===row.name).forEach(sub=>{
-   const chip=document.createElement("span");chip.className="pill";chip.style.display="inline-flex";chip.style.alignItems="center";chip.style.gap="5px";chip.textContent=sub.name+(sub.is_active?"":" (Inactive)");
+   const count=cachedProducts.filter(p=>p.category===row.name&&p.subcategory===sub.name&&p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0)).length;
+   const chip=document.createElement("span");chip.className="pill";chip.style.display="inline-flex";chip.style.alignItems="center";chip.style.gap="5px";chip.textContent=sub.name+" ("+count+")"+(sub.is_active?"":" (Inactive)");
    const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.className="btn light";edit.style.padding="3px 7px";edit.style.fontSize="11px";edit.addEventListener("click",()=>renameSubcategory(sub));
    const toggle=document.createElement("button");toggle.type="button";toggle.textContent=sub.is_active?"Hide":"Restore";toggle.className="btn light";toggle.style.padding="3px 7px";toggle.style.fontSize="11px";toggle.addEventListener("click",()=>toggleSubcategory(sub));
    chip.append(edit,toggle);subList.append(chip);
