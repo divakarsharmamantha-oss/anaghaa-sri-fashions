@@ -53,13 +53,14 @@ set opening_stock_quantity =
 where p.stock_is_set = true
   and p.opening_stock_quantity is null;
 
-create or replace function public.set_product_opening_stock(
+drop function if exists public.set_product_opening_stock(uuid, integer);
+create function public.set_product_opening_stock(
   p_product_id uuid,
   p_quantity integer
 )
-returns void
+returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 begin
@@ -81,6 +82,7 @@ begin
   if not found then
     raise exception 'Product not found or opening stock has already been recorded. Existing stock was not changed.';
   end if;
+  return true;
 end;
 $$;
 

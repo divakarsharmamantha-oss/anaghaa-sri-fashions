@@ -44,6 +44,7 @@ create table if not exists public.sales_payments (
 create index if not exists sales_orders_created_at_idx on public.sales_orders(created_at desc);
 create index if not exists sales_orders_phone_idx on public.sales_orders(customer_phone);
 create index if not exists sales_items_order_idx on public.sales_order_items(order_id);
+create index if not exists sales_order_items_product_id_idx on public.sales_order_items(product_id);
 create index if not exists sales_payments_order_idx on public.sales_payments(order_id);
 
 alter table public.sales_orders enable row level security;
