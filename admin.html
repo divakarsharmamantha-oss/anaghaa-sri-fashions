@@ -412,13 +412,14 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db = window.supabase && typeof window.supabase.createClient==="function" ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const $ = id => document.getElementById(id);
 const categoryOptions = {
  Sarees:{subcategories:["Latest Cotton Sarees","Cotton Sarees","Brinda Cotton Sarees","Aranya Netted Cotton Sarees","Lina Cotton Sarees","Georgette Sarees","Digital World Printed Sarees","Digital Print Sarees","Apple Digital Sarees","Red Chilly Sarees","Synthetic Sarees","Tissue Sarees","Fancy Sarees","Seeta Sarees","Superfast Cotton Sarees","Brindha Kalyani Cotton Sarees","Sunflower Design Sarees","Design Sarees","Silk Pattu Banarasi Sarees"],sizes:[]},
@@ -1543,7 +1544,7 @@ async function toggleProduct(p){
 // Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
 $("productSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderProductList();const box=$("products");requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"start"}));}});
-db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
+if(db){db.auth.getSession().then(({data})=>showSession(data.session)).catch(error=>message("loginStatus","Could not connect to authentication: "+error.message,true));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});}else{message("loginStatus","Authentication library could not load. Please check your connection and refresh.",true);}
 </script>
 <script>
 (function(){
