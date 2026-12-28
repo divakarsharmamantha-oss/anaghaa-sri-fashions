@@ -265,8 +265,8 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <p class="note">Rename updates products without changing their design codes. Deactivate hides a category from new product selection and the customer catalogue; it does not delete products.</p>
 <div id="categoryManagementList"><p class="note">Loading categories…</p></div>
 </div>
-<div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
-<div class="panel" data-admin-tab="products">
+<div class="panel" data-admin-tab="products" hidden><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
+<div class="panel" data-admin-tab="products" hidden>
 <h2>Add a new design</h2>
 <form id="productForm">
 <div class="grid">
@@ -286,9 +286,9 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
 </form>
 </div>
-<div class="panel" data-admin-tab="products"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
-<div class="panel" data-admin-tab="products"><h2>Purchase cost completion</h2><p class="note">Enter the actual purchase cost for each design. Costs stay private in the admin system and are used for future profit reports. Do not estimate or enter MRP as purchase cost.</p><div id="purchaseCostSummary" class="note">Loading purchase costs…</div><label for="purchaseCostSearch">Find a design</label><input id="purchaseCostSearch" type="search" placeholder="Search design code, product or category"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="showCompletedCosts" type="checkbox" style="width:auto"> Show designs that already have a purchase cost</label><div id="purchaseCostRows"><p class="note">Loading…</p></div></div>
-<div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code, product name, category or collection</label><input id="productSearch" type="search" autocomplete="off" placeholder="Search e.g. ASF-002, Cotton Saree, Seeta"><p id="productSearchSummary" class="note" aria-live="polite">All products will appear here.</p><div id="products"><p class="note">Loading products…</p></div></div>
+<div class="panel" data-admin-tab="products" hidden><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
+<div class="panel" data-admin-tab="products" hidden><h2>Purchase cost completion</h2><p class="note">Enter the actual purchase cost for each design. Costs stay private in the admin system and are used for future profit reports. Do not estimate or enter MRP as purchase cost.</p><div id="purchaseCostSummary" class="note">Loading purchase costs…</div><label for="purchaseCostSearch">Find a design</label><input id="purchaseCostSearch" type="search" placeholder="Search design code, product or category"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="showCompletedCosts" type="checkbox" style="width:auto"> Show designs that already have a purchase cost</label><div id="purchaseCostRows"><p class="note">Loading…</p></div></div>
+<div class="panel" data-admin-tab="products" hidden><h2>Manage products</h2><label for="productSearch">Search by design code, product name, category or collection</label><input id="productSearch" type="search" autocomplete="off" placeholder="Search e.g. ASF-002, Cotton Saree, Seeta"><p id="productSearchSummary" class="note" aria-live="polite">All products will appear here.</p><div id="products"><p class="note">Loading products…</p></div></div>
 
 
 <div class="panel" id="salesManagement" data-admin-tab="sales">
@@ -317,7 +317,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <p class="note">Please enter the actual quantity and selling price. Confirmed sales reduce stock. Partial payments remain as customer balance due.</p>
 </form>
 </div>
-<div class="panel" data-admin-tab="stock">
+<div class="panel" data-admin-tab="stock" hidden>
 <h2>Opening stock</h2>
 <p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
 <h3>Stock Inventory</h3>
@@ -328,11 +328,11 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <p class="note">Enter the physically counted quantity for each design. Each design can be initialized once here. Existing recorded stock is protected; use Stock Adjustments for later additions or damage.</p>
 <div id="openingStockEntry"><p class="note">Loading products…</p></div>
 </div>
-<div class="panel" data-admin-tab="history">
+<div class="panel" data-admin-tab="history" hidden>
 <h2>Recent orders &amp; balances</h2>
 <div id="salesOrders"><p class="note">Loading orders…</p></div>
 </div>
-<div class="panel" data-admin-tab="reports">
+<div class="panel" data-admin-tab="reports" hidden>
 <h2>Sales Reports</h2>
 <p class="note">Review confirmed sales, payments received and outstanding balances for any date range. Reports use the invoice billing date.</p>
 <div class="grid">
@@ -342,7 +342,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="actions"><button type="button" class="btn" id="runSalesReport">Generate report</button><button type="button" class="btn light" id="todaySalesReport">Today</button><button type="button" class="btn light" id="monthSalesReport">This month</button></div>
 <div id="salesReportOutput"><p class="note">Choose a date range and generate the report.</p></div>
 </div>
-<div class="panel" data-admin-tab="expenses">
+<div class="panel" data-admin-tab="expenses" hidden>
 <h2>Business Expenses</h2>
 <p class="note">Record shop expenses such as packing, transport, rent, electricity and other business costs. These are included in the Sales Reports expense total.</p>
 <form id="expenseForm">
@@ -361,7 +361,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="actions"><button class="btn light" id="loadExpenses" type="button">View expenses</button></div>
 <div id="expenseList"><p class="note">Loading expenses…</p></div>
 </div>
-<div class="panel" data-admin-tab="adjustments">
+<div class="panel" data-admin-tab="adjustments" hidden>
 <h2>Stock Adjustments</h2>
 <p class="note">Record additional stock, damaged items and customer returns. Every adjustment updates available stock and is saved in the adjustment history.</p>
 <form id="stockAdjustmentForm">
@@ -379,7 +379,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button></div><p class="note">Adjustment history is retained for accurate stock tracking and audit purposes.</p>
 <div id="adjustmentList"><p class="note">Open Stock Adjustments to load history.</p></div>
 </div>
-<div class="panel" data-admin-tab="returns">
+<div class="panel" data-admin-tab="returns" hidden>
 <h2>Customer Returns &amp; Exchanges</h2>
 <p class="note">Select the original invoice and returned product. Returns add the item back to stock. Exchanges also deduct the replacement item from stock. Any refund is recorded here for reference.</p>
 <form id="returnForm">
@@ -401,7 +401,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="actions"><button type="button" class="btn light" id="loadReturns">View history</button></div>
 <div id="returnHistory"><p class="note">Loading return history…</p></div>
 </div>
-<div class="panel" data-admin-tab="ledger">
+<div class="panel" data-admin-tab="ledger" hidden>
 <h2>Customer Ledger</h2>
 <p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
 <label for="ledgerSearch">Search customer name or mobile number</label>
