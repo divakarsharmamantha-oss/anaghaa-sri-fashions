@@ -1,3 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#65091e">
+<title>Admin | Anaghaa Sri Fashions</title>
+<style>
+:root{--wine:#65091e;--dark:#390713;--gold:#c9942e;--cream:#fff8ed;--ink:#382322;--muted:#745e55;--line:#ead7b8}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:var(--dark);color:#fff8ed;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font: bold 22px Georgia,serif}.brand small{display:block;font:italic 12px Arial;color:#e9c77d;margin-top:3px}
+main{max-width:1000px;margin:24px auto;padding:0 16px}.panel{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 25px #3907130b}
+h1,h2{color:var(--wine);font-family:Georgia,serif}h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:0 0 16px}
+label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #d9c8ad;border-radius:9px;padding:12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-items:stretch;gap:8px}.password-field input{flex:1;min-width:0}.password-toggle{border:1px solid #d9c8ad;border-radius:9px;padding:0 16px;background:#f7ead5;color:var(--wine);font:700 14px Arial,sans-serif;cursor:pointer}.password-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:0;border-radius:24px;padding:12px 20px;background:var(--wine);color:white;font-weight:700;cursor:pointer}.btn.gold{background:var(--gold);color:#27180d}.btn.light{background:#f7ead5;color:var(--wine)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.note{color:var(--muted);font-size:13px}.status{padding:11px 13px;border-radius:9px;background:#f7ead5;margin:12px 0;white-space:pre-wrap}.hidden{display:none!important}
+.size-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.size-choice{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9c8ad;border-radius:22px;padding:9px 13px;background:#fff;cursor:pointer;font-weight:600}.size-choice:has(input:checked){background:#f7ead5;border-color:var(--gold);color:var(--wine)}.size-choice input{width:auto;margin:0;accent-color:var(--wine)}.product{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.product img{width:64px;height:76px;object-fit:cover;border-radius:8px}.product strong{display:block;color:var(--wine)}.product small{color:var(--muted)}.product-info{min-width:0;flex:1}.product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.product-actions button{border:0;border-radius:18px;padding:7px 11px;font-weight:700;cursor:pointer;background:#f7ead5;color:var(--wine)}.product-actions .danger{background:#f8e2e2;color:#8d1825}.stat{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff8ed}.stat b{display:block;font: bold 23px Georgia;color:var(--wine)}.stat span{font-size:12px;color:var(--muted)}
+#logout{background:#fff8ed;color:var(--wine)}.pill{display:inline-block;background:#f4e7d1;color:#75450e;border-radius:20px;padding:4px 9px;font-size:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{margin:14px auto}.brand{font-size:19px}}
+.admin-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;padding:9px;background:#fffdf8;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 16px #39071312;scrollbar-width:none}.admin-tabs::-webkit-scrollbar{display:none}.admin-tab{flex:1 0 auto;min-width:0;border:1px solid var(--line);border-radius:22px;background:#fff8ed;color:var(--wine);padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.admin-tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.tab-hidden{display:none!important}@media(max-width:620px){.admin-tabs{gap:5px;padding:7px}.admin-tab{padding:9px 11px;font-size:12px}}
+
+/* Stable admin layout: status row, fixed left navigation, content on right */
+#adminPanel:not(.hidden){
+ display:flex!important;
+ flex-flow:row wrap;
+ align-items:flex-start;
+ gap:10px;
+}
+#adminPanel>#status{flex:0 0 100%;width:100%;order:0}
+#adminTabs{
+ order:1;
+ flex:0 0 150px;
+ width:150px;
+ min-width:150px;
+ display:flex;
+ flex-direction:column;
+ flex-wrap:nowrap;
+ gap:7px;
+ position:sticky;
+ top:8px;
+ align-self:flex-start;
+ overflow:visible;
+ padding:8px;
+}
+#adminTabs .admin-tab{
+ display:block;
+ flex:0 0 auto;
+ width:100%;
+ min-width:0;
+ text-align:left;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ border-radius:9px;
+ padding:10px 8px;
+ line-height:1.25;
+}
+#adminPanel>[data-admin-tab]{
+ order:2;
+ flex:1 1 0;
+ width:auto;
+ min-width:0;
+ margin:0;
+}
+@media(max-width:700px){
+ #adminPanel:not(.hidden){gap:7px}
+ #adminTabs{flex:0 0 112px;width:112px;min-width:112px;padding:5px;gap:6px;top:5px}
+ #adminTabs .admin-tab{font-size:11px;padding:9px 6px}
+ #adminPanel>[data-admin-tab]{padding:12px;flex:1 1 0}
+}
+
+/* Responsive admin layout: navigation and content never compete for narrow columns */
+#adminPanel:not(.hidden){
+ display:grid!important;
+ grid-template-columns:160px minmax(0,1fr);
+ gap:12px;
+ align-items:start;
+}
+#adminPanel>#status{grid-column:1/-1;width:100%;min-width:0}
+#adminTabs{
+ grid-column:1;
+ grid-row:2;
+ position:sticky;
+ top:10px;
+ width:100%;
+ min-width:0;
+ max-height:calc(100vh - 20px);
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ flex-wrap:nowrap;
+}
+#adminPanel>[data-admin-tab]{
+ grid-column:2;
+ width:100%;
+ min-width:0;
+ margin:0;
+}
+#adminPanel>[data-admin-tab].tab-hidden{display:none!important}
+#adminPanel [data-admin-tab] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#adminPanel [data-admin-tab] input,
+#adminPanel [data-admin-tab] select,
+#adminPanel [data-admin-tab] textarea{min-width:0;max-width:100%}
+#adminPanel [data-admin-tab] .product{min-width:0;flex-wrap:wrap}
+#adminPanel [data-admin-tab] .product-info{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #adminPanel:not(.hidden){grid-template-columns:minmax(0,1fr);gap:10px}
+ #adminPanel>#status{grid-column:1}
+ #adminTabs{
+  grid-column:1;
+  grid-row:auto;
+  position:sticky;
+  top:0;
+  z-index:30;
+  width:100%;
+  max-height:none;
+  overflow-x:auto;
+  overflow-y:hidden;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:6px;
+  padding:8px;
+  background:#fffdf8;
+ }
+ #adminTabs .admin-tab{
+  flex:0 0 auto;
+  width:auto;
+  min-width:max-content;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  text-align:center;
+  padding:10px 13px;
+  font-size:12px;
+ }
+ #adminPanel>[data-admin-tab]{grid-column:1;padding:15px;width:100%}
+ #adminPanel [data-admin-tab] .grid{grid-template-columns:minmax(0,1fr)}
+ #adminPanel [data-admin-tab] .product{align-items:flex-start}
+ #adminPanel [data-admin-tab] .product-actions{width:100%}
+}
+
+
+/* Keep the navigation and selected section in the same grid row */
+@media(min-width:701px){
+ #adminPanel>#status{grid-row:1}
+ #adminPanel>#adminTabs{grid-row:2;grid-column:1}
+ #adminPanel>[data-admin-tab]{grid-row:2;grid-column:2}
+}
+@media(max-width:700px){
+ #adminPanel>#status{grid-row:1;grid-column:1}
+ #adminPanel>#adminTabs{grid-row:2;grid-column:1}
+ #adminPanel>[data-admin-tab]{grid-row:3;grid-column:1}
+}
+
+
+/* Final grid flow: all visible panels stack in the content column */
+@media(min-width:701px){
+ #adminPanel>#adminTabs{grid-column:1;grid-row:2 / span 30;align-self:start}
+ #adminPanel>[data-admin-tab]{grid-column:2;grid-row:auto;align-self:start}
+}
+@media(max-width:700px){
+ #adminPanel>#adminTabs{grid-column:1;grid-row:2;align-self:start}
+ #adminPanel>[data-admin-tab]{grid-column:1;grid-row:auto;align-self:start}
+}
+
+
+/* Tablet and phone layout: place navigation above full-width content */
+@media(max-width:1000px){
+ #adminPanel:not(.hidden){grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ #adminPanel>#status{grid-column:1!important;grid-row:1!important}
+ #adminPanel>#adminTabs{
+  grid-column:1!important;grid-row:2!important;
+  position:sticky;top:0;z-index:30;
+  width:100%;min-width:0;max-height:none;
+  overflow-x:auto;overflow-y:hidden;
+  display:flex;flex-direction:row;flex-wrap:nowrap;
+  align-items:stretch;gap:6px;padding:8px;
+  background:#fffdf8;
+ }
+ #adminPanel>#adminTabs .admin-tab{
+  flex:0 0 auto;width:auto;min-width:max-content;
+  white-space:nowrap;overflow-wrap:normal;
+  text-align:center;padding:10px 13px;font-size:12px;
+ }
+ #adminPanel>[data-admin-tab]{
+  grid-column:1!important;grid-row:auto!important;
+  width:100%;min-width:0;padding:15px;margin:0;
+ }
+ #adminPanel [data-admin-tab] .grid{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Anchor navigation before the content in the grid auto-placement flow */
+@media(max-width:1000px){
+ #adminPanel>#adminTabs{
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:start;
+  position:sticky;
+  top:0;
+  z-index:40;
+ }
+ #adminPanel>[data-admin-tab]{
+  grid-column:1!important;
+  grid-row:auto!important;
+ }
+}
+
+
+/* Deterministic mobile flow: navigation is always the first visible item */
+@media(max-width:1000px){
+ #adminPanel:not(.hidden){
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  gap:10px!important;
+ }
+ #adminPanel>#status{order:0!important;flex:0 0 auto!important;width:100%!important}
+ #adminPanel>#adminTabs{
+  order:1!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:50!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  align-self:stretch!important;
+ }
+ #adminPanel>[data-admin-tab]{
+  order:2!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ #adminPanel>[data-admin-tab].tab-hidden{display:none!important}
+}
+
+</style>
+</head>
+<body>
+<header><div class="brand">Anaghaa Sri Fashions<small>Bring Out the Beauty on You · Admin</small></div><button id="logout" class="btn light hidden">Sign out</button></header>
+<main>
+<section id="loginPanel" class="panel">
+<h1>Administrator Login</h1><p class="note">Sign in with the administrator account created in Supabase Authentication.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" <button type="button" id="togglePassword" class="password-toggle" aria-controls="password" aria-pressed="false" onclick="var p=document.getElementById('password');var v=p.type==='password';p.type=v?'text':'password';this.textContent=v?'Hide':'Show';this.setAttribute('aria-pressed',v?'true':'false')">Show</button></div><div class="actions"><button id="signInButton" class="btn" type="submit">Sign in</button></div></form>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</section>
+<section id="adminPanel" class="hidden">
+<div id="status" class="status hidden" role="status" aria-live="polite"></div>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories">Category Management</button><button type="button" class="admin-tab" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns">Returns / Exchanges</button></nav>
+<div class="panel" data-admin-tab="categories">
+<h1>Category Management</h1>
+<p class="note">Create and maintain main product categories and their collections. Changes are saved to the database and existing product records are retained.</p>
+<h2 style="margin-top:20px">Add a main category</h2>
+<form id="newCategoryForm"><div class="grid"><div><label for="newCategoryName">Category name *</label><input id="newCategoryName" maxlength="60" placeholder="e.g. Bed Sheets" required></div><div><label for="newCategoryOrder">Display order</label><input id="newCategoryOrder" type="number" min="0" step="1" value="10"></div></div><div class="actions"><button class="btn" type="submit" id="saveNewCategory">+ Add Category</button></div></form>
+<div id="categoryManagementMessage" class="status hidden" role="status"></div>
+<h2 style="margin-top:24px">Existing categories and collections</h2>
+<p class="note">Rename updates products without changing their design codes. Deactivate hides a category from new product selection and the customer catalogue; it does not delete products.</p>
+<div id="categoryManagementList"><p class="note">Loading categories…</p></div>
+</div>
+<div class="panel" data-admin-tab="products"><h1>Product Admin</h1><p class="note">Upload product photos from your phone, add pricing and sizes, and publish to the Supabase products table.</p><span class="pill">Secure admin session</span></div>
+<div class="panel" data-admin-tab="products">
+<h2>Add a new design</h2>
+<form id="productForm">
+<div class="grid">
+<div><label>Design code *</label><input id="designCode" required readonly aria-readonly="true" placeholder="Generating next code…"><p class="note">Generated automatically from the highest existing ASF design number.</p></div>
+<div><label>Product name *</label><input id="name" required placeholder="Auto-filled from category and subcategory"><p class="note">Automatically suggested; you can edit it to add a design or fabric name.</p></div>
+<div><label>Category *</label><select id="category" required><option value="">Choose category</option><option>Sarees</option><option>Dresses</option><option>Tops</option><option>Nighties</option></select></div>
+<div><label>Collection / Subcategory *</label><div style="display:flex;gap:8px;align-items:center"><select id="subcategory" required disabled style="flex:1"><option value="">Choose a category first</option></select><button type="button" id="addSubcategory" class="btn light">+ New collection</button></div></div>
+<div id="sizesField"><label>Available sizes (select one or more)</label><div id="sizeChoices" class="size-choices"></div><p class="note">Tap the size filters to select the sizes available for this design.</p></div>
+<div><label>Merchant purchase cost (₹) *</label><input id="purchaseCost" type="number" min="0" step="0.01" required><p class="note">Private admin-only cost; never shown to customers.</p></div><div><label>Regular price (₹) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div><label>Initial available stock *</label><input id="initialStock" type="number" min="0" step="1" value="0" required><p class="note">Enter the quantity physically available when this new design is added.</p></div>
+<div><label>Sale price (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div>
+<div><label>Discount (%) — calculated automatically</label><input id="discount" type="text" readonly aria-readonly="true" placeholder="Enter regular and sale prices"></div>
+</div>
+<label>Description</label><textarea id="description" placeholder="Fabric, design details, fit and other information"></textarea>
+<label>Product photos *</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+<p class="note">JPG, PNG or WebP. Upload a few clear photos per design. The current bucket limit is 5 MB per file.</p>
+<div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
+</form>
+</div>
+<div class="panel" data-admin-tab="products"><h2>Inventory overview</h2><div id="inventorySummary" class="grid"><p class="note">Loading inventory…</p></div><div id="categorySummary" class="note"></div></div>
+<div class="panel" data-admin-tab="products"><h2>Purchase cost completion</h2><p class="note">Enter the actual purchase cost for each design. Costs stay private in the admin system and are used for future profit reports. Do not estimate or enter MRP as purchase cost.</p><div id="purchaseCostSummary" class="note">Loading purchase costs…</div><label for="purchaseCostSearch">Find a design</label><input id="purchaseCostSearch" type="search" placeholder="Search design code, product or category"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="showCompletedCosts" type="checkbox" style="width:auto"> Show designs that already have a purchase cost</label><div id="purchaseCostRows"><p class="note">Loading…</p></div></div>
+<div class="panel" data-admin-tab="products"><h2>Manage products</h2><label for="productSearch">Search by design code, product name, category or collection</label><input id="productSearch" type="search" autocomplete="off" placeholder="Search e.g. ASF-002, Cotton Saree, Seeta"><p id="productSearchSummary" class="note" aria-live="polite">All products will appear here.</p><div id="products"><p class="note">Loading products…</p></div></div>
+
+
+<div class="panel" id="salesManagement" data-admin-tab="sales">
+<h2>Sales &amp; Orders</h2>
+<p class="note">Record WhatsApp orders and sales made directly from home. Stock is reduced when a sale is confirmed.</p>
+<div class="grid">
+<div class="stat"><b id="salesToday">₹0</b><span>Sales recorded today</span></div>
+<div class="stat"><b id="salesReceived">₹0</b><span>Total amount received</span></div>
+<div class="stat"><b id="salesDue">₹0</b><span>Outstanding balance</span></div>
+<div class="stat"><b id="salesCount">0</b><span>Orders / direct sales</span></div>
+</div>
+<h2 style="margin-top:22px">Record a sale / order</h2>
+<form id="salesForm">
+<div class="grid">
+<div><label>Sale type *</label><select id="saleSource"><option value="direct">Direct / Home Sale</option><option value="whatsapp">WhatsApp Order</option><option value="website">Website Order</option></select></div>
+<div><label>Customer name *</label><input id="saleCustomer" placeholder="Enter customer name" autocomplete="name" required></div>
+<div><label>Billing date *</label><input id="saleBillingDate" type="date" required></div>
+<div><label>Phone number</label><input id="salePhone" inputmode="tel" placeholder="Mobile number"></div>
+<div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="margin:0">Products in this invoice *</label><button class="btn light" id="addSaleItem" type="button">+ Add another product</button></div><div id="saleItems" style="display:grid;gap:12px;margin-top:10px"></div></div>
+<div><label>Amount received now (₹)</label><input id="salePaid" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Payment method</label><select id="saleMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
+</div>
+<div id="saleBalancePreview" class="stat" style="grid-column:1/-1;margin-top:8px"><b>Bill total: ₹0.00</b><span>Amount received: ₹0.00 · Balance due: ₹0.00</span></div>
+<label>Notes / payment reference</label><textarea id="saleNotes" placeholder="Optional notes"></textarea>
+<div class="actions"><button class="btn" id="saveSale" type="submit">Save &amp; confirm sale</button></div>
+<p class="note">Please enter the actual quantity and selling price. Confirmed sales reduce stock. Partial payments remain as customer balance due.</p>
+</form>
+</div>
+<div class="panel" data-admin-tab="stock">
+<h2>Opening stock</h2>
+<p class="note">Enter the physical stock quantity available for each design. This sets the opening balance; it does not create a sale.</p>
+<h3>Stock Inventory</h3>
+<p class="note">Category-wise summary of opening quantity, sold quantity and currently available pieces.</p>
+<div id="stockInventoryCount" class="note" style="margin:8px 0;font-weight:700">Checking inventory count…</div>
+<div id="stockOverview" class="table-wrap"><p class="note">Loading stock inventory…</p></div>
+<h3 style="margin-top:24px">Enter opening stock</h3>
+<p class="note">Enter the physically counted quantity for each design. Each design can be initialized once here. Existing recorded stock is protected; use Stock Adjustments for later additions or damage.</p>
+<div id="openingStockEntry"><p class="note">Loading products…</p></div>
+</div>
+<div class="panel" data-admin-tab="history">
+<h2>Recent orders &amp; balances</h2>
+<div id="salesOrders"><p class="note">Loading orders…</p></div>
+</div>
+<div class="panel" data-admin-tab="reports">
+<h2>Sales Reports</h2>
+<p class="note">Review confirmed sales, payments received and outstanding balances for any date range. Reports use the invoice billing date.</p>
+<div class="grid">
+<div><label for="reportFrom">From date</label><input id="reportFrom" type="date"></div>
+<div><label for="reportTo">To date</label><input id="reportTo" type="date"></div>
+</div>
+<div class="actions"><button type="button" class="btn" id="runSalesReport">Generate report</button><button type="button" class="btn light" id="todaySalesReport">Today</button><button type="button" class="btn light" id="monthSalesReport">This month</button></div>
+<div id="salesReportOutput"><p class="note">Choose a date range and generate the report.</p></div>
+</div>
+<div class="panel" data-admin-tab="expenses">
+<h2>Business Expenses</h2>
+<p class="note">Record shop expenses such as packing, transport, rent, electricity and other business costs. These are included in the Sales Reports expense total.</p>
+<form id="expenseForm">
+<div class="grid">
+<div><label for="expenseDate">Expense date *</label><input id="expenseDate" type="date" required></div>
+<div><label for="expenseCategory">Category *</label><select id="expenseCategory" required><option value="">Choose category</option><option>Purchase / Stock</option><option>Packaging</option><option>Transport</option><option>Rent</option><option>Electricity</option><option>Internet / Phone</option><option>Marketing</option><option>Other</option></select></div>
+<div><label for="expenseAmount">Amount (₹) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
+<div><label for="expenseMethod">Payment method</label><select id="expenseMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
+</div>
+<label for="expenseDescription">Description *</label><input id="expenseDescription" required placeholder="What was this expense for?">
+<label for="expenseReference">Reference / Notes</label><input id="expenseReference" placeholder="Optional bill number or payment reference">
+<div class="actions"><button class="btn" type="submit" id="saveExpense">Save expense</button></div>
+</form>
+<h2 style="margin-top:24px">Recorded expenses</h2>
+<div class="grid"><div><label for="expenseFrom">From date</label><input id="expenseFrom" type="date"></div><div><label for="expenseTo">To date</label><input id="expenseTo" type="date"></div></div>
+<div class="actions"><button class="btn light" id="loadExpenses" type="button">View expenses</button></div>
+<div id="expenseList"><p class="note">Loading expenses…</p></div>
+</div>
+<div class="panel" data-admin-tab="adjustments">
+<h2>Stock Adjustments</h2>
+<p class="note">Record additional stock, damaged items and customer returns. Every adjustment updates available stock and is saved in the adjustment history.</p>
+<form id="stockAdjustmentForm">
+<div class="grid">
+<div><label for="adjustProduct">Product / Design *</label><select id="adjustProduct" required><option value="">Choose a design</option></select></div>
+<div><label for="adjustType">Adjustment type *</label><select id="adjustType" required><option value="additional_stock">Additional stock received (+)</option><option value="damaged">Damaged item (-)</option><option value="customer_return">Customer return (+)</option></select></div>
+<div><label for="adjustQty">Quantity *</label><input id="adjustQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="adjustNotes">Notes / Reason</label><input id="adjustNotes" placeholder="Optional details"></div>
+</div>
+<p id="adjustStockPreview" class="note">Choose a design to see current stock.</p>
+<div class="actions"><button class="btn" type="submit" id="saveAdjustment">Save stock adjustment</button></div>
+</form>
+<h2 style="margin-top:24px">Adjustment history</h2>
+<div class="grid"><div><label for="adjustFrom">From date</label><input id="adjustFrom" type="date"></div><div><label for="adjustTo">To date</label><input id="adjustTo" type="date"></div></div>
+<div class="actions"><button type="button" class="btn light" id="loadAdjustments">View history</button></div><p class="note">Adjustment history is retained for accurate stock tracking and audit purposes.</p>
+<div id="adjustmentList"><p class="note">Open Stock Adjustments to load history.</p></div>
+</div>
+<div class="panel" data-admin-tab="returns">
+<h2>Customer Returns &amp; Exchanges</h2>
+<p class="note">Select the original invoice and returned product. Returns add the item back to stock. Exchanges also deduct the replacement item from stock. Any refund is recorded here for reference.</p>
+<form id="returnForm">
+<div class="grid">
+<div><label for="returnOrder">Original invoice *</label><select id="returnOrder" required><option value="">Loading invoices…</option></select></div>
+<div style="grid-column:1/-1"><label>Products to return *</label><div id="returnProductChoices" class="stat"><p class="note">Choose an invoice first.</p></div><small class="note">Select one or more products and enter the quantity for each selected product.</small></div>
+<div><label for="returnType">Transaction type *</label><select id="returnType"><option value="return">Customer return</option><option value="exchange">Exchange</option></select></div>
+<div id="returnRefundField"><label for="returnRefund">Calculated refund amount (₹)</label><input id="returnRefund" type="number" min="0" step="0.01" value="0" readonly><small class="note">Automatically calculated from the invoice unit price × returned quantity.</small></div>
+<div id="replacementProductField" class="hidden"><label for="replacementProduct">Replacement product *</label><select id="replacementProduct"><option value="">Choose replacement design</option></select></div>
+<div id="replacementQtyField" class="hidden"><label for="replacementQty">Replacement quantity *</label><input id="replacementQty" type="number" min="1" step="1" value="1"></div>
+<div><label for="returnReason">Return reason *</label><select id="returnReason" required><option value="">Choose reason</option><option>Size issue</option><option>Defective / damaged</option><option>Wrong product</option><option>Customer changed mind</option><option>Other</option></select></div>
+</div>
+<label for="returnNotes">Notes</label><textarea id="returnNotes" placeholder="Optional details"></textarea>
+<div class="actions"><button class="btn" type="submit" id="saveReturn">Save return / exchange</button></div>
+<p class="note">Only confirmed invoices can be selected. The system prevents returning more units than were originally sold and already returned.</p>
+</form>
+<h2 style="margin-top:24px">Return &amp; exchange history</h2>
+<div class="grid"><div><label for="returnFrom">From date</label><input id="returnFrom" type="date"></div><div><label for="returnTo">To date</label><input id="returnTo" type="date"></div></div>
+<div class="actions"><button type="button" class="btn light" id="loadReturns">View history</button></div>
+<div id="returnHistory"><p class="note">Loading return history…</p></div>
+</div>
+<div class="panel" data-admin-tab="ledger">
+<h2>Customer Ledger</h2>
+<p class="note">View each customer's purchases, payments received and outstanding balance. Customers are grouped by mobile number where available.</p>
+<label for="ledgerSearch">Search customer name or mobile number</label>
+<input id="ledgerSearch" type="search" placeholder="Search customer…">
+<div id="customerLedger"><p class="note">Open Customer Ledger to load customer accounts.</p></div>
+</div>
+<div class="panel" id="legacyMigration" data-admin-tab="products"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
+document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
+let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
+const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const categoryOptions = {
+ Sarees:{subcategories:["Latest Cotton Sarees","Cotton Sarees","Brinda Cotton Sarees","Aranya Netted Cotton Sarees","Lina Cotton Sarees","Georgette Sarees","Digital World Printed Sarees","Digital Print Sarees","Apple Digital Sarees","Red Chilly Sarees","Synthetic Sarees","Tissue Sarees","Fancy Sarees","Seeta Sarees","Superfast Cotton Sarees","Brindha Kalyani Cotton Sarees","Sunflower Design Sarees","Design Sarees","Silk Pattu Banarasi Sarees"],sizes:[]},
+ Dresses:{subcategories:["Cotton Dresses","Reyon Dresses","Fancy Dresses","Cotton 3-Piece Sets","Fancy 3-Piece Sets"],sizes:["Medium","Large","XL","XXL"]},
+ Tops:{subcategories:["Cotton Tops","Fancy Tops","Printed Tops"],sizes:["Large","XL","XXL"]},
+ Nighties:{subcategories:["Cotton Nighties","Printed Nighties","Fancy Nighties"],sizes:["XL","XXL","Free Size"]}
+};
+let managedCategoryRows=[];
+let managedSubcategoryRows=[];
+function fillCategorySelect(select,selected,includeInactive=false){
+ if(!select)return;
+ const rows=managedCategoryRows.filter(x=>includeInactive||x.is_active);
+ select.innerHTML='<option value="">Choose category</option>';
+ rows.forEach(row=>{const o=document.createElement("option");o.value=row.name;o.textContent=row.name+(row.is_active?"":" (Inactive)");if(row.name===selected)o.selected=true;select.append(o);});
+}
+async function loadManagedCategories(){
+ const {data,error}=await db.from("product_categories").select("id,name,is_active,sort_order").order("sort_order").order("name");
+ if(error){message("status","Could not load main categories: "+error.message,true);return;}
+ managedCategoryRows=data||[];
+ for(const row of managedCategoryRows){if(!categoryOptions[row.name])categoryOptions[row.name]={subcategories:[],sizes:[]};}
+ const mainSelect=$("category"),editSelect=document.getElementById("editCategory");
+ const current=mainSelect?.value||"";
+ fillCategorySelect(mainSelect,current);
+ if(editSelect)fillCategorySelect(editSelect,editSelect.value,true);
+ await loadManagedSubcategories();
+ renderCategoryManagement();
+}
+async function loadManagedSubcategories(){
+ const {data,error}=await db.from("product_subcategories").select("id,category,name,sort_order,is_active").order("sort_order").order("name");
+ if(error){message("status","Could not load saved collection names: "+error.message,true);return;}
+ managedSubcategoryRows=data||[];
+ for(const category of Object.keys(categoryOptions)){
+  const saved=managedSubcategoryRows.filter(x=>x.category===category&&x.is_active).map(x=>x.name);
+  if(saved.length)categoryOptions[category].subcategories=[...new Set(saved)];
+  else if(managedCategoryRows.some(x=>x.name===category))categoryOptions[category].subcategories=[];
+ }
+ refreshCategoryFields();
+ renderCategoryManagement();
+}
+function categoryMessage(text,isError=false){const el=$("categoryManagementMessage");if(!el)return;el.textContent=text;el.style.background=isError?"#fbe4e4":"#f7ead5";el.classList.remove("hidden");}
+function renderCategoryManagement(){
+ const host=$("categoryManagementList");if(!host)return;
+ host.innerHTML="";
+ if(!managedCategoryRows.length){host.textContent="No categories found.";return;}
+ managedCategoryRows.forEach(row=>{
+  const card=document.createElement("div");card.className="product";card.style.alignItems="flex-start";
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("strong");title.textContent=row.name;
+  const categoryProducts=cachedProducts.filter(p=>p.category===row.name&&p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0));
+  const activeCollections=managedSubcategoryRows.filter(x=>x.category===row.name&&x.is_active);
+  const meta=document.createElement("small");meta.textContent=(row.is_active?"Active":"Inactive")+" · "+categoryProducts.length+" visible designs · "+activeCollections.length+" active collections";
+  info.append(title,meta);
+  const subList=document.createElement("div");subList.style.marginTop="8px";subList.style.display="flex";subList.style.flexWrap="wrap";subList.style.gap="6px";
+  managedSubcategoryRows.filter(x=>x.category===row.name).forEach(sub=>{
+   const count=cachedProducts.filter(p=>p.category===row.name&&p.subcategory===sub.name&&p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0)).length;
+   const chip=document.createElement("span");chip.className="pill";chip.style.display="inline-flex";chip.style.alignItems="center";chip.style.gap="5px";chip.textContent=sub.name+" ("+count+")"+(sub.is_active?"":" (Inactive)");
+   const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.className="btn light";edit.style.padding="3px 7px";edit.style.fontSize="11px";edit.addEventListener("click",()=>renameSubcategory(sub));
+   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=sub.is_active?"Hide":"Restore";toggle.className="btn light";toggle.style.padding="3px 7px";toggle.style.fontSize="11px";toggle.addEventListener("click",()=>toggleSubcategory(sub));
+   chip.append(edit,toggle);subList.append(chip);
+  });
+  info.append(subList);
+  const actions=document.createElement("div");actions.className="product-actions";
+  const addSub=document.createElement("button");addSub.type="button";addSub.textContent="+ Collection";addSub.disabled=!row.is_active;addSub.addEventListener("click",()=>addSubcategory(row.name,null,loadManagedCategories));
+  const rename=document.createElement("button");rename.type="button";rename.textContent="Rename";rename.addEventListener("click",()=>renameCategory(row));
+  const toggle=document.createElement("button");toggle.type="button";toggle.className=row.is_active?"danger":"";toggle.textContent=row.is_active?"Deactivate":"Restore";toggle.addEventListener("click",()=>toggleCategory(row));
+  actions.append(addSub,rename,toggle);card.append(info,actions);host.append(card);
+ });
+}
+async function renameCategory(row){
+ const raw=window.prompt("Rename category:",row.name);if(raw===null)return;
+ const name=raw.trim().replace(/\\s+/g," ");if(!name||name===row.name)return;
+ if(managedCategoryRows.some(x=>x.name.toLowerCase()===name.toLowerCase())){categoryMessage("A category with this name already exists.",true);return;}
+ const {error:e1}=await db.from("products").update({category:name}).eq("category",row.name);
+ if(e1){categoryMessage("Could not update product categories: "+e1.message,true);return;}
+ const {error:e2}=await db.from("product_subcategories").update({category:name}).eq("category",row.name);
+ if(e2){categoryMessage("Products were updated, but collection categories need attention: "+e2.message,true);return;}
+ const {error:e3}=await db.from("product_categories").update({name,updated_at:new Date().toISOString()}).eq("id",row.id);
+ if(e3){categoryMessage("Product links were updated, but category rename failed: "+e3.message,true);return;}
+ delete categoryOptions[row.name];categoryOptions[name]={subcategories:[],sizes:[]};
+ categoryMessage("Category renamed to "+name+". Existing products and design codes are retained.");
+ await loadManagedCategories();await loadProducts();
+}
+async function toggleCategory(row){
+ const next=!row.is_active;if(!confirm((next?"Restore ":"Deactivate ")+row.name+"? "+(next?"It will appear in category lists again.":"Existing product records will be retained and the category will be hidden from the active catalogue.")))return;
+ const {error}=await db.from("product_categories").update({is_active:next,updated_at:new Date().toISOString()}).eq("id",row.id);
+ if(error){categoryMessage("Could not update category: "+error.message,true);return;}
+ categoryMessage(row.name+(next?" restored.":" deactivated."));
+ await loadManagedCategories();
+}
+async function renameSubcategory(row){
+ const raw=window.prompt("Rename collection in "+row.category+":",row.name);if(raw===null)return;
+ const name=raw.trim().replace(/\\s+/g," ");if(!name||name===row.name)return;
+ if(managedSubcategoryRows.some(x=>x.category===row.category&&x.name.toLowerCase()===name.toLowerCase())){categoryMessage("That collection already exists in this category.",true);return;}
+ const {error:e1}=await db.from("products").update({subcategory:name}).eq("category",row.category).eq("subcategory",row.name);
+ if(e1){categoryMessage("Could not update product collections: "+e1.message,true);return;}
+ const {error:e2}=await db.from("product_subcategories").update({name}).eq("id",row.id);
+ if(e2){categoryMessage("Products were updated, but collection rename failed: "+e2.message,true);return;}
+ categoryMessage("Collection renamed to "+name+". Product design codes are unchanged.");await loadManagedCategories();await loadProducts();
+}
+async function toggleSubcategory(row){
+ const next=!row.is_active;if(!confirm((next?"Restore ":"Hide ")+row.name+"? Existing products are retained."))return;
+ const {error}=await db.from("product_subcategories").update({is_active:next}).eq("id",row.id);
+ if(error){categoryMessage("Could not update collection: "+error.message,true);return;}
+ categoryMessage(row.name+(next?" restored.":" hidden."));await loadManagedCategories();
+}
+$("newCategoryForm").addEventListener("submit",async e=>{
+ e.preventDefault();const name=$("newCategoryName").value.trim().replace(/\\s+/g," "),order=Number($("newCategoryOrder").value||0);
+ if(!name){categoryMessage("Enter a category name.",true);return;}
+ if(managedCategoryRows.some(x=>x.name.toLowerCase()===name.toLowerCase())){categoryMessage("This category already exists.",true);return;}
+ const button=$("saveNewCategory");button.disabled=true;button.textContent="Saving…";
+ try{const {data,error}=await db.from("product_categories").insert({name,sort_order:Number.isFinite(order)?order:0}).select("id,name,is_active,sort_order").single();if(error)throw error;
+  categoryOptions[data.name]={subcategories:[],sizes:[]};$("newCategoryName").value="";categoryMessage(name+" category added. You can now add products to it and create collections under it.");await loadManagedCategories();$("category").value=name;refreshCategoryFields();
+ }catch(error){categoryMessage(error.message||"Could not add category.",true);}finally{button.disabled=false;button.textContent="+ Add Category";}
+});
+
+async function addSubcategory(category,selectEl,refresh){
+ if(!category){message("status","Choose a product category first.",true);return;}
+ const raw=window.prompt("Enter the new collection name for "+category+":");if(raw===null)return;
+ const name=raw.trim().replace(/\\s+/g," ");if(!name){message("status","Collection name cannot be empty.",true);return;}
+ if(categoryOptions[category].subcategories.some(x=>x.toLowerCase()===name.toLowerCase())){message("status","This collection already exists.",true);return;}
+ const {data,error}=await db.from("product_subcategories").insert({category,name,sort_order:categoryOptions[category].subcategories.length+1}).select("name").single();
+ if(error){message("status","Could not save collection: "+error.message,true);return;}
+ categoryOptions[category].subcategories.push(data.name);
+ refresh();
+ if(selectEl)selectEl.value=data.name;
+ message("status",data.name+" added to "+category+" collections.");
+}
+function refreshCategoryFields(){
+ const category=$("category").value, config=categoryOptions[category], sub=$("subcategory"), wrap=$("sizeChoices");
+ sub.innerHTML="";
+ const first=document.createElement("option");first.value="";first.textContent=config?"Choose subcategory":"Choose a category first";sub.append(first);
+ if(config){for(const value of config.subcategories){const o=document.createElement("option");o.value=value;o.textContent=value;sub.append(o);}sub.disabled=false;}
+ else sub.disabled=true;
+ wrap.innerHTML="";
+ if(config&&config.sizes.length){for(const value of config.sizes){const label=document.createElement("label");label.className="size-choice";const input=document.createElement("input");input.type="checkbox";input.name="productSize";input.value=value;input.addEventListener("change",updateSuggestedName);label.append(input,document.createTextNode(value));wrap.append(label);}$("sizesField").classList.remove("hidden");}
+ else{$("sizesField").classList.add("hidden");}
+ updateSuggestedName();
+}
+function selectedSizes(){return [...document.querySelectorAll('input[name="productSize"]:checked')].map(x=>x.value);}
+function updateSuggestedName(){const category=$("category").value, sub=$("subcategory").value, chosen=selectedSizes();if(!category||!sub)return;const sizePrefix=chosen.length?chosen.join("/")+" ":"";const suggested=sizePrefix+sub.replace(/ Sarees?$/i," Saree");const field=$("name");if(!field.dataset.userEdited||!field.value.trim()){field.value=suggested;field.dataset.autoValue=suggested;}}
+$("subcategory").addEventListener("change",()=>{$("name").dataset.userEdited="";$("name").value="";updateSuggestedName();});
+$("name").addEventListener("input",()=>{$("name").dataset.userEdited="yes";});
+$("category").addEventListener("change",refreshCategoryFields);
+$("addSubcategory").addEventListener("click",()=>addSubcategory($("category").value,$("subcategory"),refreshCategoryFields));
+async function setNextDesignCode(){const field=$("designCode");field.value="Loading…";const {data,error}=await db.from("products").select("design_code");if(error){field.value="";message("status","Could not generate the next design code: "+error.message,true);return;}let highest=191;for(const row of (data||[])){const match=String(row.design_code||"").match(/^ASF-(\d+)$/i);if(match)highest=Math.max(highest,Number(match[1]));}field.value="ASF-"+String(highest+1).padStart(3,"0");}
+function updateDiscount(){const regular=Number($("price").value),sale=Number($("salePrice").value);const field=$("discount");if($("price").value===""||$("salePrice").value===""){field.value="";return;}if(!Number.isFinite(regular)||!Number.isFinite(sale)||regular<=0||sale<0||sale>regular){field.value="";return;}field.value=(((regular-sale)/regular)*100).toFixed(2).replace(/\.00$/,"")+"%";}
+$("price").addEventListener("input",updateDiscount);$("salePrice").addEventListener("input",updateDiscount);
+let productSubmitting=false;
+let saleSubmitting=false;
+function message(id,text,isError=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.style.background=isError?"#fbe4e4":"#f7ead5";}
+function hide(id){$(id).classList.add("hidden");}
+function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
+async function showSession(session){
+ if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
+ if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
+ $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadManagedCategories();await loadProducts();await setNextDesignCode();
+}
+// Password visibility is handled by the button inline so it remains usable even if another admin script fails.
+// Login is handled by the isolated login script at the end of the document.
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null);});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(productSubmitting)return;productSubmitting=true;const btn=$("publish");btn.disabled=true;btn.textContent="Uploading…";message("status","Checking design code…");
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");if(!$("designCode").value.trim())await setNextDesignCode();
+  const designCode=$("designCode").value.trim();const {data:existing,error:checkError}=await db.from("products").select("id").eq("design_code",designCode).limit(1);if(checkError)throw checkError;if(existing&&existing.length)throw new Error("Design code "+designCode+" already exists. The product was not uploaded again. Please refresh to generate the next code.");
+  const files=[...$("photos").files];if(!files.length)throw new Error("Please select at least one product photo.");
+  for(const f of files){if(f.size>5*1024*1024)throw new Error(f.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
+  const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
+  const urls=[];
+  for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  const sizes=selectedSizes();
+  const {data:lastProduct,error:lastProductError}=await db.from("products").select("sort_order").order("sort_order",{ascending:false}).limit(1).maybeSingle();if(lastProductError)throw lastProductError;const nextSortOrder=Number(lastProduct?.sort_order??0)+1;
+  const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:nextSortOrder,stock_quantity:Number($("initialStock").value),stock_is_set:true};
+  const {data:created,error}=await db.from("products").insert(row).select("id").single();if(error)throw error;
+  const {error:costError}=await db.from("product_purchase_costs").upsert({product_id:created.id,purchase_cost:Number($("purchaseCost").value),updated_at:new Date().toISOString()},{onConflict:"product_id"});if(costError)throw new Error("Product was created, but merchant purchase cost could not be saved: "+costError.message);
+  message("status","Product uploaded and saved successfully. Merchant cost is stored privately.");$("productForm").reset();refreshCategoryFields();$("name").value="";$("name").dataset.userEdited="";updateDiscount();await loadProducts();await setNextDesignCode();
+ }catch(err){message("status",err.message||"Upload failed. Please try again.",true);}
+ finally{productSubmitting=false;btn.disabled=false;btn.textContent="Upload & publish product";}
+});
+$("clearForm").addEventListener("click",()=>{hide("status");setTimeout(refreshCategoryFields,0);});
+refreshCategoryFields();
+
+const designs=["1000133039.webp","1000133040.webp","1000133041.webp","1000133042.webp","1000133044.webp","1000133045.webp","1000133062.webp","1000133066.webp","1000133067.webp","1000133068.webp","1000133077.webp","1000133079.webp","1000133080.webp","1000133081.webp","1000133082.webp","1000133106.webp","1000133107.webp","1000133108.webp","1000133109.webp","1000133110.webp","1000133111.webp","1000133112.webp","1000133113.webp","1000133114.webp","1000133115.webp","1000133116.webp","1000133118.webp","1000133119.webp","1000133120.webp","1000133121.webp","1000133310.webp","1000133311.webp","1000133312.webp","1000133313.webp","1000133320.webp","1000133321.webp","1000133323.webp","1000133324.webp","1000133325.webp","1000133326.webp","1000133327.webp","1000133328.webp","1000133329.webp","1000133330.webp","1000133331.webp","1000133332.webp","1000133337.webp","1000133338.webp","1000133339.webp","1000133340.webp","1000133341.webp","1000133342.webp","1000133343.webp","1000133344.webp","1000133345.webp","1000133346.webp","1000133347.webp","1000133348.webp","1000133352.webp","1000133353.webp","1000133354.webp","1000133355.webp","1000133356.webp","1000133357.webp","1000133358.webp","1000133359.webp","1000133360.webp","1000133361.webp","1000133362.webp","1000133372.webp","1000133373.webp","1000133374.webp","1000133375.webp","1000133376.webp","1000133377.webp","1000133381.webp","1000133382.webp","1000133383.webp","1000133384.webp","1000133385.webp","1000133386.webp","1000133387.webp","1000133388.webp","1000133389.webp","1000133390.webp","1000133391.webp","1000133392.webp","1000133393.webp","1000133394.webp","1000133395.webp","1000133396.webp","1000133404.webp","1000133412.webp","1000133413.webp","1000133416.webp","096_1000133397.webp","097_1000133398.webp","098_1000133399.webp","099_1000133400.webp","100_1000133401.webp","101_1000133402.webp","102_1000133405.jpg","103_1000133406.jpg","104_1000133407.jpg","105_1000133408.webp","106_1000133409.webp","107_1000133410.jpg","108_1000133411.jpg","nighties-01.jpg","nighties-02.jpg","nighties-03.jpg","nighties-04.jpg","nighties-05.jpg","nighties-06.jpg","nighties-07.jpg","nighties-08.jpg","nighties-09.jpg","nighties-10.jpg","nighties-11.jpg","nighties-12.jpg","nighties-13.jpg","nighties-14.jpg","nighties-15.jpg","nighties-16.jpg","nighties-17.jpg","nighties-18.jpg","nighties-19.jpg","nighties-20.jpg","1000139387(2).webp","1000139388(2).webp","1000139389(2).webp","1000139390(2).webp","1000139391(2).webp","1000139392(2).webp","1000139393(2).webp","1000139394(2).webp","1000139395(2).webp","1000139396(2).webp","1000139364(2).webp","1000139365(2).webp","1000139366(2).webp","1000139367(2).webp","1000139368(2).webp","1000137080.webp","1000137081.webp","1000137082.webp","1000137083.webp","1000137084.webp","1000137085.webp","1000137086.webp","1000137087.webp","1000137088.webp","1000137089.webp","1000137090.webp","1000137091.webp","1000137092.webp","1000137093.webp","1000137096.webp","1000137099.webp","1000139358.webp","1000139359.webp","1000139360.webp","1000139361.webp","1000139362.webp","1000139324(1).webp","1000139325(1).webp","1000139326(1).webp","1000139327(1).webp","1000139328(1).webp","1000139329(1).webp","1000139330.webp","1000139453.webp","1000139454.webp","1000139455.webp","IMG_20261220_200717.jpg","IMG_20261220_200727.jpg","IMG_20261220_200746.jpg","IMG_20261220_200758.jpg","IMG_20261220_200809.jpg","IMG_20261220_201654.jpg","IMG_20261220_201706.jpg","IMG_20261220_201720.jpg","IMG_20261220_201731.jpg","IMG_20261220_201741.jpg","IMG_20261220_202716.jpg","IMG_20261220_202727.jpg","IMG_20261220_202749.jpg","IMG_20261220_202801.jpg","IMG_20261220_202812.jpg","IMG_20261220_202824.jpg","IMG_20261220_202835.jpg"];
+const categoryFor=n=>{
+if(n>=1&&n<=6)return "XXL Cotton Patiala Dress";
+if(n>=7&&n<=15)return "XXL Cotton Straight-Cut Dress";
+if(n>=16&&n<=26)return "XL Cotton Patiala Dress";
+if(n>=27&&n<=30)return "XL Cotton Umbrella-Model Dress";
+if(n>=31&&n<=34)return "Apple Print Digital Saree";
+if(n>=35&&n<=36)return "Silk Pattu Banarasi Saree";
+if(n===37)return "XXL Cotton Patiala Dress";
+if(n>=38&&n<=42)return "Sunflower Design Saree";
+if(n>=43&&n<=46)return "Design Saree";
+if(n===47||n===52)return "Cotton Saree";
+if(n>=48&&n<=51)return "Digital World Printed Saree";
+if(n>=53&&n<=56)return "Fancy Saree";
+if(n===57)return "Tissue Saree";
+if(n>=58&&n<=59)return "Brinda Cotton Saree";
+if(n>=60&&n<=62)return "Aranya Netted Cotton Saree";
+if(n===63)return "Aranya Netted Cotton Saree";
+if(n===64)return "Lina Cotton Saree";
+if(n===65)return "Superfast Cotton Saree";
+if(n===66)return "Seeta Cotton Saree";
+if(n>=67&&n<=69)return "Brindha Kalyani Cotton Saree";
+if(n>=70&&n<=74)return "Large Fancy Dress";
+if(n===75)return "Large 2-Piece Set";
+if(n>=76&&n<=81)return "XL Dress";
+if(n>=82&&n<=88)return "Medium Dress";
+if(n>=92&&n<=108)return "Synthetic Saree";
+if(n>=89&&n<=91)return "Synthetic Saree";
+if(n>=109&&n<=128)return "Nighties Collection";
+if(n>=129&&n<=138)return "New Cotton Saree";
+if(n>=139&&n<=143)return "Georgette Saree";
+if(n>=144&&n<=159)return "Tops";
+if(n>=160&&n<=164)return "Apple Digital Saree";
+if(n>=165&&n<=171)return "Red Chilly Saree · Vriddhi NX · Design 2052";
+if(n>=172&&n<=174)return "XL Cotton Patiala Dress";
+if(n>=175&&n<=179)return "Large Cotton Dress";
+if(n>=180&&n<=184)return "Large Cotton Patiala 3-Piece Set";
+if(n>=185&&n<=191)return "XXL Cotton Patiala 3-Piece Set";
+return "Fashion Design";
+};
+const oldCoverPriceFor=n=>{if(n>=175&&n<=179)return 680;if(n>=180&&n<=184)return 700;if(n>=185&&n<=191)return 720;if(n>=144&&n<=159)return ([660,660,660,660,600,660,660,650,450,450,450,520,680,680,780,680][n-144]);if(n>=48&&n<=51)return 520;if(n===57)return 650;if(n>=60&&n<=62)return 650;if(n===64)return 720;if(n>=65&&n<=69)return 600;if(n>=38&&n<=46)return 550;return null;};
+const coverPriceFor=n=>{if(n>=175&&n<=179)return 680;if(n>=180&&n<=184)return 700;if(n>=185&&n<=191)return 720;if(n>=31&&n<=34)return 680;if(n===47||n===52)return 300;if(n===53||n===54)return 450;if(n===63)return 550;if(n===70||n===72)return 780;if(n===71)return 680;return ({"1":720,"2":720,"3":720,"4":720,"5":720,"6":720,"7":730,"8":730,"9":730,"10":730,"11":730,"12":730,"13":730,"14":730,"15":730,"16":700,"17":700,"18":700,"19":700,"20":700,"21":700,"22":700,"23":700,"24":700,"25":700,"26":700,"27":720,"28":720,"29":720,"30":720,"35":480,"36":480,"37":720,"55":450,"56":450,"57":450,"58":450,"59":450,"61":550,"62":550,"66":600,"73":780,"74":680,"75":780,"76":780,"77":680,"78":600,"79":730,"80":730,"81":730,"82":730,"83":730,"84":730,"85":650,"86":650,"87":650,"88":650,"89":650,"90":650,"91":650,"92":300,"93":300,"94":300,"95":300,"96":300,"97":300,"98":300,"99":300,"100":300,"101":300,"102":300,"103":300,"104":300,"105":300,"106":300,"107":300,"108":300,"109":300,"110":300,"111":300,"112":300,"113":300,"114":300,"115":300,"116":300,"117":300,"118":300,"119":300,"120":300,"121":300,"122":300,"123":300,"124":300,"125":300,"126":350,"127":350,"128":300,"129":520,"130":520,"131":520,"132":520,"133":520,"134":520,"135":520,"136":520,"137":520,"138":520,"139":450,"140":450,"141":450,"142":450,"143":450,"160":650,"161":650,"162":650,"163":650,"164":650,"165":450,"166":450,"167":450,"168":450,"169":450,"170":450,"171":450,"172":700,"173":700,"174":700})[n]??oldCoverPriceFor(n);};
+const oldPriceFor=n=>{if(n>=175&&n<=179)return 680;if(n>=180&&n<=184)return 700;if(n>=185&&n<=191)return 720;if(n>=48&&n<=51)return 500;if(n===57)return 580;if(n>=60&&n<=62)return 500;if(n===64)return 500;if(n>=65&&n<=69)return 500;if(n>=38&&n<=46)return 450;if(n>=139&&n<=143)return 380;if(n>=129&&n<=138)return 520;if(n>=165&&n<=171)return 415;if(n>=160&&n<=164)return 650;if(n>=144&&n<=159)return ([601,601,601,601,552,601,601,592,428,428,428,478,626,626,718,626][n-144]);if(n===126||n===127)return 350;if(n>=109&&n<=128)return 300;return ({1:700,2:700,3:700,4:700,5:700,6:700,7:700,8:700,9:700,10:700,11:700,12:700,13:700,14:700,15:700,16:700,17:700,18:700,19:700,20:700,21:700,22:700,23:700,24:700,25:700,26:700,27:700,28:700,29:700,30:700,31:680,32:680,33:680,34:680,35:480,36:480,37:700,38:450,39:450,40:450,41:450,42:450,43:450,44:450,45:450,46:450,47:280,48:500,49:500,50:500,51:500,52:280,53:450,54:450,55:450,56:450,57:580,58:500,59:500,60:500,61:500,62:500,63:500,64:500,65:500,66:500,67:500,68:500,69:500,70:780,71:680,72:780,73:680,74:680,75:600,76:600,77:730,78:730,79:730,80:730,81:730,82:600,83:600,84:600,85:600,86:600,87:600,88:600,89:300,90:300,91:300,92:300,93:300,94:300,95:300,96:300,97:300,98:300,99:300,100:300,101:300,102:300,103:300,104:300,105:300,106:300,107:300,108:300})[n]??null;};
+const priceFor=n=>{if(n>=175&&n<=179)return 626;if(n>=180&&n<=191)return 650;return ({"1":698,"2":698,"3":698,"4":698,"5":698,"6":698,"7":694,"8":694,"9":694,"10":694,"11":694,"12":694,"13":694,"14":694,"15":694,"16":680,"17":680,"18":680,"19":680,"20":680,"21":680,"22":680,"23":680,"24":680,"25":680,"26":680,"27":684,"28":684,"29":684,"30":684,"35":400,"36":400,"37":698,"53":400,"54":400,"55":400,"56":400,"57":400,"58":400,"59":400,"61":500,"62":500,"66":500,"70":700,"71":650,"72":700,"73":700,"74":650,"75":700,"76":700,"77":650,"78":560,"79":694,"80":679,"81":679,"82":679,"83":679,"84":679,"85":580,"86":580,"87":580,"88":580,"89":580,"90":580,"91":580,"92":280,"93":280,"94":280,"95":280,"96":280,"97":280,"98":280,"99":280,"100":280,"101":280,"102":280,"103":280,"104":280,"105":280,"106":280,"107":280,"108":280,"109":276,"110":276,"111":276,"112":276,"113":276,"114":276,"115":276,"116":276,"117":276,"118":276,"119":276,"120":276,"121":276,"122":276,"123":276,"124":276,"125":276,"126":322,"127":322,"128":276,"129":499,"130":499,"131":499,"132":499,"133":499,"134":499,"135":499,"136":499,"137":499,"138":499,"139":383,"140":383,"141":383,"142":383,"143":383,"160":598,"161":598,"162":598,"163":598,"164":598,"165":410,"166":410,"167":410,"168":410,"169":410,"170":410,"171":410,"172":680,"173":680,"174":680})[n]??oldPriceFor(n);};
+const discountFor=(n,cover,amount)=>{if(n>=175&&n<=179)return 8;if(n>=180&&n<=191)return Math.round((cover-amount)/cover*100);return ({"1":3,"2":3,"3":3,"4":3,"5":3,"6":3,"7":5,"8":5,"9":5,"10":5,"11":5,"12":5,"13":5,"14":5,"15":5,"16":2.8,"17":2.8,"18":2.8,"19":2.8,"20":2.8,"21":2.8,"22":2.8,"23":2.8,"24":2.8,"25":2.8,"26":2.8,"27":5,"28":5,"29":5,"30":5,"35":17,"36":17,"37":3,"55":11,"56":11,"57":11,"58":11,"59":11,"61":9,"62":9,"66":17,"73":10,"74":4,"75":10,"76":10,"77":4,"78":7,"79":5,"80":7,"81":7,"82":7,"83":7,"84":7,"85":11,"86":11,"87":11,"88":11,"89":11,"90":11,"91":11,"92":7,"93":7,"94":7,"95":7,"96":7,"97":7,"98":7,"99":7,"100":7,"101":7,"102":7,"103":7,"104":7,"105":7,"106":7,"107":7,"108":7,"109":8,"110":8,"111":8,"112":8,"113":8,"114":8,"115":8,"116":8,"117":8,"118":8,"119":8,"120":8,"121":8,"122":8,"123":8,"124":8,"125":8,"126":8,"127":8,"128":8,"129":4,"130":4,"131":4,"132":4,"133":4,"134":4,"135":4,"136":4,"137":4,"138":4,"139":15,"140":15,"141":15,"142":15,"143":15,"160":8,"161":8,"162":8,"163":8,"164":8,"165":9,"166":9,"167":9,"168":9,"169":9,"170":9,"171":9})[n]??Math.round((cover-amount)/cover*100);};
+const legacyImageBase="https://raw.githubusercontent.com/divakarsharmamantha-oss/anaghaa-sri-fashions/main/images/";
+let legacyRows=[],legacyReady=false;
+function legacyMap(label){if(/Nighties/i.test(label))return ["Nighties",/Cotton/i.test(label)?"Cotton Nighties":/Printed/i.test(label)?"Printed Nighties":"Fancy Nighties",["XL","XXL","Free Size"]];if(label==="Tops")return ["Tops","Cotton Tops",["Large","XL","XXL"]];if(/Saree/i.test(label)){let sub="Cotton Sarees";if(/Georgette/i.test(label))sub="Georgette Sarees";else if(/Red Chilly/i.test(label))sub="Red Chilly Sarees";else if(/Synthetic/i.test(label))sub="Synthetic Sarees";else if(/Tissue/i.test(label))sub="Tissue Sarees";else if(/Apple/i.test(label))sub="Apple Digital Sarees";else if(/Fancy/i.test(label))sub="Fancy Sarees";else if(/Seeta/i.test(label))sub="Seeta Sarees";else if(/Digital|Print/i.test(label))sub="Digital Print Sarees";return ["Sarees",sub,[]];}let sub="Cotton Dresses";if(/Reyon/i.test(label))sub="Reyon Dresses";else if(/Fancy/i.test(label))sub=/3-Piece/i.test(label)?"Fancy 3-Piece Sets":"Fancy Dresses";else if(/3-Piece/i.test(label))sub="Cotton 3-Piece Sets";return ["Dresses",sub,/Medium/i.test(label)?["Medium"]:/Large/i.test(label)?["Large"]:/XXL/i.test(label)?["XXL"]:["XL"]];}
+function legacyBuild(){return designs.map((file,i)=>{const n=i+1,label=categoryFor(n),regular=coverPriceFor(n),sale=priceFor(n),mapped=legacyMap(label);return {n,file,label,regular,sale,mapped,review:!label||label==="Fashion Design"||!regular||!sale||!mapped[0]};});}
+async function legacyPreview(){legacyReady=false;$("legacyStart").disabled=true;$("legacyStatus").classList.remove("hidden");$("legacyStatus").textContent="Checking catalogue, image access and existing design codes…";const rows=legacyBuild();if(rows.length!==191){$("legacyStatus").textContent="Safety stop: expected 191 entries, found "+rows.length;return;}try{const probe=await fetch(legacyImageBase+encodeURIComponent(rows[0].file));if(!probe.ok)throw new Error("Image server returned HTTP "+probe.status);const probeBlob=await probe.blob();if(!probeBlob.size)throw new Error("Image file is empty");}catch(e){$("legacyStatus").textContent="Image source check failed: "+(e.message||String(e))+". Upload is disabled; no files were uploaded.";return;}const {data,error}=await db.from("products").select("design_code");if(error){$("legacyStatus").textContent="Cannot read products: "+error.message;return;}const codes=new Set((data||[]).map(x=>x.design_code));legacyRows=rows.filter(x=>!codes.has("ASF-"+String(x.n).padStart(3,"0")));const review=legacyRows.filter(x=>x.review).length;$("legacyExisting").textContent=191-legacyRows.length;$("legacyReview").textContent=review;$("legacyStatus").textContent="Preview ready. "+legacyRows.length+" missing codes; "+review+" require review and will be skipped. Nothing has been uploaded.";$("legacyLog").textContent=legacyRows.filter(x=>x.review).map(x=>"ASF-"+String(x.n).padStart(3,"0")+" · "+x.label+" · "+x.file).join("\n");legacyReady=true;$("legacyStart").disabled=false;}
+$("legacyPreview").addEventListener("click",legacyPreview);
+$("legacyStart").addEventListener("click",async()=>{if(!legacyReady||!confirm("Upload eligible missing catalogue products and photos to Supabase? Existing codes are skipped."))return;$("legacyStart").disabled=true;$("legacyPreview").disabled=true;let done=0,ok=0,failed=0;const issues=[];for(const x of legacyRows){if(x.review)continue;const code="ASF-"+String(x.n).padStart(3,"0");try{const response=await fetch(legacyImageBase+encodeURIComponent(x.file));if(!response.ok)throw new Error("Image fetch HTTP "+response.status);const blob=await response.blob();const path="legacy/"+code+"-"+x.file;const {error:upErr}=await db.storage.from("product-images").upload(path,blob,{upsert:false,contentType:blob.type||"image/jpeg"});if(upErr)throw upErr;const {data:pub}=db.storage.from("product-images").getPublicUrl(path);const [category,subcategory,size]=x.mapped;const {error:insErr}=await db.from("products").insert({design_code:code,name:x.label,category,subcategory,size,price:x.regular,sale_price:x.sale,discount_percent:Number((((x.regular-x.sale)/x.regular)*100).toFixed(2)),description:"Migrated from the existing Anaghaa Sri Fashions catalogue.",image_urls:[pub.publicUrl],is_active:true,is_featured:false,sort_order:x.n});if(insErr)throw insErr;ok++;}catch(err){failed++;issues.push(code+" — "+(err.message||String(err)));}done++;$("legacyProgress").value=done;$("legacyLog").textContent="Processed "+done+"/"+legacyRows.length+" · Imported "+ok+" · Failed "+failed+"\n"+issues.slice(-15).join("\n");} $("legacyStatus").textContent="Run finished. Imported "+ok+"; failed "+failed+". Review the inventory before making it visible in the shop.";await loadProducts();});
+
+
+function stockSearchText(p){
+ return [p.category,p.subcategory,p.name,p.description,p.size].flatMap(v=>Array.isArray(v)?v:[v||""]).join(" ").toLowerCase();
+}
+function stockCollectionNames(p){
+ const cat=String(p.category||"Other").trim();
+ const words=stockSearchText(p);
+ if(cat==="Sarees")return [/cotton/.test(words)?"Cotton Sarees":"Other Sarees"];
+ if(cat==="Dresses"){
+  const raw=p.size,sizes=(Array.isArray(raw)?raw:String(raw||"").split(/[,/|]/)).map(x=>String(x).trim().toUpperCase()).filter(Boolean);
+  const order=["MEDIUM","LARGE","XL","XXL"];
+  const found=order.filter(size=>sizes.includes(size)||new RegExp("\\b"+size+"\\b","i").test(words));
+  return found.length?found:["Unspecified Size"];
+ }
+ if(cat==="Tops")return ["Tops"];
+ if(cat==="Nighties")return ["Nighties"];
+ return [cat];
+}
+function stockCategoryGroups(category){
+ const products=cachedProducts.filter(p=>String(p.category||"Other").trim()===category);
+ const groups=new Map();
+ const fixed=category==="Sarees"?["Cotton Sarees","Other Sarees"]:category==="Dresses"?["Medium","Large","XL","XXL","Unspecified Size"]:category==="Tops"?["Tops"]:category==="Nighties"?["Nighties"]:[category];
+ for(const name of fixed)groups.set(name,[]);
+ for(const p of products){
+  for(const name of stockCollectionNames(p)){
+   if(!groups.has(name))groups.set(name,[]);
+   if(!groups.get(name).some(x=>x.id===p.id))groups.get(name).push(p);
+  }
+ }
+ return [...groups.entries()].filter(([name,items])=>items.length>0);
+}
+function renderStockCategory(category){
+ const box=$("stockCollectionProducts");if(!box)return;box.innerHTML="";
+ const products=cachedProducts.filter(p=>String(p.category||"Other").trim()===category);
+ const heading=document.createElement("h3");heading.textContent=category+" · "+products.length+" designs";box.append(heading);
+ const note=document.createElement("p");note.className="note";note.textContent="Product-wise breakdown. Design count is separate from physical piece availability.";box.append(note);
+ const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px";
+ for(const [name,items] of stockCategoryGroups(category)){
+  const tracked=items.filter(p=>p.stock_is_set===true),available=tracked.reduce((n,p)=>n+Number(p.stock_quantity||0),0);
+  const card=document.createElement("button");card.type="button";card.className="btn light";card.style.cssText="min-height:72px;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center";
+  const title=document.createElement("strong");title.textContent=name;
+  const meta=document.createElement("small");meta.textContent=items.length+" designs · "+available+" pieces available"+(tracked.length<items.length?" · "+(items.length-tracked.length)+" not recorded":"");
+  card.append(title,meta);card.addEventListener("click",()=>renderStockGroupProducts(category,name,items));grid.append(card);
+ }
+ box.append(grid);
+}
+function renderStockGroupProducts(category,name,items){
+ const box=$("stockCollectionProducts");if(!box)return;box.innerHTML="";
+ const back=document.createElement("button");back.type="button";back.className="btn light";back.textContent="← Back to "+category;back.addEventListener("click",()=>renderStockCategory(category));box.append(back);
+ const heading=document.createElement("h3");heading.textContent=name+" · "+items.length+" designs";box.append(heading);
+ const note=document.createElement("p");note.className="note";note.textContent="Each design is shown separately. Available stock is the physical quantity recorded for that design.";box.append(note);
+ const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px";
+ for(const p of items){
+  const card=document.createElement("div");card.className="btn light";card.style.cssText="min-height:104px;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;text-align:left";
+  const code=document.createElement("strong");code.textContent=p.design_code||"Design";
+  const product=document.createElement("span");product.textContent=p.name||"Unnamed product";product.style.cssText="font-size:12px;line-height:1.35";
+  const qty=document.createElement("strong");qty.textContent=p.stock_is_set===true?"Available: "+Number(p.stock_quantity||0)+" pieces":"Stock not recorded";qty.style.cssText="font-size:12px;color:#65091e";
+  const status=document.createElement("small");status.textContent=p.stock_is_set===true?"Tracking active":"Awaiting stock setup";status.style.cssText="font-size:11px;opacity:.8";
+  card.append(code,product,qty,status);grid.append(card);
+ }
+ box.append(grid);
+}
+
+function renderStockCollectionProducts(collection){
+ const box=$("stockCollectionProducts"),items=cachedProducts.filter(p=>stockCollectionNames(p).includes(collection)).sort((a,b)=>String(a.design_code).localeCompare(String(b.design_code),undefined,{numeric:true}));
+ box.innerHTML="";const title=document.createElement("h3");title.textContent=collection+" · "+items.length+" designs";box.append(title);
+ const note=document.createElement("p");note.className="note";note.textContent="Current quantities are read directly from inventory and update automatically after recorded sales and returns. No duplicate stock entry is needed.";box.append(note);
+ const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf8";
+ const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:500px";
+ const head=document.createElement("thead");head.innerHTML="<tr><th style='text-align:left;padding:10px'>Product</th><th style='text-align:right;padding:10px'>Available stock</th><th style='text-align:right;padding:10px'>Tracking</th></tr>";table.append(head);
+ const body=document.createElement("tbody");
+ for(const p of items){const tr=document.createElement("tr"),name=document.createElement("td");name.style.cssText="padding:10px;border-top:1px solid var(--line)";name.textContent=p.name||"Unnamed product";
+  const qty=document.createElement("td");qty.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right;font-weight:700";qty.textContent=p.stock_is_set?String(Number(p.stock_quantity||0)):"Not recorded";
+  const status=document.createElement("td");status.style.cssText="padding:10px;border-top:1px solid var(--line);text-align:right";status.textContent=p.stock_is_set?"Tracked":"Awaiting stock setup";tr.append(name,qty,status);body.append(tr);
+ }
+ table.append(body);wrap.append(table);box.append(wrap);
+}
+
+async function loadSalesProducts(){
+ document.querySelectorAll(".item-product").forEach(select=>{const previous=select.value;select.innerHTML='<option value="">Choose a design</option>';for(const p of cachedProducts){const o=document.createElement("option");o.value=p.id;o.textContent=(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered");select.append(o);}select.value=previous;});
+ if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();updateSaleBalancePreview();
+}
+let cachedProducts=[];
+function addSaleItemRow(){
+ const row=document.createElement("div");row.className="sale-item-row";row.style.cssText="border:1px solid #eadcc8;border-radius:12px;padding:12px;background:#fffaf1";
+ row.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b class="sale-item-heading">Product 1</b><button type="button" class="btn light remove-sale-item">Remove</button></div><div class="grid"><div><label>Product / Design *</label><select class="item-product" required><option value="">Choose a design</option></select></div><div><label>Quantity *</label><input class="item-qty" type="number" min="1" step="1" value="1" required></div><div><label>Regular price per piece (₹) *</label><input class="item-price" type="number" min="0" step="0.01" required></div><div><label>Discount per piece (₹)</label><input class="item-discount" type="number" min="0" step="0.01" value="0"></div><div class="item-final" style="grid-column:1/-1;font-weight:700;color:#65091e">Final price: ₹0.00 · Line total: ₹0.00</div></div>';
+ const select=row.querySelector(".item-product");cachedProducts.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=(p.design_code||"")+" · "+(p.name||"")+" · "+(p.stock_is_set?"Stock: "+(p.stock_quantity??0):"Stock not entered");select.append(o);});
+ select.addEventListener("change",()=>{const p=cachedProducts.find(x=>x.id===select.value);if(p){const regular=Number(p.price??0),selling=p.sale_price==null?regular:Number(p.sale_price);row.querySelector(".item-price").value=regular.toFixed(2);row.querySelector(".item-discount").value=Math.max(0,regular-selling).toFixed(2);}updateSaleBalancePreview();});
+ row.querySelectorAll("input").forEach(el=>el.addEventListener("input",updateSaleBalancePreview));
+ row.querySelector(".remove-sale-item").addEventListener("click",()=>{if(document.querySelectorAll(".sale-item-row").length===1){alert("At least one product is required.");return;}row.remove();renumberSaleItems();updateSaleBalancePreview();});
+ $("saleItems").append(row);renumberSaleItems();updateSaleBalancePreview();
+}
+function renumberSaleItems(){document.querySelectorAll(".sale-item-row").forEach((r,i)=>{r.querySelector(".sale-item-heading").textContent="Product "+(i+1);r.querySelector(".remove-sale-item").style.display=document.querySelectorAll(".sale-item-row").length===1?"none":"";});}
+function getSaleItems(){return Array.from(document.querySelectorAll(".sale-item-row")).map(row=>{const product=cachedProducts.find(p=>p.id===row.querySelector(".item-product").value);const qty=Number(row.querySelector(".item-qty").value),price=Number(row.querySelector(".item-price").value),discount=Number(row.querySelector(".item-discount").value||0);return {row,product,qty,price,discount,final:price-discount,total:qty*(price-discount)};});}
+function updateSaleBalancePreview(){
+ const items=getSaleItems(),total=items.reduce((sum,x)=>sum+(Number.isFinite(x.total)?x.total:0),0),paid=Math.max(0,Number($("salePaid").value)||0),received=Math.min(paid,total),balance=Math.max(0,total-received);
+ items.forEach(x=>{const el=x.row.querySelector(".item-final");el.textContent="Final price: ₹"+Math.max(0,x.final||0).toFixed(2)+" · Line total: ₹"+Math.max(0,x.total||0).toFixed(2);});
+ $("saleBalancePreview").innerHTML="<b>Invoice total: ₹"+total.toFixed(2)+"</b><span>"+items.length+" product line(s) · Amount received: ₹"+received.toFixed(2)+" · <strong>Balance due: ₹"+balance.toFixed(2)+"</strong></span>";
+}
+$("addSaleItem").addEventListener("click",addSaleItemRow);
+$("salePaid").addEventListener("input",updateSaleBalancePreview);
+if(!$("saleItems").querySelector(".sale-item-row"))addSaleItemRow();
+const SALES_HISTORY_PAGE_SIZE=25;
+let salesHistoryPage=0;
+async function fetchAllSalesRows(buildQuery){
+ const pageSize=500,allRows=[];
+ for(let offset=0;;offset+=pageSize){
+  const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
   if(error)throw error;
   const rows=data||[];allRows.push(...rows);
   if(rows.length<pageSize)break;
@@ -8,7 +772,7 @@ async function loadSalesDashboard(){
  let allOrders,payments,returns,orderItems;
  try{
   [allOrders,payments,returns,orderItems]=await Promise.all([
-   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,previous_balance,additional_item_description,additional_item_quantity,additional_item_amount,additional_item_mrp,created_at,billing_date").order("billing_date",{ascending:false}).order("order_number",{ascending:false})),
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,previous_balance,additional_item_description,additional_item_quantity,additional_item_mrp,additional_item_amount,created_at,billing_date").order("billing_date",{ascending:false}).order("order_number",{ascending:false})),
    fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
    fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,returned_quantity,refund_amount")),
    fetchAllSalesRows(()=>db.from("sales_order_items").select("order_id,quantity"))
@@ -210,3 +974,617 @@ async function loadStockOverview(){
   const headers=["Type","Designs","Opening","Added","Sold*","Returned","Damaged","Available","Diff."];
   const widths=["20%","9%","11%","10%","10%","11%","10%","11%","8%"];
   const thead=document.createElement("thead"),hr=document.createElement("tr");
+  headers.forEach((h,i)=>{const th=document.createElement("th");th.textContent=h;th.style.cssText="padding:8px 3px;border:1px solid var(--line);background:#f7ead5;overflow-wrap:anywhere;width:"+widths[i];hr.append(th);});thead.append(hr);table.append(thead);
+  const tbody=document.createElement("tbody");let categoryProducts=[];
+  for(const label of config.labels){
+   const products=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).includes(label));categoryProducts.push(...products);
+   const v=stats(products),tr=document.createElement("tr");
+   [label,v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);overflow-wrap:anywhere;"+(i===0?"text-align:left;font-weight:700":"text-align:center")+(i===8&&Number(value)!==0?"color:#b42318;font-weight:700":"");tr.append(td);});tbody.append(tr);
+  }
+  const unclassified=cachedProducts.filter(p=>String(p.category||"").trim()===config.category&&getGroups(p,config.category).length===0);
+  if(unclassified.length){
+   const tr=document.createElement("tr"),v=stats(unclassified);
+   const labelCell=document.createElement("td");labelCell.style.cssText="padding:8px 3px;border:1px solid var(--line);text-align:left;font-weight:700";
+   const labelText=document.createElement("div");labelText.textContent="Unclassified";
+   const view=document.createElement("button");view.type="button";view.className="btn light";view.textContent="View designs";view.style.cssText="padding:5px 8px;font-size:11px;margin-top:5px;white-space:nowrap";
+   labelCell.append(labelText,view);tr.append(labelCell);
+   [v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);text-align:center"+(i===7&&Number(value)!==0?";color:#b42318;font-weight:700":"");tr.append(td);});
+   const detailRow=document.createElement("tr");detailRow.className="unclassified-details hidden";
+   const detailCell=document.createElement("td");detailCell.colSpan=9;detailCell.style.cssText="padding:10px;border:1px solid var(--line);background:#fff8ed";
+   const detailTitle=document.createElement("strong");detailTitle.textContent="Unclassified "+config.category+" · "+unclassified.length+" designs";
+   const hint=document.createElement("p");hint.className="note";hint.textContent="Review the saved product details below. Recorded size is shown as stored; no stock or product information has been changed.";
+   const list=document.createElement("div");list.style.cssText="display:grid;gap:7px";
+   for(const p of [...unclassified].sort((a,b)=>String(a.design_code||"").localeCompare(String(b.design_code||"")))){
+    const item=document.createElement("div");item.style.cssText="padding:8px;border:1px solid var(--line);border-radius:8px;background:#fffdf8";
+    const code=document.createElement("strong");code.style.color="var(--wine)";code.textContent=p.design_code||"No design code";
+    const name=document.createElement("div");name.textContent=p.name||"Unnamed product";
+    const meta=document.createElement("small");meta.className="note";const rawSize=Array.isArray(p.size)?p.size.join(", "):(p.size||"Not specified");meta.textContent=[p.subcategory||"No collection", "Recorded size: "+rawSize, p.stock_is_set?"Opening stock recorded":"Opening stock not set", "Available: "+Number(p.stock_quantity||0)].join(" · ");
+    item.append(code,name,meta);list.append(item);
+   }
+   detailCell.append(detailTitle,hint,list);detailRow.append(detailCell);
+   view.addEventListener("click",()=>{const opening=detailRow.classList.contains("hidden");detailRow.classList.toggle("hidden",!opening);view.textContent=opening?"Hide designs":"View designs";});
+   tbody.append(tr,detailRow);categoryProducts.push(...unclassified);
+  }
+  const v=stats(cachedProducts.filter(p=>String(p.category||"").trim()===config.category)),tr=document.createElement("tr");
+  ["Total",v.designs,v.opening,v.added,v.sold,v.returned,v.damaged,v.available,v.difference].forEach((value,i)=>{const td=document.createElement("td");td.textContent=String(value);td.style.cssText="padding:10px 3px;border:1px solid var(--line);font-weight:700;background:#f7ead5;"+(i===0?"text-align:left":"text-align:center")+(i===8&&Number(value)!==0?";color:#b42318":"");tr.append(td);});tbody.append(tr);
+  table.append(tbody);section.append(table);return section;
+ };
+ box.innerHTML="";
+ const title=document.createElement("h3");title.textContent="Stock Inventory · "+cachedProducts.length+" Products";title.style.margin="0 0 10px";box.append(title);
+ for(const config of configs)box.append(makeTable(config));
+ const uniqueDesignCount=new Set(cachedProducts.map(p=>String(p.design_code||"").trim()).filter(Boolean)).size;
+ const grand=document.createElement("div");grand.textContent="TOTAL UNIQUE DESIGN CODES: "+uniqueDesignCount+" · "+cachedProducts.length+" product records";grand.style.cssText="padding:12px;margin-top:12px;border:1px solid var(--line);border-radius:9px;background:#f7ead5;font-weight:700;text-align:center";box.append(grand);
+}
+async function loadStockAdjustments(){
+ const select=$("adjustProduct"),previous=select.value;
+ select.innerHTML='<option value="">Choose a design</option>';
+ for(const p of cachedProducts.filter(x=>x.stock_is_set).sort((a,b)=>a.design_code.localeCompare(b.design_code))){
+  const opt=document.createElement("option");opt.value=p.id;opt.textContent=p.design_code+" · "+p.name+" · Stock: "+Number(p.stock_quantity||0);select.append(opt);
+ }
+ if(cachedProducts.some(p=>p.id===previous&&p.stock_is_set))select.value=previous;
+ updateAdjustmentPreview();
+ const box=$("adjustmentList"),from=$("adjustFrom").value,to=$("adjustTo").value;
+ box.innerHTML='<p class="note">Loading adjustment history…</p>';
+ let query=db.from("stock_adjustments").select("id,design_code,adjustment_type,quantity,stock_before,stock_after,notes,created_at").order("created_at",{ascending:false}).limit(500);
+ if(from)query=query.gte("created_at",from+"T00:00:00+05:30");if(to)query=query.lte("created_at",to+"T23:59:59+05:30");
+ const {data,error}=await query;
+ if(error){box.textContent="Could not load stock adjustments: "+error.message+" (Please run the stock adjustment setup SQL in Supabase.)";return;}
+ box.innerHTML="";
+ if(!data?.length){box.innerHTML='<p class="note">No stock adjustments recorded for this period.</p>';return;}
+ for(const x of data){
+  const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";
+  const info=document.createElement("div");info.className="product-info";
+  const names={additional_stock:"Additional stock received",damaged:"Damaged item",customer_return:"Customer return"};
+  const title=document.createElement("strong");title.textContent=x.design_code+" · "+(names[x.adjustment_type]||x.adjustment_type);
+  const detail=document.createElement("small");detail.textContent=new Date(x.created_at).toLocaleString("en-IN")+" · Qty "+x.quantity+" · Stock "+x.stock_before+" → "+x.stock_after+(x.notes?" · "+x.notes:"");
+  info.append(title,detail);row.append(info);box.append(row);
+ }
+}
+$("adjustProduct").addEventListener("change",updateAdjustmentPreview);
+$("adjustType").addEventListener("change",updateAdjustmentPreview);
+$("adjustQty").addEventListener("input",updateAdjustmentPreview);
+$("adjustFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
+$("adjustTo").value=new Date().toISOString().slice(0,10);
+$("loadAdjustments").addEventListener("click",loadStockAdjustments);
+$("stockAdjustmentForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveAdjustment"),p=cachedProducts.find(x=>x.id===$("adjustProduct").value),qty=Number($("adjustQty").value),type=$("adjustType").value;
+ if(!p){message("status","Choose a product first.",true);return;}
+ if(!p.stock_is_set){message("status","Enter opening stock for "+p.design_code+" first.",true);return;}
+ if(!Number.isInteger(qty)||qty<=0){message("status","Enter a whole-number quantity greater than zero.",true);return;}
+ if(type==="damaged"&&qty>Number(p.stock_quantity||0)){message("status","Damaged quantity cannot exceed available stock.",true);return;}
+ if(!confirm("Confirm "+type.replaceAll("_"," ")+" for "+p.design_code+" · Quantity "+qty+"?"))return;
+ btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const {data,error}=await db.rpc("adjust_product_stock",{p_product_id:p.id,p_adjustment_type:type,p_quantity:qty,p_notes:$("adjustNotes").value.trim()||null});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  message("status","✓ Stock adjustment saved for "+p.design_code+". New available stock: "+Number(result?.new_stock??0)+".");
+  $("adjustQty").value="1";
+  $("adjustNotes").value="";
+  await loadProducts();
+  await loadStockAdjustments();
+ }catch(err){message("status","Stock adjustment failed: "+(err.message||err),true);}
+ finally{btn.disabled=false;btn.textContent="Save stock adjustment";}
+});
+let returnInvoiceRows=[];
+let returnInvoiceItems=[];
+let returnSelectedItems=new Map();
+async function loadReturns(){
+ const orderSelect=$("returnOrder"),productSelect=$("replacementProduct");
+ const previous=orderSelect.value;
+ orderSelect.innerHTML='<option value="">Choose original invoice</option>';
+ const {data:orders,error:orderError}=await db.from("sales_orders").select("id,order_number,customer_name,billing_date,status").in("status",["confirmed","completed"]).order("billing_date",{ascending:false}).limit(1000);
+ if(orderError){orderSelect.innerHTML='<option value="">Could not load invoices</option>';message("status","Could not load return invoices: "+orderError.message,true);return;}
+ returnInvoiceRows=orders||[];
+ for(const o of returnInvoiceRows){const opt=document.createElement("option");opt.value=o.id;opt.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.customer_name||"Walk-in")+" · "+(o.billing_date||"");orderSelect.append(opt);}
+ if(returnInvoiceRows.some(o=>o.id===previous))orderSelect.value=previous;
+ productSelect.innerHTML='<option value="">Choose replacement design</option>';
+ for(const p of cachedProducts.filter(x=>x.stock_is_set).sort((a,b)=>a.design_code.localeCompare(b.design_code))){const opt=document.createElement("option");opt.value=p.id;opt.textContent=p.design_code+" · "+p.name+" · Stock: "+Number(p.stock_quantity||0);productSelect.append(opt);}
+ await loadReturnInvoiceItems();
+ await renderReturnHistory();
+}
+async function loadReturnInvoiceItems(){
+ const orderId=$("returnOrder").value,box=$("returnProductChoices");box.innerHTML='<p class="note">Loading invoice products…</p>';returnInvoiceItems=[];returnSelectedItems.clear();$("returnRefund").value="0.00";
+ if(!orderId){box.innerHTML='<p class="note">Choose an invoice first.</p>';return;}
+ const {data,error}=await db.from("sales_order_items").select("product_id,design_code,product_name,quantity,unit_price,discount_per_unit,line_total").eq("order_id",orderId);
+ if(error){box.innerHTML='<p class="note">Could not load invoice products.</p>';message("status","Could not load invoice products: "+error.message,true);return;}
+ returnInvoiceItems=data||[];
+ if(!returnInvoiceItems.length){box.innerHTML='<p class="note">No products found in this invoice.</p>';return;}
+ const {data:prior,error:priorError}=await db.from("sales_returns").select("returned_product_id,returned_quantity").eq("sales_order_id",orderId);
+ if(priorError){message("status","Could not check previous returns: "+priorError.message,true);return;}
+ for(const x of returnInvoiceItems){
+  const returned=(prior||[]).filter(z=>z.returned_product_id===x.product_id).reduce((n,z)=>n+Number(z.returned_quantity||0),0);
+  const remaining=Math.max(0,Number(x.quantity||0)-returned);
+  const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:26px minmax(0,1fr) 76px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)";
+  const check=document.createElement("input");check.type="checkbox";check.style.cssText="width:20px;height:20px";check.disabled=remaining===0;
+  const label=document.createElement("label");label.style.cssText="margin:0;font-weight:600";label.textContent=x.design_code+" · "+x.product_name+" | Sold "+x.quantity+" · Previously returned "+returned+" · Remaining "+remaining;
+  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(remaining);qty.step="1";qty.value="1";qty.disabled=true;qty.setAttribute("aria-label","Return quantity for "+x.design_code);
+  const price=document.createElement("small");price.className="note";price.style.gridColumn="2 / 4";price.textContent="Invoice unit price: ₹"+Number(x.unit_price||0).toFixed(2);
+  check.addEventListener("change",()=>{qty.disabled=!check.checked;if(check.checked)returnSelectedItems.set(x.product_id,{item:x,qtyInput:qty,remaining});else returnSelectedItems.delete(x.product_id);updateReturnCalculation();});
+  qty.addEventListener("input",updateReturnCalculation);
+  row.append(check,label,qty,price);box.append(row);
+ }
+ updateReturnCalculation();
+}
+function updateReturnCalculation(){
+ let total=0,selected=0;
+ for(const entry of returnSelectedItems.values()){
+  const qty=Number(entry.qtyInput.value),remaining=Number(entry.remaining||0);
+  entry.qtyInput.setCustomValidity(Number.isInteger(qty)&&qty>=1&&qty<=remaining?"":"Enter a quantity between 1 and "+remaining+".");
+  total+=Number(entry.item.unit_price||0)*Math.max(0,Number.isFinite(qty)?qty:0);selected++;
+ }
+ $("returnRefund").value=total.toFixed(2);
+ $("returnRefundField").querySelector(".note").textContent=selected?selected+" product(s) selected · Invoice unit price × return quantity.":"Select products above to calculate the refund.";
+}
+
+async function renderReturnHistory(){
+ const box=$("returnHistory"),from=$("returnFrom").value,to=$("returnTo").value;box.innerHTML='<p class="note">Loading return history…</p>';
+ let q=db.from("sales_returns").select("id,return_number,sales_order_id,returned_design_code,returned_quantity,return_type,reason,refund_amount,replacement_design_code,replacement_quantity,notes,created_at").order("created_at",{ascending:false}).limit(500);
+ if(from)q=q.gte("created_at",from+"T00:00:00+05:30");if(to)q=q.lte("created_at",to+"T23:59:59+05:30");
+ const {data,error}=await q;if(error){box.textContent="Could not load return history: "+error.message+" (Run returns-exchanges-setup.sql in Supabase first.)";return;}
+ box.innerHTML="";if(!data?.length){box.innerHTML='<p class="note">No returns or exchanges recorded for this period.</p>';return;}
+ for(const x of data){const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent="RET-"+String(x.return_number).padStart(5,"0")+" · "+x.return_type.toUpperCase()+" · "+x.returned_design_code;const detail=document.createElement("small");detail.textContent=new Date(x.created_at).toLocaleString("en-IN")+" · Qty "+x.returned_quantity+" · Reason: "+x.reason+(x.replacement_design_code?" · Replacement: "+x.replacement_design_code+" × "+x.replacement_quantity:"")+(Number(x.refund_amount)>0?" · Refund: ₹"+Number(x.refund_amount).toFixed(2):"")+(x.notes?" · "+x.notes:"");info.append(title,detail);row.append(info);box.append(row);}
+}
+$("returnOrder").addEventListener("change",loadReturnInvoiceItems);
+$("returnType").addEventListener("change",()=>{const exchange=$("returnType").value==="exchange";$("replacementProductField").classList.toggle("hidden",!exchange);$("replacementQtyField").classList.toggle("hidden",!exchange);$("returnRefundField").classList.toggle("hidden",exchange);});
+$("loadReturns").addEventListener("click",renderReturnHistory);
+$("returnFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
+$("returnTo").value=localBillingDate();
+$("returnForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveReturn"),orderId=$("returnOrder").value,type=$("returnType").value,reason=$("returnReason").value;
+ if(!orderId||!returnSelectedItems.size){message("status","Choose an invoice and tick at least one product.",true);return;}
+ if(!reason){message("status","Choose a return reason.",true);return;}
+ const selected=[...returnSelectedItems.values()].map(v=>({item:v.item,qty:Number(v.qtyInput.value)}));
+ for(const v of selected){const entry=returnSelectedItems.get(v.item.product_id);if(!Number.isInteger(v.qty)||v.qty<1||v.qty>Number(entry?.remaining||0)){message("status","Return quantity exceeds the remaining unreturned quantity for "+v.item.design_code+".",true);return;}}
+ const replacementId=type==="exchange"?$("replacementProduct").value:null,replacementQty=type==="exchange"?Number($("replacementQty").value||0):0;
+ if(type==="exchange"&&(selected.length!==1||!replacementId||!Number.isInteger(replacementQty)||replacementQty<1)){message("status","For an exchange, select one returned product and a valid replacement product and quantity.",true);return;}
+ const totalRefund=selected.reduce((sum,v)=>sum+Number(v.item.unit_price||0)*v.qty,0),invoice=returnInvoiceRows.find(o=>o.id===orderId);
+ if(!confirm("Confirm "+type+" for "+(invoice?"INV-"+String(invoice.order_number).padStart(5,"0"):"selected invoice")+"?\n"+selected.map(v=>v.item.design_code+" × "+v.qty).join("\n")+(type==="exchange"?"\nReplacement quantity: "+replacementQty:"\nTotal calculated refund: ₹"+totalRefund.toFixed(2))+"\nStock will be updated."))return;
+ btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const items=selected.map(v=>({product_id:v.item.product_id,quantity:v.qty,refund_amount:type==="return"?Number(v.item.unit_price||0)*v.qty:0}));
+  const {error}=await db.rpc("record_sales_returns_atomic",{p_order_id:orderId,p_return_type:type,p_reason:reason,p_items:items,p_replacement_product_id:type==="exchange"?replacementId:null,p_replacement_quantity:type==="exchange"?replacementQty:0,p_notes:$("returnNotes").value.trim()||null});
+  if(error)throw error;
+  message("status","✓ "+selected.length+" return/exchange item(s) saved. Total refund: ₹"+totalRefund.toFixed(2)+". Stock updated.");
+  $("returnForm").reset();returnSelectedItems.clear();$("returnType").dispatchEvent(new Event("change"));await loadProducts();await loadReturns();
+ }catch(err){message("status","Could not save all return / exchange items: "+(err.message||err)+". Check history before retrying.",true);await loadReturns();}
+ finally{btn.disabled=false;btn.textContent="Save return / exchange";}
+});
+
+async function loadExpenses(){
+ const box=$("expenseList"),from=$("expenseFrom").value,to=$("expenseTo").value;
+ box.innerHTML='<p class="note">Loading expenses…</p>';
+ let buildQuery=()=>{let query=db.from("business_expenses").select("id,expense_date,category,description,amount,payment_method,reference").order("expense_date",{ascending:false}).order("id",{ascending:false});if(from)query=query.gte("expense_date",from);if(to)query=query.lte("expense_date",to);return query;};
+ let data;try{data=await fetchAllSalesRows(buildQuery);}catch(error){box.textContent="Could not load complete expenses: "+error.message;return;}
+ box.innerHTML="";if(!data.length){box.innerHTML='<p class="note">No expenses recorded for this period.</p>';return;}
+ const total=data.reduce((s,x)=>s+Number(x.amount||0),0);const sum=document.createElement("div");sum.className="stat";const b=document.createElement("b");b.textContent=reportMoney(total);const label=document.createElement("span");label.textContent="Total expenses in this list";sum.append(b,label);box.append(sum);
+ for(const x of data){const row=document.createElement("div");row.className="product";row.style.flexWrap="wrap";const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=x.category+" · "+reportMoney(x.amount);const detail=document.createElement("small");detail.textContent=reportDateLocal(x.expense_date)+" · "+x.description+" · "+x.payment_method+(x.reference?" · "+x.reference:"");info.append(title,detail);const del=document.createElement("button");del.type="button";del.className="btn light";del.textContent="Delete";del.addEventListener("click",async()=>{if(!confirm("Delete this expense record?"))return;const {error}=await db.from("business_expenses").delete().eq("id",x.id);if(error){message("status","Expense could not be deleted: "+error.message,true);return;}await loadExpenses();});row.append(info,del);box.append(row);}
+}
+$("expenseDate").value=new Date().toISOString().slice(0,10);
+$("expenseFrom").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
+$("expenseTo").value=new Date().toISOString().slice(0,10);
+$("expenseForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveExpense");btn.disabled=true;btn.textContent="Saving…";
+ const payload={expense_date:$("expenseDate").value,category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount:Number($("expenseAmount").value),payment_method:$("expenseMethod").value,reference:$("expenseReference").value.trim()||null};
+ const {error}=await db.from("business_expenses").insert(payload);btn.disabled=false;btn.textContent="Save expense";
+ if(error){message("status","Expense not saved: "+error.message,true);return;}
+ $("expenseForm").reset();$("expenseDate").value=new Date().toISOString().slice(0,10);message("status","✓ Expense recorded successfully.");await loadExpenses();
+});
+$("loadExpenses").addEventListener("click",loadExpenses);
+function reportDateLocal(d){const x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
+function reportMoney(v){return "₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+let currentSalesReport=null;
+function downloadSalesReportExcel(){
+ if(!currentSalesReport){message("status","Generate a sales report first.",true);return;}
+ const r=currentSalesReport,rows=[["Anaghaa Sri Fashions - Sales Report"],["From",r.from,"To",r.to],[],["Summary","Value"],["Confirmed invoices",r.summary.invoices],["Gross sales",r.summary.gross],["Refunds recorded",r.summary.refunds],["Net sales",r.summary.net],["Payments received",r.summary.received],["Outstanding balance",r.summary.due],["Expenses",r.summary.expenses],["Net after expenses",r.summary.netAfterExpenses],[],["Billing date","Invoices","Gross sales","Refunds","Net sales","Received","Balance due"],...r.daily.map(x=>[x.date,x.count,x.gross,x.refund,x.net,x.received,x.due])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Anaghaa-Sri-Fashions-Sales-Report-"+r.from+"-to-"+r.to+".csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function downloadSalesReportPdf(){
+ if(!currentSalesReport){message("status","Generate a sales report first.",true);return;}
+ const w=window.open("","_blank");if(!w){message("status","Please allow pop-ups to print or save the PDF.",true);return;}
+ const r=currentSalesReport;
+ const report=$("salesReportOutput").cloneNode(true);
+ report.querySelectorAll("button,.actions").forEach(el=>el.remove());
+ const safeFrom=reportDateLocal(r.from),safeTo=reportDateLocal(r.to);
+ const generated=reportDateLocal(new Date());
+ const emptyState=r.summary.invoices===0
+  ? '<section class="empty-state"><strong>No transactions for this period</strong><p>No confirmed or completed invoices were recorded between '+safeFrom+' and '+safeTo+'. The figures above are shown as zero because no qualifying transactions were found.</p></section>'
+  : '';
+ const footer='<footer class="report-footer"><span>Anaghaa Sri Fashions · Sales Report</span><span>Generated on '+generated+'</span></footer>';
+ w.document.open();
+ w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anaghaa Sri Fashions - Sales Report</title><style>
+ *{box-sizing:border-box}
+ @page{size:A4 portrait;margin:14mm}
+ html,body{margin:0;padding:0;background:#fff;color:#302323;font:10pt/1.5 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{width:100%}
+ .report-page{width:100%;max-width:182mm;margin:0 auto;padding:0;min-height:260mm;position:relative}
+ .report-header{border-bottom:3px solid #65091e;padding:0 0 7mm;margin-bottom:8mm}
+ .brand-line{display:flex;align-items:center;gap:4mm;margin-bottom:4mm}
+ .brand-mark{width:15mm;height:15mm;flex:0 0 15mm;border-radius:50%;display:grid;place-items:center;background:#65091e;color:#f5d58c;border:2px double #c9942e;font:bold 15pt Georgia,serif}
+ h1{font:bold 23pt Georgia,serif;color:#65091e;margin:0 0 1mm}
+ .tagline{font:italic 9pt Georgia,serif;color:#8a6b36;margin:0}
+ h2{font:bold 16pt Georgia,serif;color:#65091e;margin:4mm 0 1mm}
+ h3{font:bold 12pt Georgia,serif;color:#65091e;margin:8mm 0 3mm}
+ .period{font-size:10pt;color:#5d514b;margin:2mm 0 0}
+ .summary-grid,.grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm}
+ .stat{display:block!important;min-width:0;padding:5mm;margin:0;border:1px solid #dfd2c2;border-left:3px solid #c9942e;border-radius:2mm;background:#fffaf2;break-inside:avoid;min-height:22mm}
+ .stat b{display:block;font:bold 16pt Georgia,serif;color:#65091e;overflow-wrap:anywhere;line-height:1.25}
+ .stat span{display:block;font-size:9pt;color:#62544d;margin-top:2mm}
+ table{border-collapse:collapse;width:100%;font-size:8.5pt;table-layout:auto;margin-top:3mm}
+ th,td{border:1px solid #d8cbbb;padding:2.5mm;text-align:left;vertical-align:top}
+ th{background:#fff1dc;color:#65091e;font-weight:700}
+ tr{break-inside:avoid}
+ .note{font-size:8pt;color:#62544d}
+ .report-page>div{max-width:100%}
+ .empty-state{margin-top:8mm;padding:8mm 7mm;border:1px solid #e5d3b7;border-radius:3mm;background:#fff8ed;text-align:center;break-inside:avoid}
+ .empty-state strong{display:block;color:#65091e;font:bold 14pt Georgia,serif;margin-bottom:2mm}
+ .empty-state p{margin:0;color:#62544d;font-size:9pt}
+ .report-footer{display:flex;justify-content:space-between;gap:8mm;border-top:1px solid #dfd2c2;padding-top:3mm;margin-top:14mm;color:#78685f;font-size:8pt}
+ @media screen{body{padding:12mm;background:#f3f0eb}.report-page{background:#fff;padding:12mm;box-shadow:0 2px 14px #0002;min-height:260mm}}
+ @media print{.report-page{max-width:none;padding:0;min-height:0}.report-footer{position:fixed;bottom:0;left:0;right:0;background:#fff}}
+ </style></head><body><main class="report-page"><header class="report-header"><div class="brand-line"><div class="brand-mark">ASF</div><div><h1>Anaghaa Sri Fashions</h1><p class="tagline">Bring Out the Beauty on You</p></div></div><h2>Sales Report</h2><p class="period"><b>Report period:</b> ${safeFrom} to ${safeTo}</p></header><section id="report-content">${report.innerHTML}${emptyState}</section>${footer}</main></body></html>`);
+ w.document.close();w.focus();
+ setTimeout(()=>{try{w.print();}catch(error){/* Leave the report open for manual printing. */}},350);
+}
+async function loadSalesReport(){
+ const from=$("reportFrom").value,to=$("reportTo").value,box=$("salesReportOutput");
+ if(!from||!to){box.innerHTML='<p class="note">Please select both From and To dates.</p>';return;}
+ if(from>to){box.innerHTML='<p class="note">From date cannot be after To date.</p>';return;}
+ box.innerHTML='<p class="note">Generating report…</p>';
+ let orders,expenses,payments,returnRows,profitItems;
+ try{
+  [orders,expenses,payments,returnRows,profitItems]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,billing_date,created_at,source,status,total_amount,amount_paid").gte("billing_date",from).lte("billing_date",to).order("billing_date",{ascending:true}).order("order_number",{ascending:true})),
+   fetchAllSalesRows(()=>db.from("business_expenses").select("expense_date,amount").gte("expense_date",from).lte("expense_date",to).order("expense_date",{ascending:true})),
+   fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,returned_product_id,returned_quantity,return_type,refund_amount,replacement_quantity,returned_unit_purchase_cost,replacement_unit_purchase_cost")),
+   fetchAllSalesRows(()=>db.from("sales_order_items").select("order_id,product_id,quantity,line_total,unit_purchase_cost"))
+  ]);
+ }catch(error){box.textContent="Could not generate complete report: "+error.message;return;}
+ const rows=orders.filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnRows)refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
+ const expenseTotal=expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+ const gross=rows.reduce((s,o)=>s+Number(o.total_amount||0),0);
+ const refundTotal=rows.reduce((s,o)=>s+(refunds.get(o.id)||0),0);
+ const net=gross-refundTotal;
+ const received=rows.reduce((s,o)=>s+paidFor(o),0);
+ const due=rows.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-(refunds.get(o.id)||0)-paidFor(o)),0);
+ const validOrderIds=new Set(rows.map(o=>o.id)),soldLines=profitItems.filter(i=>validOrderIds.has(i.order_id));
+ const knownCostLines=soldLines.filter(i=>i.unit_purchase_cost!==null&&i.unit_purchase_cost!==undefined);
+ const soldCostByKey=new Map(knownCostLines.map(i=>[i.order_id+"|"+i.product_id,i]));
+ let costOfGoods=knownCostLines.reduce((sum,i)=>sum+Number(i.quantity||0)*Number(i.unit_purchase_cost||0),0);
+ let profitRevenue=knownCostLines.reduce((sum,i)=>sum+Number(i.line_total||0),0);
+ let missingCostLines=soldLines.length-knownCostLines.length,returnedCostAdjustments=0,replacementCostAdjustments=0,knownRefunds=0;
+ for(const r of returnRows.filter(x=>validOrderIds.has(x.sales_order_id))){
+  const originalLine=soldCostByKey.get(r.sales_order_id+"|"+r.returned_product_id);
+  if(r.returned_unit_purchase_cost!==null&&r.returned_unit_purchase_cost!==undefined&&originalLine){
+   returnedCostAdjustments+=Number(r.returned_quantity||0)*Number(r.returned_unit_purchase_cost||0);
+   knownRefunds+=Number(r.refund_amount||0);
+  }else if(Number(r.returned_quantity||0)>0){missingCostLines++;}
+  if(r.return_type==="exchange"&&Number(r.replacement_quantity||0)>0){
+   if(r.replacement_unit_purchase_cost!==null&&r.replacement_unit_purchase_cost!==undefined){
+    replacementCostAdjustments+=Number(r.replacement_quantity||0)*Number(r.replacement_unit_purchase_cost||0);
+   }else{missingCostLines++;}
+  }
+ }
+ costOfGoods=costOfGoods-returnedCostAdjustments+replacementCostAdjustments;
+ profitRevenue-=knownRefunds;
+ const grossProfit=profitRevenue-costOfGoods;
+ const daily=new Map();
+ for(const o of rows){
+  const d=o.billing_date||String(o.created_at||"").slice(0,10);
+  if(!daily.has(d))daily.set(d,{date:d,count:0,gross:0,refund:0,net:0,received:0,due:0});
+  const x=daily.get(d),sale=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
+  x.count++;x.gross+=sale;x.refund+=refund;x.net+=sale-refund;x.received+=paid;x.due+=Math.max(0,sale-refund-paid);
+ }
+ currentSalesReport={from,to,summary:{invoices:rows.length,gross,refunds:refundTotal,net,received,due,expenses:expenseTotal,netAfterExpenses:net-expenseTotal,costOfGoods,grossProfit,missingCostLines,returnedCostAdjustments,replacementCostAdjustments},daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date))};
+ box.innerHTML="";
+ const exportActions=document.createElement("div");exportActions.className="actions";
+ const excelBtn=document.createElement("button");excelBtn.type="button";excelBtn.className="btn light";excelBtn.textContent="Download Excel (CSV)";excelBtn.addEventListener("click",downloadSalesReportExcel);
+ const pdfBtn=document.createElement("button");pdfBtn.type="button";pdfBtn.className="btn light";pdfBtn.textContent="Download PDF";pdfBtn.addEventListener("click",downloadSalesReportPdf);
+ exportActions.append(excelBtn,pdfBtn);box.append(exportActions);
+ const cards=document.createElement("div");cards.className="grid";
+ for(const [label,value] of [["Confirmed invoices",String(rows.length)],["Gross sales",reportMoney(gross)],["Refunds recorded",reportMoney(refundTotal)],["Net sales",reportMoney(net)],["Payments received",reportMoney(received)],["Outstanding balance",reportMoney(due)],["Net product cost (known)",reportMoney(costOfGoods)],["Gross profit (known)",reportMoney(grossProfit)],["Expenses",reportMoney(expenseTotal)],["Net after expenses*",reportMoney(net-expenseTotal-costOfGoods)]]){
+  const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent=value;const s=document.createElement("span");s.textContent=label;card.append(b,s);cards.append(card);
+ }
+ box.append(cards);
+ const heading=document.createElement("h3");heading.style.color="var(--wine)";heading.textContent="Date-wise sales";box.append(heading);
+ if(!daily.size){const p=document.createElement("p");p.className="note";p.textContent="No confirmed or completed invoices found for this date range.";box.append(p);return;}
+ const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto";
+ const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:760px";
+ const thead=document.createElement("thead"),tr=document.createElement("tr");
+ for(const t of ["Billing date","Invoices","Gross sales","Refunds","Net sales","Received","Balance due"]){const th=document.createElement("th");th.textContent=t;th.style.cssText="text-align:left;padding:10px;border-bottom:1px solid var(--line);color:var(--wine)";tr.append(th);}
+ thead.append(tr);table.append(thead);
+ const tbody=document.createElement("tbody");
+ for(const x of [...daily.values()].sort((a,b)=>b.date.localeCompare(a.date))){
+  const row=document.createElement("tr");
+  for(const v of [reportDateLocal(x.date),String(x.count),reportMoney(x.gross),reportMoney(x.refund),reportMoney(x.net),reportMoney(x.received),reportMoney(x.due)]){
+   const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:10px;border-bottom:1px solid var(--line)";row.append(td);
+  }
+  tbody.append(row);
+ }
+ table.append(tbody);wrap.append(table);box.append(wrap);
+ const foot=document.createElement("p");foot.className="note";foot.textContent="Only confirmed and completed invoices are included. Product cost and gross profit use purchase-cost snapshots saved on sold, returned and replacement lines. Return costs are removed from cost of goods and replacement costs are added; refunds reduce recognised revenue only where the original returned item cost is known. "+missingCostLines+" sold or returned/replacement line(s) have incomplete cost data. Net after expenses subtracts known net product cost and recorded business expenses; it is not a tax or statutory profit figure.";box.append(foot);
+}
+$("runSalesReport").addEventListener("click",loadSalesReport);
+$("todaySalesReport").addEventListener("click",()=>{const d=new Date();const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("reportFrom").value=v;$("reportTo").value=v;loadSalesReport();});
+$("monthSalesReport").addEventListener("click",()=>{const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0");$("reportFrom").value=y+"-"+m+"-01";$("reportTo").value=y+"-"+m+"-"+String(d.getDate()).padStart(2,"0");loadSalesReport();});
+let customerLedgerRows=[];
+async function loadCustomerLedger(){
+ const box=$("customerLedger");box.innerHTML="<p class='note'>Loading customer accounts…</p>";
+ let allOrders,payments,returnRows;
+ try{
+  [allOrders,payments,returnRows]=await Promise.all([
+   fetchAllSalesRows(()=>db.from("sales_orders").select("id,order_number,source,customer_name,customer_phone,status,total_amount,amount_paid,billing_date,created_at").order("billing_date",{ascending:false}).order("order_number",{ascending:false})),
+   fetchAllSalesRows(()=>db.from("sales_payments").select("order_id,amount")),
+   fetchAllSalesRows(()=>db.from("sales_returns").select("sales_order_id,refund_amount"))
+  ]);
+ }catch(error){box.textContent="Could not load complete customer ledger: "+error.message;return;}
+ const orders=allOrders.filter(o=>["confirmed","completed"].includes(o.status));
+ const paymentTotals=new Map();for(const p of payments)paymentTotals.set(p.order_id,(paymentTotals.get(p.order_id)||0)+Number(p.amount||0));
+ const refunds=new Map();for(const r of returnRows)refunds.set(r.sales_order_id,(refunds.get(r.sales_order_id)||0)+Number(r.refund_amount||0));
+ const paidFor=o=>paymentTotals.has(o.id)?paymentTotals.get(o.id):Number(o.amount_paid||0);
+ const groups=new Map();
+ for(const o of orders){
+  const phone=String(o.customer_phone||"").replace(/\\D/g,"");
+  const name=String(o.customer_name||"Walk-in customer").trim();
+  const key=phone?"phone:"+phone:"name:"+name.toLowerCase();
+  if(!groups.has(key))groups.set(key,{name,phone,total:0,refund:0,net:0,paid:0,balance:0,count:0,orders:[]});
+  const g=groups.get(key);if(!g.name||g.name==="Walk-in customer")g.name=name;if(!g.phone&&phone)g.phone=phone;
+  const gross=Number(o.total_amount||0),refund=refunds.get(o.id)||0,paid=paidFor(o);
+  g.total+=gross;g.refund+=refund;g.net+=gross-refund;g.paid+=paid;g.balance+=Math.max(0,gross-refund-paid);g.count++;g.orders.push({...o,_paid:paid,_refund:refund,_net:gross-refund});
+ }
+ customerLedgerRows=[...groups.values()].sort((a,b)=>b.balance-a.balance||a.name.localeCompare(b.name));
+ renderCustomerLedger();
+}
+function renderCustomerLedger(){
+ const box=$("customerLedger");if(!box)return;const q=String($("ledgerSearch")?.value||"").trim().toLowerCase();
+ const rows=customerLedgerRows.filter(g=>(g.name+" "+g.phone).toLowerCase().includes(q));
+ box.innerHTML="";
+ if(!rows.length){box.innerHTML='<p class="note">No matching customer accounts found.</p>';return;}
+ const summary=document.createElement("div");summary.className="grid";
+ const totals=rows.reduce((a,g)=>({total:a.total+g.total,refund:a.refund+g.refund,net:a.net+g.net,paid:a.paid+g.paid,balance:a.balance+g.balance}),{total:0,refund:0,net:0,paid:0,balance:0});
+ for(const [label,value] of [["Gross billed",totals.total],["Refunds",totals.refund],["Net billed",totals.net],["Received",totals.paid],["Balance due",totals.balance]]){
+  const card=document.createElement("div");card.className="stat";const b=document.createElement("b");b.textContent="₹"+value.toFixed(2);const s=document.createElement("span");s.textContent=label;card.append(b,s);summary.append(card);
+ }
+ box.append(summary);
+ for(const g of rows){
+  const card=document.createElement("div");card.className="product";card.style.flexWrap="wrap";card.style.alignItems="flex-start";
+  const info=document.createElement("div");info.className="product-info";const title=document.createElement("strong");title.textContent=g.name;
+  const detail=document.createElement("small");detail.textContent=(g.phone?"Mobile: "+g.phone+" · ":"")+g.count+" invoice(s) · Gross ₹"+g.total.toFixed(2)+" · Refunds ₹"+g.refund.toFixed(2)+" · Net billed ₹"+g.net.toFixed(2)+" · Received ₹"+g.paid.toFixed(2)+" · Balance ₹"+g.balance.toFixed(2);
+  info.append(title,detail);card.append(info);
+  const details=document.createElement("details");details.style.cssText="flex-basis:100%;width:100%;margin-top:8px";
+  const summaryEl=document.createElement("summary");summaryEl.textContent="View invoices";summaryEl.style.cssText="cursor:pointer;color:var(--wine);font-weight:700";details.append(summaryEl);
+  for(const o of g.orders){
+   const row=document.createElement("div");row.style.cssText="padding:9px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+   const textEl=document.createElement("span");textEl.style.flex="1";
+   textEl.textContent="INV-"+String(o.order_number).padStart(5,"0")+" · "+(o.billing_date||String(o.created_at||"").slice(0,10))+" · Gross ₹"+Number(o.total_amount||0).toFixed(2)+" · Refund ₹"+Number(o._refund||0).toFixed(2)+" · Net ₹"+Number(o._net||0).toFixed(2)+" · Received ₹"+Number(o._paid||0).toFixed(2)+" · Due ₹"+Math.max(0,Number(o._net||0)-Number(o._paid||0)).toFixed(2);
+   const bill=document.createElement("button");bill.type="button";bill.className="btn light";bill.textContent="Print bill";bill.addEventListener("click",()=>printSalesInvoice(o));row.append(textEl,bill);details.append(row);
+  }
+  card.append(details);box.append(card);
+ }
+}
+$("ledgerSearch").addEventListener("input",renderCustomerLedger);
+async function addSalesPayment(order){
+ const amountText=prompt("Additional amount received (₹):");if(amountText===null)return;const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
+ const method=prompt("Payment method: cash, upi, bank_transfer, other","upi");if(method===null)return;const normalized=method.trim().toLowerCase();if(!["cash","upi","bank_transfer","other"].includes(normalized)){alert("Use cash, upi, bank_transfer or other.");return;}
+ const reference=prompt("Payment reference (optional):","");if(reference===null)return;
+ const [{data:existingPayments,error:historyError},{data:existingReturns,error:returnHistoryError}]=await Promise.all([
+  db.from("sales_payments").select("amount").eq("order_id",order.id),
+  db.from("sales_returns").select("refund_amount").eq("sales_order_id",order.id)
+ ]);
+ if(historyError||returnHistoryError){message("status","Could not verify payment / refund history: "+(historyError||returnHistoryError).message,true);return;}
+ const recorded=(existingPayments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const currentPaid=(existingPayments||[]).length?recorded:Number(order.amount_paid||0);
+ const refunded=(existingReturns||[]).reduce((sum,r)=>sum+Number(r.refund_amount||0),0);
+ const balanceBefore=Math.max(0,Number(order.total_amount||0)-refunded-currentPaid);
+ if(amount>balanceBefore){alert("Payment exceeds the remaining balance of ₹"+balanceBefore.toFixed(2)+".");return;}
+ const {error}=await db.from("sales_payments").insert({order_id:order.id,amount,method:normalized,reference:reference.trim()||null});
+ if(error){message("status","Payment not saved: "+error.message,true);return;}const balance=Math.max(0,balanceBefore-amount);message("status","✓ Payment recorded for INV-"+String(order.order_number).padStart(5,"0")+". Received ₹"+amount.toFixed(2)+". Remaining balance ₹"+balance.toFixed(2)+".");await loadSalesDashboard();
+}
+$("salesForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(saleSubmitting)return;saleSubmitting=true;const btn=$("saveSale");btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const items=getSaleItems();if(!items.length)throw new Error("Add at least one product.");
+  const billingDate=$("saleBillingDate").value;if(!billingDate)throw new Error("Choose the billing date.");
+  const billingTimestamp=new Date(billingDate+"T00:00:00+05:30").toISOString();
+  const paid=Number($("salePaid").value||0);
+  let total=0;
+  for(let i=0;i<items.length;i++){const x=items[i];if(!x.product)throw new Error("Choose a product for line "+(i+1)+".");if(!Number.isInteger(x.qty)||x.qty<1||!Number.isFinite(x.price)||x.price<0||!Number.isFinite(x.discount)||x.discount<0||x.discount>x.price)throw new Error("Check quantity, price and discount on product "+(i+1)+".");if(!x.product.stock_is_set)throw new Error("Please enter opening stock for "+x.product.design_code+" before recording a sale.");if(Number(x.product.stock_quantity||0)<x.qty)throw new Error("Insufficient stock for "+x.product.design_code+". Available quantity: "+Number(x.product.stock_quantity||0));total+=x.total;}
+  if(!Number.isFinite(paid)||paid<0||paid>total)throw new Error("Amount received cannot exceed the invoice total.");
+  const {data:order,error:orderError}=await db.from("sales_orders").insert({source:$("saleSource").value,billing_date:billingDate,customer_name:$("saleCustomer").value.trim()||null,customer_phone:$("salePhone").value.trim()||null,status:"pending",created_at:billingTimestamp,notes:$("saleNotes").value.trim()||null}).select("id,order_number").single();
+  if(orderError)throw orderError;
+  const itemRows=items.map(x=>({order_id:order.id,product_id:x.product.id,design_code:x.product.design_code,product_name:x.product.name,quantity:x.qty,unit_price:x.final,discount_per_unit:x.discount,unit_purchase_cost:x.product.purchase_cost==null?null:Number(x.product.purchase_cost)}));const {error:itemError}=await db.from("sales_order_items").insert(itemRows);
+  if(itemError){await db.from("sales_orders").delete().eq("id",order.id);throw itemError;}
+  if(paid>0){const {error:paymentError}=await db.from("sales_payments").insert({order_id:order.id,amount:paid,method:$("saleMethod").value,reference:$("saleNotes").value.trim()||null});if(paymentError){await db.from("sales_orders").delete().eq("id",order.id);throw paymentError;}}
+  const {error:confirmError}=await db.from("sales_orders").update({status:"confirmed"}).eq("id",order.id);
+  if(confirmError){await db.from("sales_orders").delete().eq("id",order.id);throw confirmError;}
+  const invoice="INV-"+String(order.order_number).padStart(5,"0");const stockNotes=items.map(x=>{const remaining=Number(x.product.stock_quantity||0)-x.qty;return x.product.design_code+": "+remaining+" left"+(remaining===0?" (SOLD OUT)":remaining<=2?" (LOW STOCK)":"");}).join("; ");let notice="✓ Order "+invoice+" recorded successfully. Stock updated: "+stockNotes+". Invoice total ₹"+total.toFixed(2)+", received ₹"+paid.toFixed(2)+", balance ₹"+(total-paid).toFixed(2)+".";message("status",notice);
+  $("salesForm").reset();document.querySelectorAll(".sale-item-row").forEach((row,i)=>{if(i>0)row.remove();});renumberSaleItems();$("saleBillingDate").value=localBillingDate();$("salePaid").value="0";updateSaleBalancePreview();await loadProducts();await loadSalesDashboard();await loadSalesProducts();
+ }catch(err){message("status",err.message||"Could not save sale.",true);}
+ finally{saleSubmitting=false;btn.disabled=false;btn.textContent="Save & confirm sale";}
+});
+
+
+$("saleBillingDate").value=new Date().toLocaleDateString("en-CA");
+function localBillingDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+
+function renderInventory(data){
+ const total=data.length;
+ const uniqueCodes=new Set(data.map(p=>String(p.design_code||"").trim()).filter(Boolean)).size;
+ const visible=data.filter(p=>p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0)).length;
+ const hidden=total-visible;
+ $("inventorySummary").innerHTML="";
+ for(const [label,value] of [["Total product records",total],["Unique design codes",uniqueCodes],["Customer-visible designs",visible],["Hidden / sold-out records",hidden]]){
+  const card=document.createElement("div");card.className="stat";const n=document.createElement("b");n.textContent=value;const t=document.createElement("span");t.textContent=label;card.append(n,t);$("inventorySummary").append(card);
+ }
+ const counts={};for(const p of data.filter(p=>p.is_active!==false&&p.sold_out_hidden!==true&&(p.stock_is_set!==true||Number(p.stock_quantity||0)>0))){const key=p.category||"Uncategorised";counts[key]=(counts[key]||0)+1;}
+ $("categorySummary").textContent=Object.entries(counts).map(([k,v])=>k+": "+v).join("  ·  ")||"No category data yet.";
+}
+async function renderPurchaseCostManager(data){
+ const summary=$("purchaseCostSummary"),box=$("purchaseCostRows"),search=$("purchaseCostSearch"),show=$("showCompletedCosts");
+ if(!summary||!box||!search||!show)return;
+ const draw=()=>{
+  const total=data.length,known=data.filter(p=>p.purchase_cost!==null&&p.purchase_cost!==undefined).length,missing=total-known;
+  summary.textContent=known+" of "+total+" designs have a recorded purchase cost · "+missing+" still need a cost. Profit reports will clearly mark any missing historical cost.";
+  const term=search.value.trim().toLowerCase(),include=show.checked;
+  const rows=data.filter(p=>(include||p.purchase_cost==null)&&[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term)));
+  box.innerHTML="";
+  if(!rows.length){const empty=document.createElement("p");empty.className="note";empty.textContent=term?"No matching designs found.":"All designs have purchase costs recorded.";box.append(empty);return;}
+  const wrap=document.createElement("div");wrap.style.cssText="display:grid;gap:8px";
+  for(const p of rows){
+   const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,150px) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fffdf8";
+   const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
+   title.textContent=p.design_code+" · "+(p.name||"Unnamed product");meta.className="note";meta.textContent=[p.category,p.subcategory,p.purchase_cost==null?"Cost missing":"Current cost ₹"+Number(p.purchase_cost).toFixed(2)].filter(Boolean).join(" · ");info.append(title,meta);
+   const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.inputMode="decimal";input.placeholder="Cost ₹";input.setAttribute("aria-label","Purchase cost for "+p.design_code);input.value=p.purchase_cost==null?"":String(p.purchase_cost);
+   const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="Save";
+   save.addEventListener("click",async()=>{
+    const value=input.value.trim(),amount=Number(value);
+    if(value===""||!Number.isFinite(amount)||amount<0){message("status","Enter a valid purchase cost for "+p.design_code+".",true);input.focus();return;}
+    save.disabled=true;save.textContent="Saving…";
+    const {error}=await db.from("product_purchase_costs").upsert({product_id:p.id,purchase_cost:amount,updated_at:new Date().toISOString()},{onConflict:"product_id"});
+    if(error){message("status","Could not save purchase cost for "+p.design_code+": "+error.message,true);save.disabled=false;save.textContent="Save";return;}
+    p.purchase_cost=amount;message("status","Purchase cost saved for "+p.design_code+".");renderProductList();draw();
+   });
+   row.append(info,input,save);wrap.append(row);
+  }
+  box.append(wrap);
+ };
+ if(!search.dataset.bound){search.addEventListener("input",draw);show.addEventListener("change",draw);search.dataset.bound="1";}
+ draw();
+}
+function renderProductList(){
+ const box=$("products"),term=($("productSearch").value||"").trim().toLowerCase();
+ const numericTerm=term.replace(/^asf[-\s]*/i,"");
+ const data=cachedProducts.filter(p=>!term||[p.design_code,p.name,p.category,p.subcategory].some(v=>String(v||"").toLowerCase().includes(term))||(numericTerm&&String(p.design_code||"").toLowerCase().replace(/^asf[-\s]*/,"").includes(numericTerm)));
+ const summary=$("productSearchSummary");if(summary)summary.textContent=term?("Showing "+data.length+" of "+cachedProducts.length+" products for "+term+"."):(cachedProducts.length+" products available. Search by design code, name, category or collection.");
+ if(!data.length){box.innerHTML="<p class='note'>No matching products found.</p>";return;}
+ box.innerHTML="";
+ for(const p of data){
+  const item=document.createElement("div");item.className="product";
+  const img=document.createElement("img");img.src=(p.image_urls&&p.image_urls[0])||"";img.alt=p.name||p.design_code;
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("strong");title.textContent=(p.design_code||"")+" · "+(p.name||"");
+  const detail=document.createElement("small");detail.textContent=[p.category,p.subcategory||"", "MRP ₹"+p.price,"Offer ₹"+(p.sale_price??p.price),p.purchase_cost==null?"Purchase cost not set":"Buy ₹"+p.purchase_cost,p.is_active===false?"Hidden":"Active"].filter(Boolean).join(" · ");
+  const actions=document.createElement("div");actions.className="product-actions";
+  const barcode=document.createElement("button");barcode.type="button";barcode.textContent="Print barcode";barcode.addEventListener("click",()=>printBarcodeSticker(p));
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
+  const toggle=document.createElement("button");toggle.type="button";toggle.textContent=p.is_active===false?"Show":"Hide";toggle.addEventListener("click",()=>toggleProduct(p));
+  actions.append(barcode,edit,toggle);info.append(title,detail,actions);item.append(img,info);box.append(item);
+ }
+}
+function printBarcodeSticker(product){
+ const quantityText=prompt("How many barcode stickers for "+product.design_code+"?","1");if(quantityText===null)return;
+ const quantity=Number(quantityText);if(!Number.isSafeInteger(quantity)||quantity<1||quantity>500){alert("Enter a whole number from 1 to 500.");return;}
+ const mrp=Number(product.price||0),offer=product.sale_price==null?mrp:Number(product.sale_price);
+ const w=window.open("","_blank","width=700,height=800");if(!w){message("status","Allow pop-ups to print barcode stickers.",true);return;}
+ const safeName=String(product.name||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const sticker='<article class="sticker"><header>ANAGHAA SRI FASHIONS</header><div class="name">'+safeName+'</div><div class="code">'+product.design_code+'</div><div class="prices"><span>MRP ₹'+mrp.toFixed(2)+'</span><strong>OFFER ₹'+offer.toFixed(2)+'</strong></div><svg class="barcode"></svg><small>'+product.design_code+'</small></article>';
+ const wdoc='<!doctype html><html><head><meta charset="utf-8"><title>Barcode stickers</title><style>*{box-sizing:border-box}body{font:11px Arial;margin:8mm;color:#261719}.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}.sticker{height:42mm;border:1px solid #888;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;page-break-inside:avoid;text-align:center}.sticker header{font-weight:800;font-size:12px;color:#65091e}.name{font-size:10px;max-height:8mm;overflow:hidden}.code{font-weight:700}.prices{width:100%;display:flex;justify-content:space-between;gap:4px;font-size:10px}.prices strong{color:#65091e}.barcode{width:90%;height:12mm}.sticker small{font-size:8px}@media print{body{margin:0}.sticker{border:1px solid #aaa}}</style></head><body><div class="sheet">'+Array(quantity).fill(sticker).join("")+'</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>window.addEventListener("load",()=>{document.querySelectorAll("svg.barcode").forEach(el=>JsBarcode(el,'+JSON.stringify(product.design_code)+',{format:"CODE128",displayValue:false,margin:0,height:38}));setTimeout(()=>window.print(),350);});<\/script></body></html>';
+ w.document.write(wdoc);w.document.close();w.focus();
+}
+async function loadProducts(){
+ const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
+ let result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});
+ if(result.error&&/stock_is_set|opening_stock_quantity|sold_out_hidden|column .* does not exist/i.test(result.error.message||"")){
+  result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
+  if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
+ }
+ if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
+ cachedProducts=result.data||[];renderCategoryManagement();const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
+}
+async function editProduct(p){
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const modal=document.createElement("div");modal.className="edit-product-overlay";modal.style.cssText="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto";
+ const categoryNames=managedCategoryRows.map(x=>x.name);
+ modal.innerHTML='<form id="editProductForm" style="background:#fffaf0;color:#4a1525;width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:16px;padding:18px;box-shadow:0 10px 40px #0005"><h2 style="margin-top:0">Edit product · '+esc(p.design_code)+'</h2><p class="note">Design code cannot be changed. Existing sales and order history will be retained.</p><div class="grid"><div><label>Product name *</label><input id="editName" required value="'+esc(p.name)+'"></div><div><label>Category *</label><select id="editCategory" required>'+categoryNames.map(x=>'<option value="'+esc(x)+'"'+(p.category===x?' selected':'')+'>'+esc(x)+'</option>').join("")+'</select></div><div><label>Collection / Subcategory *</label><div style="display:flex;gap:8px"><select id="editSubcategory" required style="flex:1"></select><button type="button" id="editAddSubcategory" class="btn light">+ New</button></div></div><div><label>Available sizes</label><div id="editSizes" class="size-choices"></div></div><div><label>Merchant purchase cost (₹) (optional)</label><input id="editCost" type="number" min="0" step="0.01" value="'+esc(p.purchase_cost??"")+'"></div><div><label>MRP / Regular price (₹) *</label><input id="editPrice" type="number" min="0.01" step="0.01" required value="'+esc(p.price)+'"></div><div><label>Selling price (₹)</label><input id="editSale" type="number" min="0" step="0.01" value="'+esc(p.sale_price??"")+'"></div><div><label>Discount (%)</label><input id="editDiscount" readonly value=""></div><div><label>Current available stock (read-only)</label><input id="editStock" type="number" value="'+esc(p.stock_quantity??0)+'" readonly><small class="note">Stock history is protected. Use Stock Adjustments for receipts, damage or returns.</small></div><div><label>Customer visibility</label><select id="editActive"><option value="true"'+(p.is_active!==false?' selected':'')+'>Visible</option><option value="false"'+(p.is_active===false?' selected':'')+'>Hidden</option></select></div></div><label>Description</label><textarea id="editDescription" rows="3">'+esc(p.description||"")+'</textarea><label>Add product photos (optional)</label><input id="editPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="editReplacePhotos" type="checkbox" style="width:auto"> Replace the existing photo list instead of adding to it</label><small class="note">New photos are added to the current photo list by default. Existing photos are kept unless you select the replace option.</small><div class="actions" style="margin-top:16px"><button type="submit" class="btn" id="saveProductEdit">Save changes</button><button type="button" class="btn light" id="cancelProductEdit">Cancel</button></div><p id="editProductMessage" class="note" role="status"></p></form>';
+ document.body.append(modal);
+ const form=modal.querySelector("#editProductForm"),cat=modal.querySelector("#editCategory"),sub=modal.querySelector("#editSubcategory"),sizes=modal.querySelector("#editSizes"),price=modal.querySelector("#editPrice"),sale=modal.querySelector("#editSale"),discount=modal.querySelector("#editDiscount"),save=modal.querySelector("#saveProductEdit"),msg=modal.querySelector("#editProductMessage");
+ const originalSizes=Array.isArray(p.size)?p.size:(p.size?String(p.size).split(/[,\s]+/):[]);
+ modal.querySelector("#editAddSubcategory").addEventListener("click",()=>addSubcategory(cat.value,sub,refresh));
+ const refresh=()=>{const config=categoryOptions[cat.value];sub.innerHTML='<option value="">Choose subcategory</option>';for(const value of (config?.subcategories||[])){const o=document.createElement("option");o.value=value;o.textContent=value;if(value===p.subcategory)o.selected=true;sub.append(o);}if(p.subcategory&&!(config?.subcategories||[]).includes(p.subcategory)){const o=document.createElement("option");o.value=p.subcategory;o.textContent=p.subcategory+" (Inactive)";o.selected=true;sub.append(o);}sizes.innerHTML="";for(const value of (config?.sizes||[])){const label=document.createElement("label");label.className="size-choice";const input=document.createElement("input");input.type="checkbox";input.value=value;input.checked=originalSizes.includes(value);label.append(input,document.createTextNode(value));sizes.append(label);} };
+ const updateDiscount=()=>{const a=Number(price.value),b=Number(sale.value);discount.value=price.value!==""&&sale.value!==""&&a>0&&b>=0&&b<=a?(((a-b)/a)*100).toFixed(2)+"%":"";};
+ cat.addEventListener("change",()=>{p.subcategory="";originalSizes.splice(0);refresh();});
+ price.addEventListener("input",updateDiscount);sale.addEventListener("input",updateDiscount);
+ refresh();updateDiscount();
+ const close=()=>modal.remove();modal.querySelector("#cancelProductEdit").addEventListener("click",close);
+ modal.addEventListener("click",e=>{if(e.target===modal)close();});
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();save.disabled=true;save.textContent="Saving…";msg.textContent="";
+  try{
+   const regular=Number(price.value),offer=sale.value.trim()===""?null:Number(sale.value),costInput=modal.querySelector("#editCost").value.trim(),cost=costInput===""?null:Number(costInput);
+   if(!Number.isFinite(regular)||regular<=0)throw new Error("Enter a valid MRP.");
+   if(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular))throw new Error("Selling price must be between ₹0 and the MRP.");
+   if(cost!==null&&(!Number.isFinite(cost)||cost<0))throw new Error("Enter a valid merchant purchase cost.");
+   if(!sub.value)throw new Error("Choose a collection / subcategory.");
+   const files=[...modal.querySelector("#editPhotos").files];for(const file of files){if(file.size>5*1024*1024)throw new Error(file.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
+   let imageUrls=Array.isArray(p.image_urls)?p.image_urls:[];
+   if(files.length){if(modal.querySelector("#editReplacePhotos").checked)imageUrls=[];for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+p.design_code+"-edit-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;imageUrls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);}}
+   const chosenSizes=[...sizes.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+   const patch={name:modal.querySelector("#editName").value.trim(),category:cat.value,subcategory:sub.value,size:chosenSizes,price:regular,sale_price:offer,discount_percent:offer===null?null:Number((((regular-offer)/regular)*100).toFixed(2)),description:modal.querySelector("#editDescription").value.trim()||null,is_active:modal.querySelector("#editActive").value==="true",sold_out_hidden:false,image_urls:imageUrls};
+   if(!patch.name)throw new Error("Product name is required.");
+   const {error}=await db.from("products").update(patch).eq("id",p.id);if(error)throw error;
+   if(cost!==null){const {error:costError}=await db.from("product_purchase_costs").upsert({product_id:p.id,purchase_cost:cost,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(costError)throw new Error("Product details saved, but purchase cost update failed: "+costError.message);}
+   close();message("status",p.design_code+" updated successfully.");await loadProducts();
+  }catch(error){msg.textContent=error.message||"Could not update product.";msg.style.color="#9b102f";save.disabled=false;save.textContent="Save changes";}
+ });
+}
+async function toggleProduct(p){
+ const next=p.is_active===false;
+ if(next&&p.stock_is_set===true&&Number(p.stock_quantity||0)<=0){message("status",p.design_code+" has zero available stock. Record a restock before making it visible.",true);return;}
+ const {error}=await db.from("products").update({is_active:next}).eq("id",p.id);
+ if(error){message("status","Could not change product visibility: "+error.message,true);return;}
+ message("status",p.design_code+(next?" is now visible.":" is now hidden."));await loadProducts();
+}
+// Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
+$("productSearch").addEventListener("input",renderProductList);
+$("productSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderProductList();const box=$("products");requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"start"}));}});
+db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});
+</script>
+<script>
+(function(){
+ const form=document.getElementById("loginForm");
+ const email=document.getElementById("email");
+ const password=document.getElementById("password");
+ const status=document.getElementById("loginStatus");
+ const submit=document.getElementById("signInButton");
+ if(!form||!email||!password||!submit)return;
+ form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  submit.disabled=true;submit.textContent="Signing in…";
+  status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
+  try{
+   if(typeof db==="undefined"||!db.auth)throw new Error("The authentication service did not load. Please refresh the page and try again.");
+   const result=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+   if(result.error)throw result.error;
+   const session=result.data&&result.data.session;
+   if(!session)throw new Error("Sign-in completed but no session was returned. Please try again.");
+   if(!session.user||!session.user.app_metadata||session.user.app_metadata.role!=="admin"){
+    await db.auth.signOut();
+    throw new Error("This account is not assigned the administrator role. Please contact the site administrator.");
+   }
+   status.textContent="Login successful. Opening your dashboard…";
+   document.getElementById("loginPanel").classList.add("hidden");
+   document.getElementById("adminPanel").classList.remove("hidden");
+   document.getElementById("logout").classList.remove("hidden");
+   if(typeof loadProducts==="function")await loadProducts();
+   if(typeof setNextDesignCode==="function")await setNextDesignCode();
+   password.value="";
+   status.classList.add("hidden");
+  }catch(error){
+   status.textContent=error.message==="Invalid login credentials"?"Email or password is incorrect. Please check and try again.":(error.message||"Unable to sign in. Please refresh and try again.");
+   status.style.background="#fbe4e4";
+   status.classList.remove("hidden");
+  }finally{submit.disabled=false;submit.textContent="Sign in";}
+ });
+ window.addEventListener("error",function(event){
+  if(status&&!status.classList.contains("hidden"))return;
+  if(status){status.textContent="Admin page script error: "+(event.message||"Please refresh the page.");status.style.background="#fbe4e4";status.classList.remove("hidden");}
+ });
+})();
+</script>
+</body></html>
