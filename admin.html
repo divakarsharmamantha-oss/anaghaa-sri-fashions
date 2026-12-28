@@ -257,7 +257,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="var t=this.dataset.tab;document.querySelectorAll('#adminPanel [data-admin-tab]').forEach(function(p){p.hidden=p.dataset.adminTab!==t;p.classList.toggle('tab-hidden',p.dataset.adminTab!==t)});document.querySelectorAll('#adminTabs .admin-tab').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));">Returns / Exchanges</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="window.openAdminTab(this.dataset.tab)">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="window.openAdminTab(this.dataset.tab)">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="window.openAdminTab(this.dataset.tab)">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="window.openAdminTab(this.dataset.tab)">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="window.openAdminTab(this.dataset.tab)">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="window.openAdminTab(this.dataset.tab)">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="window.openAdminTab(this.dataset.tab)">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="window.openAdminTab(this.dataset.tab)">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="window.openAdminTab(this.dataset.tab)">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="window.openAdminTab(this.dataset.tab)">Returns / Exchanges</button></nav>
 <div class="panel" data-admin-tab="categories">
 <h1>Category Management</h1>
 <p class="note">Create and maintain main product categories and their collections. Changes are saved to the database and existing product records are retained.</p>
@@ -442,27 +442,29 @@ window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
   throw error;
  });
 function activateAdminTab(tab){document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
-document.getElementById("adminTabs").addEventListener("click",async event=>{
- const btn=event.target.closest(".admin-tab");
- if(!btn||!event.currentTarget.contains(btn))return;
- const tab=btn.dataset.tab;
+async function openAdminTab(tab){
  if(!tab)return;
  activateAdminTab(tab);
+ const panel=document.querySelector('#adminPanel [data-admin-tab="'+tab+'"]');
  try{
   if(tab==="categories")await loadManagedCategories();
   else if(tab==="products"){await loadProducts();await setNextDesignCode();}
-  else if(tab==="sales"){await loadSalesProducts();await loadSalesDashboard();}
+  else if(tab==="sales"){await loadProducts();await loadSalesProducts();await loadSalesDashboard();}
   else if(tab==="history")await loadSalesDashboard();
   else if(tab==="ledger")await loadCustomerLedger();
   else if(tab==="reports")await loadSalesReport();
   else if(tab==="expenses")await loadExpenses();
-  else if(tab==="adjustments")await loadStockAdjustments();
-  else if(tab==="returns")await loadReturns();
-  else if(tab==="stock")await loadStockOverview();
- }catch(error){message("status","Could not open "+tab+" section: "+(error.message||error),true);}
- const firstPanel=document.querySelector('#adminPanel [data-admin-tab="'+tab+'"]');
- if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});
-},true);
+  else if(tab==="adjustments"){if(!cachedProducts.length)await loadProducts();await loadStockAdjustments();}
+  else if(tab==="returns"){if(!cachedProducts.length)await loadProducts();await loadReturns();}
+  else if(tab==="stock"){if(!cachedProducts.length)await loadProducts();await loadStockOverview();}
+ }catch(error){
+  const target=tab==="history"?$("salesOrders"):tab==="stock"?$("stockOverview"):tab==="ledger"?$("customerLedger"):panel;
+  if(target)target.textContent="Could not load "+tab+": "+(error.message||error);
+  message("status","Could not open "+tab+" section: "+(error.message||error),true);
+ }
+ if(panel)requestAnimationFrame(()=>{const y=panel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});
+}
+window.openAdminTab=openAdminTab;
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const $ = id => document.getElementById(id);
 const categoryOptions = {
