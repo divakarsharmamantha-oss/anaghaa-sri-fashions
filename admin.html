@@ -242,7 +242,10 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
  #adminPanel>[data-admin-tab].tab-hidden{display:none!important}
 }
 
-[hidden]{display:none!important}\n</style>
+[hidden]{display:none!important}
+#adminPanel [data-admin-tab][hidden]{display:none!important}
+#adminPanel [data-admin-tab].tab-hidden{display:none!important}
+</style>
 </head>
 <body>
 <header><div class="brand">Anaghaa Sri Fashions<small>Bring Out the Beauty on You · Admin</small></div><button id="logout" class="btn light hidden">Sign out</button></header>
@@ -254,7 +257,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories">Category Management</button><button type="button" class="admin-tab" data-tab="products">Products</button><button type="button" class="admin-tab" data-tab="sales">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock">Opening Stock</button><button type="button" class="admin-tab" data-tab="history">Order History</button><button type="button" class="admin-tab" data-tab="ledger">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns">Returns / Exchanges</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="activateAdminTab('categories')">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="activateAdminTab('products')">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="activateAdminTab('sales')">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="activateAdminTab('stock')">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="activateAdminTab('history')">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="activateAdminTab('ledger')">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="activateAdminTab('reports')">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="activateAdminTab('expenses')">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="activateAdminTab('adjustments')">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="activateAdminTab('returns')">Returns / Exchanges</button></nav>
 <div class="panel" data-admin-tab="categories">
 <h1>Category Management</h1>
 <p class="note">Create and maintain main product categories and their collections. Changes are saved to the database and existing product records are retained.</p>
