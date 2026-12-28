@@ -414,13 +414,19 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
+let db = null;
+let supabaseInitError = "";
+try {
+ const supabaseLibrary = window.supabase || window.Supabase || null;
+ if(!supabaseLibrary || typeof supabaseLibrary.createClient!=="function") throw new Error("Supabase browser library was not loaded from either CDN.");
+ db = supabaseLibrary.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase client was created but its Auth API is unavailable.");
+} catch(error) { supabaseInitError = error && error.message ? error.message : String(error); console.error("ASF Supabase initialisation failed:",error); }
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
-const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
-const supabaseLibrary = window.supabase || window.Supabase || null;
-const db = supabaseLibrary && typeof supabaseLibrary.createClient==="function" ? supabaseLibrary.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const $ = id => document.getElementById(id);
 const categoryOptions = {
  Sarees:{subcategories:["Latest Cotton Sarees","Cotton Sarees","Brinda Cotton Sarees","Aranya Netted Cotton Sarees","Lina Cotton Sarees","Georgette Sarees","Digital World Printed Sarees","Digital Print Sarees","Apple Digital Sarees","Red Chilly Sarees","Synthetic Sarees","Tissue Sarees","Fancy Sarees","Seeta Sarees","Superfast Cotton Sarees","Brindha Kalyani Cotton Sarees","Sunflower Design Sarees","Design Sarees","Silk Pattu Banarasi Sarees"],sizes:[]},
@@ -1560,7 +1566,7 @@ if(db){db.auth.getSession().then(({data})=>showSession(data.session)).catch(erro
   submit.disabled=true;submit.textContent="Signing in…";
   status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
   try{
-   if(typeof db==="undefined"||!db.auth)throw new Error("The authentication service did not load. Please refresh the page and try again.");
+   if(typeof db==="undefined"||!db||!db.auth)throw new Error("Authentication initialisation failed: "+(supabaseInitError||"Supabase client is unavailable")+". Please send this message to support.");
    const result=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
    if(result.error)throw result.error;
    const session=result.data&&result.data.session;
