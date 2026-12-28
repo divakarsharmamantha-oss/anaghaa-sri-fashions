@@ -242,6 +242,18 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
  #adminPanel>[data-admin-tab].tab-hidden{display:none!important}
 }
 
+/* Enforce a single active admin section, including panels without an initial hidden attribute */
+#adminPanel[data-active-tab] > [data-admin-tab]{display:none!important}
+#adminPanel[data-active-tab="categories"] > [data-admin-tab="categories"],
+#adminPanel[data-active-tab="products"] > [data-admin-tab="products"],
+#adminPanel[data-active-tab="sales"] > [data-admin-tab="sales"],
+#adminPanel[data-active-tab="stock"] > [data-admin-tab="stock"],
+#adminPanel[data-active-tab="history"] > [data-admin-tab="history"],
+#adminPanel[data-active-tab="ledger"] > [data-admin-tab="ledger"],
+#adminPanel[data-active-tab="reports"] > [data-admin-tab="reports"],
+#adminPanel[data-active-tab="expenses"] > [data-admin-tab="expenses"],
+#adminPanel[data-active-tab="adjustments"] > [data-admin-tab="adjustments"],
+#adminPanel[data-active-tab="returns"] > [data-admin-tab="returns"]{display:block!important}
 [hidden]{display:none!important}
 #adminPanel [data-admin-tab][hidden]{display:none!important}
 #adminPanel [data-admin-tab].tab-hidden{display:none!important}
@@ -442,7 +454,7 @@ window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
   console.error("ASF Supabase module initialisation failed:",error);
   throw error;
  });
-function activateAdminTab(tab){document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
+function activateAdminTab(tab){const adminRoot=document.getElementById("adminPanel");if(adminRoot)adminRoot.dataset.activeTab=tab;document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 async function openAdminTab(tab){
  if(!tab)return;
  activateAdminTab(tab);
