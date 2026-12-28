@@ -1661,10 +1661,9 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
    document.getElementById("loginPanel").classList.add("hidden");
    document.getElementById("adminPanel").classList.remove("hidden");
    document.getElementById("logout").classList.remove("hidden");
-   if(typeof loadManagedCategories==="function")await loadManagedCategories();
-   if(typeof loadProducts==="function")await loadProducts();
-   if(typeof setNextDesignCode==="function")await setNextDesignCode();
-   if(typeof loadSalesDashboard==="function")await loadSalesDashboard();
+   let selectedTab="categories";
+   try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))selectedTab=saved;}catch(e){}
+   if(typeof window.openAdminTab==="function")await window.openAdminTab(selectedTab);
    password.value="";
    status.classList.add("hidden");
   }catch(error){
