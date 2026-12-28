@@ -423,7 +423,7 @@ let supabaseInitError = "";
 window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
  .then(({createClient}) => {
   if(typeof createClient!=="function") throw new Error("Supabase createClient export is unavailable.");
-  db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase Auth API is unavailable.");
   window.db = db;
   return db;
@@ -1604,7 +1604,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
    try{
     const mod=await import(source);
     if(typeof mod.createClient!=="function")throw new Error("createClient export missing from "+source);
-    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m");
+    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
     if(!client||!client.auth||typeof client.auth.signInWithPassword!=="function")throw new Error("Supabase Auth API unavailable from "+source);
     db=client;
     window.db=client;
