@@ -420,10 +420,17 @@ const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 let db = null;
 let supabaseInitError = "";
+const asfTimedFetch = (input,init={}) => {
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(new Error("Database request timed out after 25 seconds. Check your internet connection and retry.")),25000);
+ const externalSignal=init.signal;
+ if(externalSignal){if(externalSignal.aborted)controller.abort(externalSignal.reason);else externalSignal.addEventListener("abort",()=>controller.abort(externalSignal.reason),{once:true});}
+ return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timeout));
+};
 window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
  .then(({createClient}) => {
   if(typeof createClient!=="function") throw new Error("Supabase createClient export is unavailable.");
-  db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+  db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},global:{fetch:asfTimedFetch}});
   if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase Auth API is unavailable.");
   window.db = db;
   return db;
@@ -1532,7 +1539,7 @@ function printBarcodeSticker(product){
 }
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
- let result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});
+ let result;try{result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});}catch(error){box.textContent="Could not load products: "+(error.message||error);message("status","Products could not be loaded. "+(error.message||error),true);return;}
  if(result.error&&/stock_is_set|opening_stock_quantity|sold_out_hidden|column .* does not exist/i.test(result.error.message||"")){
   result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity").order("created_at",{ascending:false});
   if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
@@ -1604,7 +1611,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
    try{
     const mod=await import(source);
     if(typeof mod.createClient!=="function")throw new Error("createClient export missing from "+source);
-    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},global:{fetch:asfTimedFetch}});
     if(!client||!client.auth||typeof client.auth.signInWithPassword!=="function")throw new Error("Supabase Auth API unavailable from "+source);
     db=client;
     window.db=client;
