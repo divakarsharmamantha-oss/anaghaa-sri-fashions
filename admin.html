@@ -799,7 +799,12 @@ let salesHistoryPage=0;
 async function fetchAllSalesRows(buildQuery){
  const pageSize=500,allRows=[];
  for(let offset=0;;offset+=pageSize){
-  const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Database request timed out after 20 seconds. Please check the connection and retry.")),20000);});
+  let result;
+  try{result=await Promise.race([buildQuery().range(offset,offset+pageSize-1),timeout]);}
+  finally{clearTimeout(timer);}
+  const {data,error}=result;
   if(error)throw error;
   const rows=data||[];allRows.push(...rows);
   if(rows.length<pageSize)break;
@@ -1533,7 +1538,7 @@ async function loadProducts(){
   if(!result.error)(result.data||[]).forEach(p=>{p.stock_is_set=false;p.opening_stock_quantity=null;p.sold_out_hidden=false;});
  }
  if(result.error){box.textContent="Could not load products: "+result.error.message;await loadSalesDashboard();return;}
- cachedProducts=result.data||[];renderCategoryManagement();const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){box.textContent="Could not load private purchase costs: "+costResult.error.message;return;}const costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
+ cachedProducts=result.data||[];renderCategoryManagement();let costs=new Map();const costResult=await db.from("product_purchase_costs").select("product_id,purchase_cost");if(costResult.error){cachedProducts.forEach(p=>p.purchase_cost=null);message("status","Products and stock loaded. Private purchase-cost details could not be loaded: "+costResult.error.message,true);}else{costs=new Map((costResult.data||[]).map(x=>[x.product_id,Number(x.purchase_cost)]));cachedProducts.forEach(p=>p.purchase_cost=costs.has(p.id)?costs.get(p.id):null);}renderInventory(cachedProducts);renderPurchaseCostManager(cachedProducts);renderProductList();renderOpeningStockEntry();await loadSalesProducts();await loadSalesDashboard();
 }
 async function editProduct(p){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
