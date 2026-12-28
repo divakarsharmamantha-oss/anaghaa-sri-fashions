@@ -424,6 +424,8 @@ try {
  db = supabaseLibrary.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase client was created but its Auth API is unavailable.");
 } catch(error) { supabaseInitError = error && error.message ? error.message : String(error); console.error("ASF Supabase initialisation failed:",error); }
+window.db = db;
+window.supabaseInitError = supabaseInitError;
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
@@ -581,7 +583,7 @@ function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
 async function showSession(session){
  if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
- if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
+ if(!isAdmin(session)){await authClient.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
  $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadManagedCategories();await loadProducts();await setNextDesignCode();
 }
 // Password visibility is handled by the button inline so it remains usable even if another admin script fails.
@@ -1566,8 +1568,9 @@ if(db){db.auth.getSession().then(({data})=>showSession(data.session)).catch(erro
   submit.disabled=true;submit.textContent="Signing in…";
   status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
   try{
-   if(typeof db==="undefined"||!db||!db.auth)throw new Error("Authentication initialisation failed: "+(supabaseInitError||"Supabase client is unavailable")+". Please send this message to support.");
-   const result=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+   const authClient=window.db;
+   if(!authClient||!authClient.auth)throw new Error("Authentication initialisation failed: "+(window.supabaseInitError||"Supabase client is unavailable")+". Please send this message to support.");
+   const result=await authClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
    if(result.error)throw result.error;
    const session=result.data&&result.data.session;
    if(!session)throw new Error("Sign-in completed but no session was returned. Please try again.");
