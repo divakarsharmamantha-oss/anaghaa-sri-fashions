@@ -1614,7 +1614,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
    try{
     const mod=await import(source);
     if(typeof mod.createClient!=="function")throw new Error("createClient export missing from "+source);
-    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},global:{fetch:asfTimedFetch}});
+    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},global:{fetch:window.asfTimedFetch}});
     if(!client||!client.auth||typeof client.auth.signInWithPassword!=="function")throw new Error("Supabase Auth API unavailable from "+source);
     db=client;
     window.db=client;
