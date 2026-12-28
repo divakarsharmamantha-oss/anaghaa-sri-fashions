@@ -1558,10 +1558,33 @@ async function toggleProduct(p){
 // Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
 $("productSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderProductList();const box=$("products");requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"start"}));}});
-window.dbReady.then(client=>{client.auth.getSession().then(({data})=>showSession(data.session)).catch(error=>message("loginStatus","Could not connect to authentication: "+error.message,true));client.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});}).catch(error=>message("loginStatus","Supabase module could not load: "+(window.supabaseInitError||error.message||"Network error"),true));
+if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(client=>{if(!client||!client.auth)return;client.auth.getSession().then(({data})=>showSession(data.session)).catch(error=>message("loginStatus","Could not connect to authentication: "+error.message,true));client.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});}).catch(error=>message("loginStatus","Supabase module could not load: "+(window.supabaseInitError||error.message||"Network error"),true));}
 </script>
 <script>
 (function(){
+ async function getAdminSupabaseClient(){
+  if(window.db && window.db.auth && typeof window.db.auth.signInWithPassword==="function") return window.db;
+  if(window.dbReady){
+   try{const existing=await window.dbReady;if(existing&&existing.auth)return existing;}catch(error){console.warn("Initial Supabase loader failed; trying fallback:",error);}
+  }
+  const sources=[
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+   "https://esm.sh/@supabase/supabase-js@2?bundle"
+  ];
+  let lastError=null;
+  for(const source of sources){
+   try{
+    const mod=await import(source);
+    if(typeof mod.createClient!=="function")throw new Error("createClient export missing from "+source);
+    const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m");
+    if(!client||!client.auth||typeof client.auth.signInWithPassword!=="function")throw new Error("Supabase Auth API unavailable from "+source);
+    window.db=client;
+    window.dbReady=Promise.resolve(client);
+    return client;
+   }catch(error){lastError=error;console.error("Supabase fallback failed:",source,error);}
+  }
+  throw new Error("Unable to load Supabase client. "+(lastError&&lastError.message?lastError.message:"Check network access to Supabase module CDNs."));
+ }
  const form=document.getElementById("loginForm");
  const email=document.getElementById("email");
  const password=document.getElementById("password");
@@ -1573,7 +1596,7 @@ window.dbReady.then(client=>{client.auth.getSession().then(({data})=>showSession
   submit.disabled=true;submit.textContent="Signing in…";
   status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
   try{
-   const authClient=await window.dbReady;
+   const authClient=await getAdminSupabaseClient();
    if(!authClient||!authClient.auth)throw new Error("Supabase client is unavailable.");
    const result=await authClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
    if(result.error)throw result.error;
