@@ -242,7 +242,7 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
  #adminPanel>[data-admin-tab].tab-hidden{display:none!important}
 }
 
-</style>
+[hidden]{display:none!important}\n</style>
 </head>
 <body>
 <header><div class="brand">Anaghaa Sri Fashions<small>Bring Out the Beauty on You · Admin</small></div><button id="logout" class="btn light hidden">Sign out</button></header>
@@ -431,7 +431,7 @@ window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
   console.error("ASF Supabase module initialisation failed:",error);
   throw error;
  });
-function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
+function activateAdminTab(tab){document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const $ = id => document.getElementById(id);
