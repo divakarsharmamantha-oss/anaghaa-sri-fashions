@@ -1586,9 +1586,9 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
 <script>
 (function(){
  async function getAdminSupabaseClient(){
-  if(window.db && window.db.auth && typeof window.db.auth.signInWithPassword==="function") return window.db;
+  if(window.db && window.db.auth && typeof window.db.auth.signInWithPassword==="function"){db=window.db;return window.db;}
   if(window.dbReady){
-   try{const existing=await window.dbReady;if(existing&&existing.auth&&typeof existing.auth.signInWithPassword==="function")return existing;console.warn("Existing Supabase client has no password sign-in method; trying fallback.");}catch(error){console.warn("Initial Supabase loader failed; trying fallback:",error);}
+   try{const existing=await window.dbReady;if(existing&&existing.auth&&typeof existing.auth.signInWithPassword==="function"){db=existing;window.db=existing;return existing;}console.warn("Existing Supabase client has no password sign-in method; trying fallback.");}catch(error){console.warn("Initial Supabase loader failed; trying fallback:",error);}
   }
   const sources=[
    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
@@ -1601,6 +1601,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
     if(typeof mod.createClient!=="function")throw new Error("createClient export missing from "+source);
     const client=mod.createClient("https://lswhlojcgkiylcrbvyqu.supabase.co","sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m");
     if(!client||!client.auth||typeof client.auth.signInWithPassword!=="function")throw new Error("Supabase Auth API unavailable from "+source);
+    db=client;
     window.db=client;
     window.dbReady=Promise.resolve(client);
     return client;
@@ -1626,15 +1627,17 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
    const session=result.data&&result.data.session;
    if(!session)throw new Error("Sign-in completed but no session was returned. Please try again.");
    if(!session.user||!session.user.app_metadata||session.user.app_metadata.role!=="admin"){
-    await db.auth.signOut();
+    await authClient.auth.signOut();
     throw new Error("This account is not assigned the administrator role. Please contact the site administrator.");
    }
    status.textContent="Login successful. Opening your dashboard…";
    document.getElementById("loginPanel").classList.add("hidden");
    document.getElementById("adminPanel").classList.remove("hidden");
    document.getElementById("logout").classList.remove("hidden");
+   if(typeof loadManagedCategories==="function")await loadManagedCategories();
    if(typeof loadProducts==="function")await loadProducts();
    if(typeof setNextDesignCode==="function")await setNextDesignCode();
+   if(typeof loadSalesDashboard==="function")await loadSalesDashboard();
    password.value="";
    status.classList.add("hidden");
   }catch(error){
