@@ -259,7 +259,8 @@ html,body{max-width:100%;overflow-x:hidden}
 #adminPanel[data-active-tab="reports"] > [data-admin-tab="reports"],
 #adminPanel[data-active-tab="expenses"] > [data-admin-tab="expenses"],
 #adminPanel[data-active-tab="adjustments"] > [data-admin-tab="adjustments"],
-#adminPanel[data-active-tab="returns"] > [data-admin-tab="returns"]{display:block!important}
+#adminPanel[data-active-tab="returns"] > [data-admin-tab="returns"],
+#adminPanel[data-active-tab="barcode"] > [data-admin-tab="barcode"]{display:block!important}
 [hidden]{display:none!important}
 #adminPanel [data-admin-tab][hidden]{display:none!important}
 #adminPanel [data-admin-tab].tab-hidden{display:none!important}
@@ -275,7 +276,18 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="window.asfSwitchAdminTab('categories')">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="window.asfSwitchAdminTab('products')">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="window.asfSwitchAdminTab('sales')">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="window.asfSwitchAdminTab('stock')">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="window.asfSwitchAdminTab('history')">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="window.asfSwitchAdminTab('ledger')">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="window.asfSwitchAdminTab('reports')">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="window.asfSwitchAdminTab('expenses')">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="window.asfSwitchAdminTab('adjustments')">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="window.asfSwitchAdminTab('returns')">Returns / Exchanges</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="window.asfSwitchAdminTab('categories')">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="window.asfSwitchAdminTab('products')">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="window.asfSwitchAdminTab('sales')">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="window.asfSwitchAdminTab('stock')">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="window.asfSwitchAdminTab('history')">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="window.asfSwitchAdminTab('ledger')">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="window.asfSwitchAdminTab('reports')">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="window.asfSwitchAdminTab('expenses')">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="window.asfSwitchAdminTab('adjustments')">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="window.asfSwitchAdminTab('returns')">Returns / Exchanges</button><button type="button" class="admin-tab" data-tab="barcode" onclick="window.asfSwitchAdminTab('barcode')">Barcode &amp; Bulk Printing</button></nav>
+<div class="panel" data-admin-tab="barcode" hidden>
+<h1>Barcode &amp; Bulk Printing</h1>
+<p class="note">Select products, enter sticker quantities, preview the labels and print or save a bulk A4 PDF. Product prices and permanent ASF codes are read from the existing product records.</p>
+<div class="grid"><div><label for="barcodeSearch">Search products</label><input id="barcodeSearch" type="search" placeholder="Search ASF code, name or category"></div><div><label for="barcodeFilter">Product visibility</label><select id="barcodeFilter"><option value="active">Active products only</option><option value="all">All products (including hidden)</option></select></div></div>
+<div class="actions"><button type="button" class="btn light" id="barcodeSelectAll">Select all shown</button><button type="button" class="btn light" id="barcodeClearAll">Clear selection</button></div>
+<div id="barcodeProductList" class="note">Loading products…</div>
+<div class="stat" style="margin-top:14px"><b id="barcodeStickerCount">0</b><span>Stickers selected</span></div>
+<div class="actions"><button type="button" class="btn" id="barcodePreview">Preview stickers</button><button type="button" class="btn gold" id="barcodePrint">Generate PDF / Print</button></div>
+<p class="note">Choose “Save as PDF” in your browser's print dialog. For offset printing, send the PDF to the press and ask them to print at 100% scale. Barcode labels are generated in Code 128 from each permanent ASF design code.</p>
+<div id="barcodeStatus" class="status hidden" role="status"></div>
+</div>
 <div class="panel" data-admin-tab="categories">
 <h1>Category Management</h1>
 <p class="note">Create and maintain main product categories and their collections. Changes are saved to the database and existing product records are retained.</p>
@@ -485,7 +497,7 @@ async function openAdminTab(tab){
 }
 window.openAdminTab=openAdminTab;
 document.getElementById("adminTabs")?.addEventListener("click",event=>{const button=event.target.closest("button[data-tab]");if(button){event.preventDefault();window.openAdminTab(button.dataset.tab);}});
-let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
+let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns","barcode"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const $ = id => document.getElementById(id);
 const categoryOptions = {
  Sarees:{subcategories:["Latest Cotton Sarees","Cotton Sarees","Brinda Cotton Sarees","Aranya Netted Cotton Sarees","Lina Cotton Sarees","Georgette Sarees","Digital World Printed Sarees","Digital Print Sarees","Apple Digital Sarees","Red Chilly Sarees","Synthetic Sarees","Tissue Sarees","Fancy Sarees","Seeta Sarees","Superfast Cotton Sarees","Brindha Kalyani Cotton Sarees","Sunflower Design Sarees","Design Sarees","Silk Pattu Banarasi Sarees"],sizes:[]},
@@ -1562,6 +1574,36 @@ function printBarcodeSticker(product){
  const wdoc='<!doctype html><html><head><meta charset="utf-8"><title>Barcode stickers</title><style>*{box-sizing:border-box}body{font:11px Arial;margin:8mm;color:#261719}.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}.sticker{height:42mm;border:1px solid #888;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;page-break-inside:avoid;text-align:center}.sticker header{font-weight:800;font-size:12px;color:#65091e}.name{font-size:10px;max-height:8mm;overflow:hidden}.code{font-weight:700}.prices{width:100%;display:flex;justify-content:space-between;gap:4px;font-size:10px}.prices strong{color:#65091e}.barcode{width:90%;height:12mm}.sticker small{font-size:8px}@media print{body{margin:0}.sticker{border:1px solid #aaa}}</style></head><body><div class="sheet">'+Array(quantity).fill(sticker).join("")+'</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>window.addEventListener("load",()=>{document.querySelectorAll("svg.barcode").forEach(el=>JsBarcode(el,'+JSON.stringify(product.design_code)+',{format:"CODE128",displayValue:false,margin:0,height:38}));setTimeout(()=>window.print(),350);});<\/script></body></html>';
  w.document.write(wdoc);w.document.close();w.focus();
 }
+
+const barcodeQuantities=new Map();
+function barcodePrice(p){const sale=Number(p.sale_price);return p.sale_price!==null&&p.sale_price!==""&&Number.isFinite(sale)&&sale>0?sale:Number(p.price||0);}
+function renderBarcodeProductList(){
+ const box=$("barcodeProductList");if(!box)return;
+ const query=($("barcodeSearch")?.value||"").trim().toLowerCase(),includeAll=$("barcodeFilter")?.value==="all";
+ const rows=cachedProducts.filter(p=>(includeAll||(p.is_active!==false&&p.sold_out_hidden!==true))&&[p.design_code,p.name,p.category,p.subcategory].join(" ").toLowerCase().includes(query)).sort((a,b)=>String(a.design_code||"").localeCompare(String(b.design_code||""),undefined,{numeric:true}));
+ if(!rows.length){box.innerHTML="<p class='note'>No matching products found.</p>";updateBarcodeCount();return;}
+ box.innerHTML=rows.map(p=>{const q=barcodeQuantities.get(p.id)||0;const sizes=Array.isArray(p.size)?p.size.join(", "):(p.size||"");return '<div class="product" data-barcode-product="'+String(p.id).replace(/[^a-zA-Z0-9-]/g,"")+'"><div class="product-info"><strong>'+escapeBarcodeText(p.design_code)+' · '+escapeBarcodeText(p.name)+'</strong><small>'+escapeBarcodeText(p.category||"")+' · '+escapeBarcodeText(sizes)+' · MRP ₹'+Number(p.price||0).toFixed(2)+' · Final ₹'+barcodePrice(p).toFixed(2)+'</small></div><label style="display:flex;align-items:center;gap:8px;margin:0"><input class="barcode-qty" data-id="'+escapeBarcodeText(p.id)+'" type="number" min="0" max="999" step="1" value="'+q+'" style="width:84px"> Qty</label></div>';}).join("");
+ box.querySelectorAll(".barcode-qty").forEach(input=>input.addEventListener("input",()=>{const value=Math.max(0,Math.min(999,Math.floor(Number(input.value)||0)));if(value)barcodeQuantities.set(input.dataset.id,value);else barcodeQuantities.delete(input.dataset.id);updateBarcodeCount();}));
+ updateBarcodeCount();
+}
+function escapeBarcodeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateBarcodeCount(){const total=[...barcodeQuantities.values()].reduce((a,b)=>a+b,0);const el=$("barcodeStickerCount");if(el)el.textContent=String(total);}
+function selectedBarcodeProducts(){const selected=[];for(const [id,qty] of barcodeQuantities){const p=cachedProducts.find(x=>x.id===id);if(p&&p.design_code&&Number.isFinite(Number(p.price))&&Number.isFinite(barcodePrice(p)))selected.push({p,qty});}return selected;}
+function buildBarcodePrintDocument(){
+ const selected=selectedBarcodeProducts();if(!selected.length)throw new Error("Enter a sticker quantity for at least one product.");
+ const labels=selected.flatMap(({p,qty})=>Array.from({length:qty},()=>({p})));
+ if(labels.length>500)throw new Error("Please print 500 stickers or fewer per PDF batch.");
+ const cards=labels.map(({p},i)=>'<article class="sticker"><header><b>ASF</b><strong>ANAGHAA SRI FASHIONS</strong><small>Bring out the beauty in you</small></header><div class="mrp">MRP: ₹'+Number(p.price).toFixed(2)+'</div><svg class="barcode" data-code="'+escapeBarcodeText(p.design_code)+'"></svg><div class="code">'+escapeBarcodeText(p.design_code)+'</div><div class="product">'+escapeBarcodeText(p.name)+(Array.isArray(p.size)&&p.size.length?' · '+escapeBarcodeText(p.size.join(", ")):'')+'</div><div class="final">FINAL PRICE: ₹'+barcodePrice(p).toFixed(2)+'</div></article>').join("");
+ return '<!doctype html><html><head><meta charset="utf-8"><title>ASF Barcode Stickers</title><style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#35101b}.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm;align-content:start}.sticker{height:53mm;border:1px solid #c99b43;border-radius:4mm;padding:2.2mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;break-inside:avoid}.sticker header{width:100%;text-align:center;color:#65091e;border-bottom:1px solid #c99b43;padding-bottom:1mm}.sticker header b{display:inline-block;border:1px solid #c99b43;border-radius:50%;padding:1mm 2mm;margin-right:2mm}.sticker header strong{font: bold 9pt Georgia,serif}.sticker header small{display:block;font:italic 6pt Georgia,serif;color:#9a762d}.mrp{font-weight:700;font-size:9pt}.barcode{width:82%;height:13mm}.code{font:bold 8pt Arial}.product{font-size:7pt;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.final{width:100%;background:#65091e;color:#fff;text-align:center;padding:1.5mm;font-size:10pt;font-weight:800;border-radius:2mm}@media screen{body{background:#eee;padding:8mm}.sheet{max-width:194mm;margin:auto}.sticker{background:#fff}}@media print{.sticker{background:#fff}}</style></head><body><div class="sheet">'+cards+'</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>window.addEventListener("load",()=>{document.querySelectorAll("svg.barcode").forEach(el=>JsBarcode(el,el.dataset.code,{format:"CODE128",displayValue:false,margin:0,height:42,width:1.6}));});<\/script></body></html>';
+}
+function openBarcodePrint(){const html=buildBarcodePrintDocument(),w=window.open("","_blank");if(!w)throw new Error("Please allow pop-ups for this admin page, then try again.");w.document.open();w.document.write(html);w.document.close();w.focus();}
+document.getElementById("barcodeSearch")?.addEventListener("input",renderBarcodeProductList);
+document.getElementById("barcodeFilter")?.addEventListener("change",renderBarcodeProductList);
+document.getElementById("barcodeSelectAll")?.addEventListener("click",()=>{const box=$("barcodeProductList");box.querySelectorAll(".barcode-qty").forEach(input=>{const id=input.dataset.id;barcodeQuantities.set(id,Math.max(1,Number(input.value)||1));input.value=String(barcodeQuantities.get(id));});updateBarcodeCount();});
+document.getElementById("barcodeClearAll")?.addEventListener("click",()=>{barcodeQuantities.clear();renderBarcodeProductList();});
+document.getElementById("barcodePreview")?.addEventListener("click",()=>{try{openBarcodePrint();}catch(error){message("barcodeStatus",error.message,true);}});
+document.getElementById("barcodePrint")?.addEventListener("click",()=>{try{openBarcodePrint();}catch(error){message("barcodeStatus",error.message,true);}});
+
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
  let result;try{result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});}catch(error){box.textContent="Could not load products: "+(error.message||error);message("status","Products could not be loaded. "+(error.message||error),true);return;}
@@ -1690,7 +1732,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
 </script>
 <script>
 (function(){
- const allowed=new Set(["categories","products","sales","stock","history","ledger","reports","expenses","adjustments","returns"]);
+ const allowed=new Set(["categories","products","sales","stock","history","ledger","reports","expenses","adjustments","returns","barcode"]);
  window.asfSwitchAdminTab=function(tab){
   if(!allowed.has(tab))return;
   const root=document.getElementById("adminPanel");
