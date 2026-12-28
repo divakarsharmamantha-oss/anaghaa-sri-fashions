@@ -622,7 +622,7 @@ function isAdmin(session){return !!(session&&session.user&&session.user.app_meta
 async function showSession(session){
  if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
  if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
- $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadManagedCategories();await loadProducts();await setNextDesignCode();
+ $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");let activeTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))activeTab=saved;}catch(e){}await openAdminTab(activeTab);
 }
 // Password visibility is handled by the button inline so it remains usable even if another admin script fails.
 // Login is handled by the isolated login script at the end of the document.
