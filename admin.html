@@ -1565,7 +1565,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
  async function getAdminSupabaseClient(){
   if(window.db && window.db.auth && typeof window.db.auth.signInWithPassword==="function") return window.db;
   if(window.dbReady){
-   try{const existing=await window.dbReady;if(existing&&existing.auth)return existing;}catch(error){console.warn("Initial Supabase loader failed; trying fallback:",error);}
+   try{const existing=await window.dbReady;if(existing&&existing.auth&&typeof existing.auth.signInWithPassword==="function")return existing;console.warn("Existing Supabase client has no password sign-in method; trying fallback.");}catch(error){console.warn("Initial Supabase loader failed; trying fallback:",error);}
   }
   const sources=[
    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
@@ -1597,7 +1597,7 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
   status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
   try{
    const authClient=await getAdminSupabaseClient();
-   if(!authClient||!authClient.auth)throw new Error("Supabase client is unavailable.");
+   if(!authClient||!authClient.auth||typeof authClient.auth.signInWithPassword!=="function")throw new Error("Supabase client loaded, but its password sign-in method is missing. Please send this exact message to support.");
    const result=await authClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
    if(result.error)throw result.error;
    const session=result.data&&result.data.session;
