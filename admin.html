@@ -411,21 +411,26 @@ textarea{min-height:78px;resize:vertical}.password-field{display:flex;align-item
 <div class="panel" id="legacyMigration" data-admin-tab="products"><h2>Import existing 191 catalogue designs</h2><p class="note">Uses your existing administrator session. Preview first; existing design codes are skipped. The customer shop is not changed.</p><div id="legacyStatus" class="status hidden"></div><p><b>Catalogue:</b> 191 photos &nbsp; <b>Already imported:</b> <span id="legacyExisting">—</span> &nbsp; <b>Needs review:</b> <span id="legacyReview">—</span></p><div class="actions"><button class="btn light" type="button" id="legacyPreview">Run dry-run preview</button><button class="btn" type="button" id="legacyStart" disabled>Upload missing products</button></div><progress id="legacyProgress" max="191" value="0" style="width:100%"></progress><div id="legacyLog" class="note"></div></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://lswhlojcgkiylcrbvyqu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4Tt43DnfWBB1Q83KVQafqQ_f8AJb91m";
 let db = null;
 let supabaseInitError = "";
-try {
- const supabaseLibrary = window.supabase || window.Supabase || null;
- if(!supabaseLibrary || typeof supabaseLibrary.createClient!=="function") throw new Error("Supabase browser library was not loaded from either CDN.");
- db = supabaseLibrary.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase client was created but its Auth API is unavailable.");
-} catch(error) { supabaseInitError = error && error.message ? error.message : String(error); console.error("ASF Supabase initialisation failed:",error); }
-window.db = db;
-window.supabaseInitError = supabaseInitError;
+window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
+ .then(({createClient}) => {
+  if(typeof createClient!=="function") throw new Error("Supabase createClient export is unavailable.");
+  db = createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  if(!db || !db.auth || typeof db.auth.signInWithPassword!=="function") throw new Error("Supabase Auth API is unavailable.");
+  window.db = db;
+  return db;
+ })
+ .catch(error => {
+  supabaseInitError = error && error.message ? error.message : String(error);
+  window.supabaseInitError = supabaseInitError;
+  console.error("ASF Supabase module initialisation failed:",error);
+  throw error;
+ });
 function activateAdminTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(el=>el.classList.toggle("tab-hidden",el.dataset.adminTab!==tab));document.querySelectorAll(".admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 document.querySelectorAll(".admin-tab").forEach(btn=>btn.addEventListener("click",()=>{activateAdminTab(btn.dataset.tab);if(btn.dataset.tab==="ledger")loadCustomerLedger();if(btn.dataset.tab==="reports")loadSalesReport();if(btn.dataset.tab==="expenses")loadExpenses();if(btn.dataset.tab==="adjustments")loadStockAdjustments();if(btn.dataset.tab==="returns")loadReturns();if(btn.dataset.tab==="stock")loadStockOverview();const firstPanel=document.querySelector(`[data-admin-tab="${btn.dataset.tab}"]`);if(firstPanel)requestAnimationFrame(()=>{const y=firstPanel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});}));
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
@@ -583,7 +588,7 @@ function hide(id){$(id).classList.add("hidden");}
 function isAdmin(session){return !!(session&&session.user&&session.user.app_metadata&&session.user.app_metadata.role==="admin");}
 async function showSession(session){
  if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("logout").classList.add("hidden");return;}
- if(!isAdmin(session)){await authClient.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
+ if(!isAdmin(session)){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");message("loginStatus","This account does not have the admin role. Please sign in with the authorised administrator account.",true);return;}
  $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("logout").classList.remove("hidden");await loadManagedCategories();await loadProducts();await setNextDesignCode();
 }
 // Password visibility is handled by the button inline so it remains usable even if another admin script fails.
@@ -1553,7 +1558,7 @@ async function toggleProduct(p){
 // Product records and design codes are retained permanently. Use Hide / Show to manage customer visibility.
 $("productSearch").addEventListener("input",renderProductList);
 $("productSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();renderProductList();const box=$("products");requestAnimationFrame(()=>box.scrollIntoView({behavior:"smooth",block:"start"}));}});
-if(db){db.auth.getSession().then(({data})=>showSession(data.session)).catch(error=>message("loginStatus","Could not connect to authentication: "+error.message,true));db.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});}else{message("loginStatus","Authentication library could not load. Please check your connection and refresh.",true);}
+window.dbReady.then(client=>{client.auth.getSession().then(({data})=>showSession(data.session)).catch(error=>message("loginStatus","Could not connect to authentication: "+error.message,true));client.auth.onAuthStateChange((_event,session)=>{if(_event==="SIGNED_OUT")showSession(null);});}).catch(error=>message("loginStatus","Supabase module could not load: "+(window.supabaseInitError||error.message||"Network error"),true));
 </script>
 <script>
 (function(){
@@ -1568,8 +1573,8 @@ if(db){db.auth.getSession().then(({data})=>showSession(data.session)).catch(erro
   submit.disabled=true;submit.textContent="Signing in…";
   status.classList.remove("hidden");status.textContent="Connecting securely…";status.style.background="#f7ead5";
   try{
-   const authClient=window.db;
-   if(!authClient||!authClient.auth)throw new Error("Authentication initialisation failed: "+(window.supabaseInitError||"Supabase client is unavailable")+". Please send this message to support.");
+   const authClient=await window.dbReady;
+   if(!authClient||!authClient.auth)throw new Error("Supabase client is unavailable.");
    const result=await authClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
    if(result.error)throw result.error;
    const session=result.data&&result.data.session;
