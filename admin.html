@@ -274,7 +274,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <section id="adminPanel" class="hidden">
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
-<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="window.openAdminTab(this.dataset.tab)">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="window.openAdminTab(this.dataset.tab)">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="window.openAdminTab(this.dataset.tab)">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="window.openAdminTab(this.dataset.tab)">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="window.openAdminTab(this.dataset.tab)">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="window.openAdminTab(this.dataset.tab)">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="window.openAdminTab(this.dataset.tab)">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="window.openAdminTab(this.dataset.tab)">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="window.openAdminTab(this.dataset.tab)">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="window.openAdminTab(this.dataset.tab)">Returns / Exchanges</button></nav>
+<nav class="admin-tabs" id="adminTabs" aria-label="Admin sections"><button type="button" class="admin-tab active" data-tab="categories" onclick="window.asfSwitchAdminTab('categories')">Category Management</button><button type="button" class="admin-tab" data-tab="products" onclick="window.asfSwitchAdminTab('products')">Products</button><button type="button" class="admin-tab" data-tab="sales" onclick="window.asfSwitchAdminTab('sales')">Sales &amp; Orders</button><button type="button" class="admin-tab" data-tab="stock" onclick="window.asfSwitchAdminTab('stock')">Opening Stock</button><button type="button" class="admin-tab" data-tab="history" onclick="window.asfSwitchAdminTab('history')">Order History</button><button type="button" class="admin-tab" data-tab="ledger" onclick="window.asfSwitchAdminTab('ledger')">Customer Ledger</button><button type="button" class="admin-tab" data-tab="reports" onclick="window.asfSwitchAdminTab('reports')">Sales Reports</button><button type="button" class="admin-tab" data-tab="expenses" onclick="window.asfSwitchAdminTab('expenses')">Expenses</button><button type="button" class="admin-tab" data-tab="adjustments" onclick="window.asfSwitchAdminTab('adjustments')">Stock Adjustments</button><button type="button" class="admin-tab" data-tab="returns" onclick="window.asfSwitchAdminTab('returns')">Returns / Exchanges</button></nav>
 <div class="panel" data-admin-tab="categories">
 <h1>Category Management</h1>
 <p class="note">Create and maintain main product categories and their collections. Changes are saved to the database and existing product records are retained.</p>
@@ -1682,6 +1682,38 @@ if(window.dbReady&&typeof window.dbReady.then==="function"){window.dbReady.then(
   if(status&&!status.classList.contains("hidden"))return;
   if(status){status.textContent="Admin page script error: "+(event.message||"Please refresh the page.");status.style.background="#fbe4e4";status.classList.remove("hidden");}
  });
+})();
+</script>
+<script>
+(function(){
+ const allowed=new Set(["categories","products","sales","stock","history","ledger","reports","expenses","adjustments","returns"]);
+ window.asfSwitchAdminTab=function(tab){
+  if(!allowed.has(tab))return;
+  const root=document.getElementById("adminPanel");
+  if(!root)return;
+  root.dataset.activeTab=tab;
+  root.querySelectorAll("[data-admin-tab]").forEach(function(panel){
+   const active=panel.dataset.adminTab===tab;
+   panel.hidden=!active;
+   panel.style.setProperty("display",active?"block":"none","important");
+   panel.classList.toggle("tab-hidden",!active);
+  });
+  document.querySelectorAll("#adminTabs .admin-tab").forEach(function(button){
+   const active=button.dataset.tab===tab;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-selected",active?"true":"false");
+  });
+  try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}
+  if(typeof window.openAdminTab==="function"){
+   Promise.resolve(window.openAdminTab(tab)).catch(function(error){
+    const status=document.getElementById("status");
+    if(status){status.textContent="Could not load "+tab+": "+(error&&error.message||error);status.classList.remove("hidden");}
+   });
+  }else{
+   const status=document.getElementById("status");
+   if(status){status.textContent="Navigation switched, but the data loader did not initialise. Please refresh.";status.classList.remove("hidden");}
+  }
+ };
 })();
 </script>
 </body></html>
