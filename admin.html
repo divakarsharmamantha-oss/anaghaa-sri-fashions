@@ -454,7 +454,7 @@ window.dbReady = import("https://esm.sh/@supabase/supabase-js@2?bundle")
   console.error("ASF Supabase module initialisation failed:",error);
   throw error;
  });
-function activateAdminTab(tab){const adminRoot=document.getElementById("adminPanel");if(adminRoot)adminRoot.dataset.activeTab=tab;document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
+function activateAdminTab(tab){const adminRoot=document.getElementById("adminPanel");if(adminRoot)adminRoot.dataset.activeTab=tab;document.querySelectorAll("#adminPanel [data-admin-tab]").forEach(el=>{const active=el.dataset.adminTab===tab;el.hidden=!active;el.style.display=active?"block":"none";el.classList.toggle("tab-hidden",!active);});document.querySelectorAll("#adminTabs .admin-tab").forEach(btn=>{const active=btn.dataset.tab===tab;btn.classList.toggle("active",active);btn.setAttribute("aria-selected",active?"true":"false");});try{localStorage.setItem("asf-admin-tab",tab);}catch(e){}}
 async function openAdminTab(tab){
  if(!tab)return;
  activateAdminTab(tab);
@@ -478,6 +478,7 @@ async function openAdminTab(tab){
  if(panel)requestAnimationFrame(()=>{const y=panel.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:"smooth"});});
 }
 window.openAdminTab=openAdminTab;
+document.getElementById("adminTabs")?.addEventListener("click",event=>{const button=event.target.closest("button[data-tab]");if(button){event.preventDefault();window.openAdminTab(button.dataset.tab);}});
 let initialAdminTab="categories";try{const saved=localStorage.getItem("asf-admin-tab");if(["products","categories","sales","stock","history","ledger","reports","expenses","adjustments","returns"].includes(saved))initialAdminTab=saved;}catch(e){}activateAdminTab(initialAdminTab);
 const $ = id => document.getElementById(id);
 const categoryOptions = {
