@@ -480,6 +480,7 @@ async function openAdminTab(tab){
  try{
   if(tab==="categories")await loadManagedCategories();
   else if(tab==="products"){await loadProducts();await setNextDesignCode();}
+  else if(tab==="barcode"){if(!cachedProducts.length)await loadProducts();renderBarcodeProductList();}
   else if(tab==="sales"){await loadProducts();await loadSalesProducts();await loadSalesDashboard();}
   else if(tab==="history")await loadSalesDashboard();
   else if(tab==="ledger")await loadCustomerLedger();
