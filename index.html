@@ -1632,12 +1632,96 @@ header nav a,header nav button{
 <p class="gallery-note">For price, availability and ordering, please contact us on WhatsApp.</p>
 </section></div>
 
-<section id="calendar" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:30px 5%;max-width:1100px">
-<h2 class="section-title">2027 Calendar</h2>
-<p class="intro">View or open the Anaghaa Sri Fashions 2027 calendar.</p>
-<div style="text-align:center;margin:0 auto 18px"><a class="btn" href="https://lswhlojcgkiylcrbvyqu.supabase.co/storage/v1/object/public/website-assets/Calendar/DOC-20261226-WA0006.pdf" target="_blank" rel="noopener">Open / Download Calendar PDF</a></div>
-<iframe title="Anaghaa Sri Fashions 2027 Calendar" src="https://mozilla.github.io/pdf.js/web/viewer.html?file=https%3A%2F%2Flswhlojcgkiylcrbvyqu.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fwebsite-assets%2FCalendar%2FDOC-20261226-WA0006.pdf" style="display:block;width:100%;height:min(78vh,900px);min-height:520px;border:1px solid #ead7b8;border-radius:10px;background:#fff" loading="lazy"></iframe>
+<section id="calendar" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:24px 4%;max-width:1100px">
+  <h2 class="section-title">2027 Calendar</h2>
+  <p class="intro">Month-wise calendar with Andhra Pradesh Government holidays and festival dates.</p>
+  <div id="asf-calendar-app" style="max-width:920px;margin:0 auto;color:#482a25">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0">
+      <button type="button" id="asf-prev-month" aria-label="Previous month" style="border:1px solid #d8bd83;background:#fff8e9;color:#7d0928;border-radius:24px;padding:9px 16px;font-weight:700">‹ Previous</button>
+      <div id="asf-month-title" style="font-size:clamp(22px,4vw,30px);font-weight:700;color:#850b2c;text-align:center;flex:1">January 2027</div>
+      <button type="button" id="asf-next-month" aria-label="Next month" style="border:1px solid #d8bd83;background:#fff8e9;color:#7d0928;border-radius:24px;padding:9px 16px;font-weight:700">Next ›</button>
+    </div>
+    <div id="asf-month-picker" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:18px"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12px;margin:8px 0 12px">
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#9b1238;margin-right:5px"></i>General holiday</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#c69a3a;margin-right:5px"></i>Optional holiday</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8e0d3;margin-right:5px"></i>Sunday</span>
+    </div>
+    <div style="border:1px solid #eadcc4;border-radius:12px;overflow:hidden;background:white">
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#800b2c;color:white;text-align:center;font-size:12px;font-weight:700">
+        <div style="padding:10px 2px">Sun</div><div style="padding:10px 2px">Mon</div><div style="padding:10px 2px">Tue</div><div style="padding:10px 2px">Wed</div><div style="padding:10px 2px">Thu</div><div style="padding:10px 2px">Fri</div><div style="padding:10px 2px">Sat</div>
+      </div>
+      <div id="asf-calendar-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#eadcc4"></div>
+    </div>
+    <div id="asf-month-holidays" style="margin:18px 0 8px"></div>
+    <div style="background:#fff7e8;border:1px solid #e9d5ad;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6;color:#685044;margin-top:18px">
+      <strong style="color:#850b2c">Holiday note:</strong> General and optional holidays are based on Andhra Pradesh Government G.O.Rt.No.2231 dated 30 November 2026. The general holiday list applies to State Government offices; schools, banks, private establishments and other organisations may issue separate calendars. Islamic festival dates may change with moon sighting.
+      <div style="margin-top:8px"><a href="https://apgenco.gov.in/asset/docs/file1/fileupload_261204_ea9bf866d98db73eb0909fa9c1cc1b11.pdf" target="_blank" rel="noopener" style="color:#8b0b2e;text-decoration:underline;font-weight:700">View Government holiday notification</a> · <a href="https://lswhlojcgkiylcrbvyqu.supabase.co/storage/v1/object/public/website-assets/Calendar/DOC-20261226-WA0006.pdf" target="_blank" rel="noopener" style="color:#8b0b2e;text-decoration:underline;font-weight:700">View full Panchangam PDF</a></div>
+    </div>
+  </div>
 </section>
+<script>
+(function(){
+  var root=document.getElementById('asf-calendar-app');
+  if(!root || root.dataset.ready==='1') return;
+  root.dataset.ready='1';
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var general=[
+    ['2027-01-14','Bhogi'],['2027-01-15','Makara Sankranti'],['2027-01-16','Kanuma'],['2027-01-26','Republic Day'],
+    ['2027-03-06','Maha Sivaratri'],['2027-03-10','Eid-ul-Fitr (Ramzan)'],['2027-03-22','Holi'],['2027-03-26','Good Friday'],
+    ['2027-04-05','Babu Jagjivan Ram Birthday'],['2027-04-07','Ugadi'],['2027-04-14','Dr. B. R. Ambedkar Birthday'],['2027-04-15','Sri Rama Navami'],
+    ['2027-05-17','Eid-ul-Adha (Bakrid)'],['2027-06-16','10th Moharrum'],['2027-08-13','Vara Lakshmi Vratham'],['2027-08-15','Independence Day / Milad-un-Nabi'],
+    ['2027-08-24','Sri Krishnaashtami'],['2027-09-04','Vinayaka Chavithi'],['2027-10-02','Mahatma Gandhi Jayanthi'],['2027-10-07','Durgashtami'],['2027-10-09','Vijaya Dasami'],['2027-10-29','Deepavali'],['2027-12-25','Christmas']
+  ];
+  var optional=[
+    ['2027-01-01',"New Year's Day"],['2027-01-06','Shab-e-Meraj'],['2027-01-24','Shab-e-Barath'],
+    ['2027-02-11','Sree Panchami'],['2027-02-13','Radha Sapthami'],['2027-02-17','Bheeshma Ekadasi'],
+    ['2027-03-01','Shahadat Hazrath Ali'],['2027-03-05','Jamatul Veda'],['2027-03-07','Shab-e-Qadr'],
+    ['2027-04-19','Mahaveer Jayanthi'],['2027-05-09','Basava Jayanthi'],['2027-05-11','Sri Sankara Jayanthi'],['2027-05-18','Narasimha Jayanthi'],['2027-05-20','Buddha Purnima'],['2027-05-25','Eid-e-Gadeer'],['2027-05-30','Sri Hanuman Jayanthi'],
+    ['2027-06-15','9th Moharram'],['2027-07-05','Ratha Yathra'],['2027-07-14','Tholi Ekadasi'],['2027-07-25','Arbayeen (Chahallum)'],
+    ['2027-08-17','Rakhi Pournami / Raksha Bandhan'],['2027-09-13','Yaz Dahum Shareef'],['2027-09-29','Mahalaya Amavasya'],
+    ['2027-10-08','Maharnavami'],['2027-10-15',"Hazrath Syed Mohammed Juvanpuri Mahdi-e-Ma'ood"],
+    ['2027-11-02','Nagula Chavithi'],['2027-11-13','Karthika Pournami / Gurunanak Jayanthi'],
+    ['2027-12-04','Subramanya Shasti'],['2027-12-09','Vaikunta Ekadasi'],['2027-12-12','Birthday of Hazrat Ali'],['2027-12-24','Christmas Eve'],['2027-12-26','Boxing Day']
+  ];
+  var selected=0;
+  var picker=document.getElementById('asf-month-picker');
+  var title=document.getElementById('asf-month-title');
+  var grid=document.getElementById('asf-calendar-grid');
+  var list=document.getElementById('asf-month-holidays');
+  function pad(n){return n<10?'0'+n:''+n;}
+  function iso(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+  function render(){
+    title.textContent=months[selected]+' 2027';
+    picker.innerHTML=months.map(function(m,i){return '<button type="button" data-month="'+i+'" aria-pressed="'+(i===selected)+'" style="padding:8px 3px;border-radius:9px;border:1px solid '+(i===selected?'#870b2e':'#eadcc4')+';background:'+(i===selected?'#870b2e':'#fff')+';color:'+(i===selected?'#fff':'#6c4036')+';font-size:12px;font-weight:700">'+m+'</button>';}).join('');
+    var first=new Date(2027,selected,1).getDay();
+    var days=new Date(2027,selected+1,0).getDate();
+    var cells='';
+    for(var blank=0;blank<first;blank++) cells+='<div style="min-height:74px;background:#fffaf2"></div>';
+    for(var d=1;d<=days;d++){
+      var key=iso(2027,selected,d);
+      var gh=general.filter(function(x){return x[0]===key;});
+      var oh=optional.filter(function(x){return x[0]===key;});
+      var sunday=new Date(2027,selected,d).getDay()===0;
+      var bg=gh.length?'#fff0f3':oh.length?'#fff8e7':sunday?'#faf6ef':'#fff';
+      var dot=gh.length?'#9b1238':oh.length?'#c69a3a':'transparent';
+      var labels=gh.concat(oh).map(function(x){return x[1];});
+      cells+='<div style="min-width:0;min-height:74px;padding:6px 3px;background:'+bg+';text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="font-size:15px;font-weight:700;color:'+(sunday?'#9b1238':'#4c302a')+'">'+d+'</span>'+(labels.length?'<span style="width:6px;height:6px;border-radius:50%;background:'+dot+'"></span>':'')+(labels.length?'<span style="font-size:9px;line-height:1.15;color:'+(gh.length?'#8c1233':'#8a6725')+';overflow-wrap:anywhere">'+labels.join(' · ')+'</span>':'')+'</div>';
+    }
+    grid.innerHTML=cells;
+    var events=general.filter(function(x){return Number(x[0].slice(5,7))===selected+1;}).map(function(x){return {date:x[0],name:x[1],type:'General holiday'};})
+      .concat(optional.filter(function(x){return Number(x[0].slice(5,7))===selected+1;}).map(function(x){return {date:x[0],name:x[1],type:'Optional holiday'};}))
+      .sort(function(a,b){return a.date.localeCompare(b.date);});
+    list.innerHTML='<h3 style="font-size:18px;color:#850b2c;margin:0 0 10px">'+months[selected]+' holidays &amp; observances</h3>'+(events.length?events.map(function(e){var p=e.date.split('-');return '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #f0e5d4;font-size:13px"><span><strong>'+Number(p[2])+' '+months[selected]+'</strong> · '+e.name+'</span><span style="white-space:nowrap;color:'+(e.type==='General holiday'?'#94143a':'#9a742a')+';font-size:11px;font-weight:700">'+e.type+'</span></div>';}).join(''):'<p style="font-size:13px;color:#806c5e">No Andhra Pradesh Government general or optional holidays are listed for this month.</p>');
+    document.getElementById('asf-prev-month').disabled=selected===0;
+    document.getElementById('asf-next-month').disabled=selected===11;
+  }
+  picker.addEventListener('click',function(e){var b=e.target.closest('button[data-month]');if(b){selected=Number(b.dataset.month);render();}});
+  document.getElementById('asf-prev-month').addEventListener('click',function(){if(selected>0){selected--;render();}});
+  document.getElementById('asf-next-month').addEventListener('click',function(){if(selected<11){selected++;render();}});
+  render();
+})();
+</script>
 
 <section id="shipping" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:30px 5%;max-width:1100px">
 <h2 class="section-title">Shipping &amp; Delivery Policy</h2>
