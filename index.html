@@ -1408,7 +1408,7 @@ header nav a,header nav button{
 <header>
 <img class="logo" src="images/1000046828(3).webp" alt="Anaghaa Sri Fashions logo">
 <div class="brand"><h1>Anaghaa Sri Fashions</h1><p class="tag">Bring Out the Beauty on You</p></div>
-<nav aria-label="Main navigation"><a href="#home" data-tab="home" class="active"><span class="nav-full">Home</span><span class="nav-short">Home</span></a><a href="#images" data-tab="images"><span class="nav-full">Collections &amp; Catalog</span><span class="nav-short">Collections</span></a><a href="#shipping" data-tab="shipping"><span class="nav-full">Shipping</span><span class="nav-short">Shipping</span></a><a href="#contact" data-tab="contact"><span class="nav-full">Contact Us</span><span class="nav-short">Contact</span></a><a href="app/" class="shop-link"><span class="nav-full">Shop &amp; Order</span><span class="nav-short">Shop</span></a><a href="#cartPanel" data-tab="cart"><span class="nav-full">🛒 Cart</span><span class="nav-short">🛒 Cart</span> <span id="navCartCount">0</span></a><a href="#images" id="navWishlist"><span class="nav-full">♡ Wishlist</span><span class="nav-short">♡ Wishlist</span> <span id="navWishCount">0</span></a></nav>
+<nav aria-label="Main navigation"><a href="#home" data-tab="home" class="active"><span class="nav-full">Home</span><span class="nav-short">Home</span></a><a href="#images" data-tab="images"><span class="nav-full">Collections &amp; Catalog</span><span class="nav-short">Collections</span></a><a href="#calendar" data-tab="calendar"><span class="nav-full">2027 Calendar</span><span class="nav-short">Calendar</span></a><a href="#shipping" data-tab="shipping"><span class="nav-full">Shipping</span><span class="nav-short">Shipping</span></a><a href="#contact" data-tab="contact"><span class="nav-full">Contact Us</span><span class="nav-short">Contact</span></a><a href="app/" class="shop-link"><span class="nav-full">Shop &amp; Order</span><span class="nav-short">Shop</span></a><a href="#cartPanel" data-tab="cart"><span class="nav-full">🛒 Cart</span><span class="nav-short">🛒 Cart</span> <span id="navCartCount">0</span></a><a href="#images" id="navWishlist"><span class="nav-full">♡ Wishlist</span><span class="nav-short">♡ Wishlist</span> <span id="navWishCount">0</span></a></nav>
 </header>
 <main>
 <section class="hero" id="home">
@@ -1632,7 +1632,7 @@ header nav a,header nav button{
 <p class="gallery-note">For price, availability and ordering, please contact us on WhatsApp.</p>
 </section></div>
 
-<section id="shipping" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:30px 5%;max-width:1100px">
+<section id="calendar" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:30px 5%;max-width:1100px">\n<h2 class="section-title">2027 Calendar</h2>\n<p class="intro">View or open the Anaghaa Sri Fashions 2027 calendar.</p>\n<div style="text-align:center;margin:0 auto 18px"><a class="btn" href="https://lswhlojcgkiylcrbvyqu.supabase.co/storage/v1/object/public/website-assets/Calendar/DOC-20261226-WA0006.pdf" target="_blank" rel="noopener">Open / Download Calendar PDF</a></div>\n<iframe title="Anaghaa Sri Fashions 2027 Calendar" src="https://lswhlojcgkiylcrbvyqu.supabase.co/storage/v1/object/public/website-assets/Calendar/DOC-20261226-WA0006.pdf#view=FitH" style="display:block;width:100%;height: min(78vh,900px);border:1px solid #ead7b8;border-radius:10px;background:#fff" loading="lazy"></iframe>\n</section>\n\n<section id="shipping" style="background:#fffdf8;border:1px solid #ead7b8;border-radius:14px;margin:28px auto;padding:30px 5%;max-width:1100px">
 <h2 class="section-title">Shipping &amp; Delivery Policy</h2>
 <p class="intro">Clear and transparent delivery information for every Anaghaa Sri Fashions order.</p>
 <div style="max-width:800px;margin:auto;color:#382322;line-height:1.8">
@@ -1975,10 +1975,10 @@ const homeSection=document.getElementById("home");
 const perksSection=document.querySelector("main .perks");
 const collectionsSection=document.getElementById("collections");
 const galleryWrap=document.querySelector("main .gallery-wrap");
-const shippingSection=document.getElementById("shipping");
+const shippingSection=document.getElementById("shipping");\nconst calendarSection=document.getElementById("calendar");
 const contactSection=document.getElementById("contact");
 function showPage(name){
-  const parts=[homeSection,perksSection,collectionsSection,galleryWrap,shippingSection,contactSection,cartPanel];
+  const parts=[homeSection,perksSection,collectionsSection,galleryWrap,calendarSection,shippingSection,contactSection,cartPanel];
   parts.forEach(el=>{if(el)el.classList.add("site-page-hidden");});
   if(name==="home"){
     [homeSection,collectionsSection,perksSection].forEach(el=>{if(el)el.classList.remove("site-page-hidden");});
@@ -1989,7 +1989,7 @@ function showPage(name){
   }else if(name==="wishlist"){
     if(galleryWrap)galleryWrap.classList.remove("site-page-hidden");
     wishlistOnly=true;filter="all";page=1;renderProducts();
-  }else if(name==="shipping"){
+  }else if(name==="calendar"){\n    if(calendarSection)calendarSection.classList.remove("site-page-hidden");\n  }else if(name==="shipping"){
     if(shippingSection)shippingSection.classList.remove("site-page-hidden");
   }else if(name==="contact"){
     if(contactSection)contactSection.classList.remove("site-page-hidden");
@@ -2004,7 +2004,7 @@ function showPage(name){
 }
 function pageFromHash(){
   const hash=(window.location.hash||"#home").toLowerCase();
-  if(hash==="#shipping")return "shipping";
+  if(hash==="#calendar")return "calendar";\n  if(hash==="#shipping")return "shipping";
   if(hash==="#contact")return "contact";
   if(hash==="#cartpanel")return "cart";
   if(hash==="#images"||hash==="#collections")return "images";
@@ -2018,7 +2018,7 @@ function showWishlist(e){if(e)e.preventDefault();navigateTo("wishlist","#images"
 function showCart(e){if(e)e.preventDefault();navigateTo("cart","#cartPanel");}
 document.querySelectorAll('header nav a[data-tab],.mobile-bottom-tabs [data-mobile-tab]').forEach(link=>{
   const key=link.dataset.tab||link.dataset.mobileTab;
-  if(["home","images","shipping","contact"].includes(key)){
+  if(["home","images","calendar","shipping","contact"].includes(key)){
     link.addEventListener("click",e=>{e.preventDefault();navigateTo(key,link.getAttribute("href"));});
   }else if(key==="cart")link.addEventListener("click",showCart);
 });
