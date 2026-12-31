@@ -1982,7 +1982,8 @@ const homeSection=document.getElementById("home");
 const perksSection=document.querySelector("main .perks");
 const collectionsSection=document.getElementById("collections");
 const galleryWrap=document.querySelector("main .gallery-wrap");
-const shippingSection=document.getElementById("shipping");\nconst calendarSection=document.getElementById("calendar");
+const shippingSection=document.getElementById("shipping");
+const calendarSection=document.getElementById("calendar");
 const contactSection=document.getElementById("contact");
 function showPage(name){
   const parts=[homeSection,perksSection,collectionsSection,galleryWrap,calendarSection,shippingSection,contactSection,cartPanel];
@@ -1996,7 +1997,9 @@ function showPage(name){
   }else if(name==="wishlist"){
     if(galleryWrap)galleryWrap.classList.remove("site-page-hidden");
     wishlistOnly=true;filter="all";page=1;renderProducts();
-  }else if(name==="calendar"){\n    if(calendarSection)calendarSection.classList.remove("site-page-hidden");\n  }else if(name==="shipping"){
+  }else if(name==="calendar"){
+    if(calendarSection)calendarSection.classList.remove("site-page-hidden");
+  }else if(name==="shipping"){
     if(shippingSection)shippingSection.classList.remove("site-page-hidden");
   }else if(name==="contact"){
     if(contactSection)contactSection.classList.remove("site-page-hidden");
@@ -2011,7 +2014,8 @@ function showPage(name){
 }
 function pageFromHash(){
   const hash=(window.location.hash||"#home").toLowerCase();
-  if(hash==="#calendar")return "calendar";\n  if(hash==="#shipping")return "shipping";
+  if(hash==="#calendar")return "calendar";
+  if(hash==="#shipping")return "shipping";
   if(hash==="#contact")return "contact";
   if(hash==="#cartpanel")return "cart";
   if(hash==="#images"||hash==="#collections")return "images";
