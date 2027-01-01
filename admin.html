@@ -315,7 +315,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </div>
 <label>Description</label><textarea id="description" placeholder="Fabric, design details, fit and other information"></textarea>
 <label>Product photos *</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
-<p class="note">JPG, PNG or WebP. Upload a few clear photos per design. The current bucket limit is 5 MB per file.</p>
+<p class="note">JPG, PNG or WebP. Photos larger than 4.5 MB are automatically compressed before upload. The current bucket limit is 5 MB per file.</p>
 <div class="actions"><button id="publish" class="btn" type="submit">Upload &amp; publish product</button><button id="clearForm" class="btn light" type="reset">Clear form</button></div>
 </form>
 </div>
@@ -665,10 +665,10 @@ $("productForm").addEventListener("submit",async e=>{
   const {data:{session}}=await db.auth.getSession();if(!isAdmin(session))throw new Error("Your administrator session has expired. Please sign in again.");if(!$("designCode").value.trim())await setNextDesignCode();
   const designCode=$("designCode").value.trim();const {data:existing,error:checkError}=await db.from("products").select("id").eq("design_code",designCode).limit(1);if(checkError)throw checkError;if(existing&&existing.length)throw new Error("Design code "+designCode+" already exists. The product was not uploaded again. Please refresh to generate the next code.");
   const files=[...$("photos").files];if(!files.length)throw new Error("Please select at least one product photo.");
-  for(const f of files){if(f.size>5*1024*1024)throw new Error(f.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
+  for(const f of files)if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error(f.name+": only JPG, PNG and WebP images are allowed.");
   const safeCode=$("designCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"-");
   const urls=[];
-  for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+safeCode+"-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  for(let i=0;i<files.length;i++){const file=await asfPrepareProductPhoto(files[i]);const path=Date.now()+"-"+safeCode+"-"+(i+1)+".webp";const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"image/webp"});if(error)throw error;const {data}=db.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const sizes=selectedSizes();
   const {data:lastProduct,error:lastProductError}=await db.from("products").select("sort_order").order("sort_order",{ascending:false}).limit(1).maybeSingle();if(lastProductError)throw lastProductError;const nextSortOrder=Number(lastProduct?.sort_order??0)+1;
   const row={design_code:$("designCode").value.trim(),name:$("name").value.trim(),category:$("category").value,subcategory:$("subcategory").value.trim()||null,size:sizes,price:Number($("price").value),sale_price:$("salePrice").value?Number($("salePrice").value):null,discount_percent:$("discount").value?Number($("discount").value.replace("%","")):null,description:$("description").value.trim()||null,image_urls:urls,is_active:true,is_featured:false,sort_order:nextSortOrder,stock_quantity:Number($("initialStock").value),stock_is_set:true};
@@ -1614,6 +1614,31 @@ document.getElementById("barcodeClearAll")?.addEventListener("click",()=>{barcod
 document.getElementById("barcodePreview")?.addEventListener("click",()=>{try{openBarcodePrint();}catch(error){message("barcodeStatus",error.message,true);}});
 document.getElementById("barcodePrint")?.addEventListener("click",()=>{try{openBarcodePrint(true);}catch(error){message("barcodeStatus",error.message,true);}});
 
+
+// Compress large phone photos in the browser before sending them to Supabase Storage.
+async function asfPrepareProductPhoto(file){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error(file.name+": only JPG, PNG and WebP images are allowed.");
+ if(file.size<=4.5*1024*1024)return file;
+ if(typeof createImageBitmap!=="function")throw new Error(file.name+": this browser cannot compress the photo automatically. Please use a browser with image compression support.");
+ let bitmap;
+ try{bitmap=await createImageBitmap(file);}catch(error){throw new Error(file.name+": the photo could not be opened for compression.");}
+ try{
+  let scale=Math.min(1,2200/Math.max(bitmap.width,bitmap.height));
+  for(let attempt=0;attempt<5;attempt++){
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image compression is unavailable in this browser.");
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   for(const quality of [0.86,0.78,0.70,0.62]){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+    if(blob&&blob.size<=4.5*1024*1024)return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+   }
+   scale*=0.78;
+  }
+  throw new Error(file.name+": the photo could not be compressed below 4.5 MB. Please choose a smaller image.");
+ }finally{bitmap.close?.();}
+}
+
 async function loadProducts(){
  const box=$("products");box.innerHTML="<p class='note'>Loading products…</p>";
  let result;try{result=await db.from("products").select("id,design_code,name,category,subcategory,size,price,sale_price,discount_percent,description,image_urls,is_active,created_at,stock_quantity,stock_is_set,opening_stock_quantity,sold_out_hidden").order("created_at",{ascending:false});}catch(error){box.textContent="Could not load products: "+(error.message||error);message("status","Products could not be loaded. "+(error.message||error),true);return;}
@@ -1648,9 +1673,9 @@ async function editProduct(p){
    if(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular))throw new Error("Selling price must be between ₹0 and the MRP.");
    if(cost!==null&&(!Number.isFinite(cost)||cost<0))throw new Error("Enter a valid merchant purchase cost.");
    if(!sub.value)throw new Error("Choose a collection / subcategory.");
-   const files=[...modal.querySelector("#editPhotos").files];for(const file of files){if(file.size>5*1024*1024)throw new Error(file.name+" is larger than the 5 MB file limit.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Only JPG, PNG and WebP images are allowed.");}
+   const files=[...modal.querySelector("#editPhotos").files];for(const file of files)if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error(file.name+": only JPG, PNG and WebP images are allowed.");
    let imageUrls=Array.isArray(p.image_urls)?p.image_urls:[];
-   if(files.length){if(modal.querySelector("#editReplacePhotos").checked)imageUrls=[];for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=Date.now()+"-"+p.design_code+"-edit-"+(i+1)+"."+ext;const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;imageUrls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);}}
+   if(files.length){if(modal.querySelector("#editReplacePhotos").checked)imageUrls=[];for(let i=0;i<files.length;i++){const file=await asfPrepareProductPhoto(files[i]);const path=Date.now()+"-"+p.design_code+"-edit-"+(i+1)+".webp";const {error}=await db.storage.from("product-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"image/webp"});if(error)throw error;imageUrls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);}}
    const chosenSizes=[...sizes.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
    const patch={name:modal.querySelector("#editName").value.trim(),category:cat.value,subcategory:sub.value,size:chosenSizes,price:regular,sale_price:offer,discount_percent:offer===null?null:Number((((regular-offer)/regular)*100).toFixed(2)),description:modal.querySelector("#editDescription").value.trim()||null,is_active:modal.querySelector("#editActive").value==="true",sold_out_hidden:false,image_urls:imageUrls};
    if(!patch.name)throw new Error("Product name is required.");
